@@ -16,8 +16,8 @@ import { BeforeAfter } from "@/components/ui/BeforeAfter";
 import { Carousel } from "@/components/ui/Carousel";
 
 /**
- * Section designs shared by every page (home first): a scroll-lit statement, the flash-card
- * deck of services, the process list, a dark reasons band, the project strip, a large
+ * Section designs shared by every page (home first): a scroll-lit statement, the flash cards
+ * of services that pile up on scroll, the process list, a dark reasons band, the project strip, a large
  * before-and-after, a moving reviews strip and photo bands. Which design a section gets depends
  * on its blocks. All of the live words, headings and links stay on the page.
  */
@@ -351,7 +351,7 @@ function ShortTiles({ run, pick, settings }: { run: Section[]; pick: Picker; top
 /**
  * Picks a design for each section, the same on every page as on the home page. Text sections:
  * a lone one is a photo band; short ones sit together as tiles. Service boxes, bold-titled
- * lists and sub-topics are always the flash-card deck; “Why” boxes alternate between the dark reasons band and
+ * lists and sub-topics are always the flash cards; “Why” boxes alternate between the dark reasons band and
  * photo tiles. Anything else uses the standard layouts.
  */
 export function MotionSections({ sections: input, settings, pick, topic = "", closingImg }: { sections: Section[]; settings: SiteSettings; pick: Picker; topic?: string; closingImg?: ImgT | null }) {

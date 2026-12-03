@@ -210,22 +210,15 @@ html.lenis, html.lenis body { height: auto; }
 .sw:has(> .accent) { padding-right: 0.08em; margin-right: -0.08em; }
 @keyframes grow { from { width: 0; } to { width: 100%; } }
 
-/* Service flash cards as a deck: the front card is read, the next two peek out beneath it,
-   arrows (or a swipe) bring the next card forward. Nothing moves with the page scroll.
-   Card height fits the window under the header; on phones it also leaves room for the Call / Book bar. */
-.deck { --peek: 14px; --card-h: clamp(380px, calc(100svh - 230px), 520px); }
-@media (min-width: 1024px) { .deck { --peek: 16px; --card-h: clamp(360px, calc(100svh - 240px), 500px); } }
-.deck-stage { position: relative; height: calc(var(--card-h) + 2 * var(--peek)); touch-action: pan-y; }
-.deck-item { position: absolute; inset: 0 0 auto 0; height: var(--card-h); transform-origin: bottom center; transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.4s ease; will-change: transform, opacity; }
-.deck-item > * { height: 100%; }
-.deck-item[data-pos="active"] { z-index: 3; }
-.deck-item[data-pos="back1"] { z-index: 2; transform: translate3d(0, var(--peek), 0) scale(0.96); }
-.deck-item[data-pos="back2"] { z-index: 1; transform: translate3d(0, calc(2 * var(--peek)), 0) scale(0.92); }
-.deck-item[data-pos="hidden"] { z-index: 0; opacity: 0; transform: translate3d(0, calc(2 * var(--peek)), 0) scale(0.88); }
-.deck-item[data-pos="gone"] { z-index: 4; opacity: 0; pointer-events: none; transform: translate3d(0, -28px, 0) scale(1.02); }
-.deck-item[data-pos="back1"] .stack-card, .deck-item[data-pos="back2"] .stack-card { filter: brightness(0.6); }
-.stack-card { height: 100%; }
-@media (prefers-reduced-motion: reduce) { .deck-item { transition: none; } }
+/* Service flash cards that pile up on scroll (sticky, each a little lower than the one before).
+   Card height leaves room for the whole pile under the header, so no card is ever cut off. */
+/* Phones: the card ends above the fixed Call / Book bar (about 80px), so its text is never covered */
+.stack { display: grid; gap: 22px; --step: 12px; --top: 84px; }
+.stack-card { height: clamp(360px, calc(100svh - var(--top) - (var(--n) - 1) * var(--step) - 104px), 500px); }
+@media (min-width: 768px) { .stack-card { height: clamp(360px, calc(100svh - var(--top) - (var(--n) - 1) * var(--step) - 28px), 520px); } }
+@media (min-width: 1024px) { .stack { gap: 36px; --step: 18px; --top: 100px; } .stack-card { height: clamp(320px, calc(100svh - var(--top) - (var(--n) - 1) * var(--step) - 28px), 480px); } }
+@media (min-height: 560px) { .stack-item { position: sticky; top: calc(var(--top) + var(--i) * var(--step)); } }
+@media (max-height: 559px) { .stack-card { height: auto; min-height: 320px; } }
 
 /* ---------- Second Version: cursor, grain, photo unveil ---------- */
 .cursor-dot, .cursor-ring { position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none; opacity: 0; transition: opacity 0.3s; }
