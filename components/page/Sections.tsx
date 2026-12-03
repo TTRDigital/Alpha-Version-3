@@ -4,7 +4,7 @@ import { Img } from "@/components/ui/Img";
 import { BeforeAfterRow, Boxes, Buttons, CheckList, FaqList, FeatureCards, FlashCards, FormCard, Gallery, Heading, HtmlEmbed, MapEmbed, PhoneLink, PhotoTiles, Reviews, Video, featureItems, isPhoneBox } from "./atoms";
 import { createPicker, type Picker } from "@/lib/photos";
 import { Words } from "@/components/ui/Words";
-import { BoxStack, StoryCard, SubCards, fitsPinned, subGroups } from "./stories";
+import { BoxStack, StoryCard, SubCards, subGroups } from "./stories";
 
 /**
  * Renders a page's sections (the live page's content, in order) as a calm, editorial story:
@@ -221,7 +221,7 @@ export function Sections({ sections: input, settings, pick: givenPick, endsPage 
     const l = layoutOf(s, endsPage && i === sections.length - 1);
     return [...acc, l === "tiles" && acc[i - 1] === "tiles" ? "flash" : l];
   }, []);
-  // Consecutive story cards share one stack (they pin and pile up as the page scrolls)
+  // Consecutive story cards sit together in one run
   const items = sections.reduce<Item[]>((acc, s, i) => {
     const last = acc[acc.length - 1];
     if (layouts[i] === "story") {
@@ -234,7 +234,6 @@ export function Sections({ sections: input, settings, pick: givenPick, endsPage 
     <>
       {items.map((item) => {
         if (item.kind === "stories") {
-          const pinned = item.list.length > 1;
           return (
             <div key={item.list[0]._key} className="bg-paper">
               <div className="container-x py-12 sm:py-16">
@@ -242,7 +241,7 @@ export function Sections({ sections: input, settings, pick: givenPick, endsPage 
                   const own = s.atoms.find((a) => a._type === "img");
                   const img = own && own._type === "img" ? own.image : pick(mainHeading(s));
                   const atoms = s.atoms.filter((a) => a !== own);
-                  return <StoryCard key={s._key} id={s.anchor} atoms={atoms} img={img} i={i} sticky={pinned && fitsPinned(atoms)} context={headingText(s)} />;
+                  return <StoryCard key={s._key} id={s.anchor} atoms={atoms} img={img} i={i} context={headingText(s)} />;
                 })}
               </div>
             </div>

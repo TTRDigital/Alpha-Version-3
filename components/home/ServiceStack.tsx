@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Img as ImgT } from "@/lib/types";
 import { Img } from "@/components/ui/Img";
+import { CardDeck } from "@/components/ui/CardDeck";
 
 export type StackItem = { key: string; title: string; text?: string; body?: React.ReactNode; href?: string; img?: ImgT | null };
 export type StackGroup = { key: string; heading: React.ReactNode; intro?: React.ReactNode; buttons?: React.ReactNode; items: StackItem[] };
@@ -8,10 +9,10 @@ export type StackGroup = { key: string; heading: React.ReactNode; intro?: React.
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
- * Services as flash cards that pile up as the page scrolls: each card sticks a little lower than
- * the one before, so the next card slides up over it. A card is a job photo with its number,
- * name, and its text in a frosted panel. Card height is set so the whole pile always fits the
- * window. Pure CSS (no script); every word is in the page.
+ * Services as a deck of flash cards you flip through with arrows: the card in front is a job
+ * photo with its number, name and text in a frosted panel, and the next cards peek out beneath
+ * it. Previous / Next buttons move through the deck; nothing moves with the page scroll.
+ * Every card (and every word) is in the page.
  */
 export function ServiceStack({ groups }: { groups: StackGroup[] }) {
   const total = groups.reduce((t, g) => t + g.items.length, 0);
@@ -53,30 +54,26 @@ export function ServiceStack({ groups }: { groups: StackGroup[] }) {
               })}
             </ol>
           ) : (
-          <ol className="stack mt-12" style={{ "--n": g.items.length } as React.CSSProperties}>
-            {g.items.map((it, i) => {
+          <CardDeck label={typeof g.heading === "string" ? g.heading : "Services"} start={n} total={total} className="mt-12">
+            {g.items.map((it) => {
               const num = ++n;
-              return (
-                <li key={it.key} className="stack-item" style={{ "--i": i } as React.CSSProperties}>
-                  {it.img ? (
-                    <article className="stack-card relative isolate flex flex-col justify-start overflow-hidden rounded-[26px] bg-basalt text-white shadow-[0_-20px_50px_-30px_rgb(16_20_24/0.55),0_30px_60px_-34px_rgb(16_20_24/0.6)] ring-1 ring-white/10">
-                      {/* Not lazy: Safari does not lazy-load reliably inside pinned cards */}
-                      <Img image={it.img} fill loading="eager" fetchPriority="low" sizes="(min-width: 1280px) 1200px, 100vw" className="-z-20 object-cover" />
-                      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#121619]/95 via-[#121619]/55 to-transparent lg:bg-gradient-to-r lg:from-[#121619]/92 lg:via-[#121619]/55 lg:to-[#121619]/10" aria-hidden="true" />
-                      <CardBody it={it} num={num} total={total} dark />
-                    </article>
-                  ) : (
-                    // No job photo shows this service: a light card with a large number instead of an empty dark slab
-                    <article className="stack-card relative isolate flex flex-col justify-start overflow-hidden rounded-[26px] bg-surface text-ink shadow-[0_-20px_50px_-30px_rgb(16_20_24/0.35),0_30px_60px_-34px_rgb(16_20_24/0.45)] ring-1 ring-line">
-                      <div className="absolute -bottom-20 -right-10 -z-10 h-72 w-72 rounded-full bg-lime/25 blur-3xl" aria-hidden="true" />
-                      <p className="absolute bottom-4 right-6 -z-10 font-display text-[clamp(6rem,4rem+8vw,11rem)] font-semibold leading-none tracking-[-0.06em] text-transparent [-webkit-text-stroke:1.5px_rgb(50_205_50/0.35)]" aria-hidden="true">{pad(num)}</p>
-                      <CardBody it={it} num={num} total={total} />
-                    </article>
-                  )}
-                </li>
+              return it.img ? (
+                <article key={it.key} className="stack-card relative isolate flex flex-col justify-start overflow-hidden rounded-[26px] bg-basalt text-white shadow-[0_30px_60px_-34px_rgb(0_0_0/0.8)] ring-1 ring-white/10">
+                  {/* Not lazy: the cards behind are hidden until their turn, so the browser would never fetch them in time */}
+                  <Img image={it.img} fill loading="eager" fetchPriority="low" sizes="(min-width: 1280px) 1200px, 100vw" className="-z-20 object-cover" />
+                  <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#121619]/95 via-[#121619]/55 to-transparent lg:bg-gradient-to-r lg:from-[#121619]/92 lg:via-[#121619]/55 lg:to-[#121619]/10" aria-hidden="true" />
+                  <CardBody it={it} num={num} total={total} dark />
+                </article>
+              ) : (
+                // No job photo shows this service: a light card with a large number instead of an empty dark slab
+                <article key={it.key} className="stack-card relative isolate flex flex-col justify-start overflow-hidden rounded-[26px] bg-surface text-ink shadow-[0_30px_60px_-34px_rgb(0_0_0/0.6)] ring-1 ring-line">
+                  <div className="absolute -bottom-20 -right-10 -z-10 h-72 w-72 rounded-full bg-lime/25 blur-3xl" aria-hidden="true" />
+                  <p className="absolute bottom-4 right-6 -z-10 font-display text-[clamp(6rem,4rem+8vw,11rem)] font-semibold leading-none tracking-[-0.06em] text-transparent [-webkit-text-stroke:1.5px_rgb(50_205_50/0.35)]" aria-hidden="true">{pad(num)}</p>
+                  <CardBody it={it} num={num} total={total} />
+                </article>
               );
             })}
-          </ol>
+          </CardDeck>
           )}
         </div>
       ))}

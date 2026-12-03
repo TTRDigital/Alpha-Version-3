@@ -6,8 +6,8 @@ import { Buttons, Heading, PhoneLink, SmartLink, hasLink, isPhoneBox } from "./a
 
 /**
  * Story cards: a full-width job photo with the section's words over it and its list in a glass
- * panel, as on the ORA reference. Consecutive cards pin under the header and stack as the page
- * scrolls ("flash cards"). Every word stays in the page; long text opens with "Read more".
+ * panel. The cards scroll with the page like any section (nothing is pinned). Every word stays
+ * in the page; long text opens with "Read more".
  */
 
 const words = (atoms: unknown[]) => JSON.stringify(atoms).match(/"text":"([^"]*)"/g)?.join(" ").split(/\s+/).length || 0;
@@ -48,9 +48,9 @@ function BodyText({ atoms, lines }: { atoms: Atom[]; lines: number }) {
   );
 }
 
-type CardProps = { atoms: Atom[]; img: ImgT | null; i: number; id?: string; sticky: boolean; context?: string };
+type CardProps = { atoms: Atom[]; img: ImgT | null; i: number; id?: string; context?: string };
 
-export function StoryCard({ atoms, img, i, id, sticky, context }: CardProps) {
+export function StoryCard({ atoms, img, i, id, context }: CardProps) {
   // Leading headings (eyebrow + title), then the body, the list(s) and the buttons
   let k = 0;
   while (k < atoms.length && atoms[k]._type === "hdg") k++;
@@ -65,7 +65,7 @@ export function StoryCard({ atoms, img, i, id, sticky, context }: CardProps) {
     <section
       id={id}
       style={{ "--i": i } as React.CSSProperties}
-      className={`scroll-mt-28 ${sticky ? "pin:sticky pin:[top:calc(96px+var(--i)*16px)] has-[[data-open=true]]:!static" : ""} mb-6 last:mb-0 md:mb-10`}
+      className="scroll-mt-28 mb-6 last:mb-0 md:mb-10"
     >
       <article className={`relative isolate flex overflow-hidden rounded-[28px] bg-basalt text-white shadow-[0_30px_60px_-30px_rgb(28_31_26/0.6)] ${img ? "min-h-[560px] lg:min-h-[580px]" : ""}`}>
         {img ? (
@@ -102,15 +102,7 @@ export function StoryCard({ atoms, img, i, id, sticky, context }: CardProps) {
   );
 }
 
-/** Whether a card's words fit in a pinned card (longer ones scroll normally). */
-export const fitsPinned = (atoms: Atom[]) => {
-  const lists = atoms.filter((a): a is ListAtom => a._type === "list");
-  const items = lists.reduce((n, l) => n + l.items.length, 0);
-  const short = lists.every((l) => l.items.length > 7 && words(l.items) / l.items.length <= 5);
-  return (items <= 7 && words(lists) <= 120) || (short && items <= 16);
-};
-
-/** Boxes (steps, highlights) as pinned photo cards: number, title and text over the photo. */
+/** Boxes (steps, highlights) as photo cards: number, title and text over the photo. */
 export function BoxStack({ items, photos }: { items: BoxAtom[]; photos: (ImgT | null)[] }) {
   return (
     <ol>
@@ -131,7 +123,7 @@ export function BoxStack({ items, photos }: { items: BoxAtom[]; photos: (ImgT | 
           </article>
         );
         return (
-          <li key={b._key} style={{ "--i": i } as React.CSSProperties} className="mb-6 last:mb-0 md:mb-10 pin:sticky pin:[top:calc(96px+var(--i)*16px)] has-[[data-open=true]]:!static">
+          <li key={b._key} className="mb-6 last:mb-0 md:mb-10">
             {b.href ? <SmartLink href={b.href} className="group block">{inner}</SmartLink> : inner}
           </li>
         );

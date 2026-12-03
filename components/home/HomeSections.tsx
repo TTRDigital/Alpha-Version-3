@@ -6,7 +6,7 @@ import { Words } from "@/components/ui/Words";
 import { ScrollVar } from "@/components/motion/ScrollVar";
 import { Buttons, GoogleG, Heading, PhoneLink, SmartLink, Video, featureItems, hasLink, isPhoneBox } from "@/components/page/atoms";
 import { Sections, Stack, layoutOf, splitSections } from "@/components/page/Sections";
-import { PanelList } from "@/components/page/stories";
+import { PanelList, subGroups } from "@/components/page/stories";
 import { ALL_LABELS, isAbstract, labelsOf, overridePhoto, photoTagFor, textMentions, type Picker } from "@/lib/photos";
 import { ServiceStack, type StackGroup as PanelGroup } from "./ServiceStack";
 import { ProcessSteps } from "./ProcessSteps";
@@ -16,11 +16,10 @@ import { BeforeAfter } from "@/components/ui/BeforeAfter";
 import { Carousel } from "@/components/ui/Carousel";
 
 /**
- * Moving section designs shared by every page (home first): a scroll-lit statement, a service
- * index with a pinned photo, a sideways process rail, a dark reasons band, drifting photo rows,
- * a large before-and-after, a moving reviews strip, parallax photo bands and stacking cards.
- * Which design a section gets depends on its blocks; designs alternate so a page never repeats
- * the same one twice in a row. All of the live words, headings and links stay on the page.
+ * Section designs shared by every page (home first): a scroll-lit statement, the flash-card
+ * deck of services, the process list, a dark reasons band, the project strip, a large
+ * before-and-after, a moving reviews strip and photo bands. Which design a section gets depends
+ * on its blocks. All of the live words, headings and links stay on the page.
  */
 
 /** The section's own title (not eyebrows), used to find a matching photo. */
@@ -92,13 +91,20 @@ function draftOf(s: Section, settings: SiteSettings): { group: Omit<PanelGroup, 
   const { heads, after } = leadingHeads(s.atoms);
   const feat = after.find((a) => featureItems(a));
   const boxes = after.filter((a): a is BoxAtom => a._type === "box" && !isPhoneBox(a));
+  // Sub-topics (an H3 with its text and its own "Read More") are cards too
+  const subs = !feat && !boxes.length ? subGroups(s.atoms) : null;
+  const plain = (atoms: Atom[]) => atoms.filter((a) => a._type === "rt").map((a) => (a._type === "rt" ? a.body.map((b) => ((b as { children?: { text?: string }[] }).children || []).map((c) => c.text || "").join("")).join(" ") : "")).join(" ");
   const items: Draft[] = feat
     ? (featureItems(feat) || []).map((it) => ({ key: it._key, title: it.title, img: null, words: it.text, body: <RichText value={it.body} plain className="[&_p>strong:first-child]:sr-only" /> }))
-    : boxes.map((b) => ({ key: b._key, title: b.title || "", text: b.text, href: b.href, img: b.image || null, words: b.text || "", body: b.body?.length ? <RichText value={b.body} plain /> : undefined }));
+    : subs
+      ? subs.groups.map((g) => ({ key: g.head._key, title: g.head.text, href: (g.body.find((a) => a._type === "btn") as ButtonAtom | undefined)?.href, img: null, words: plain(g.body), body: <>{g.body.map((a) => (a._type === "rt" ? <RichText key={a._key} value={a.body} plain /> : null))}</> }))
+      : boxes.map((b) => ({ key: b._key, title: b.title || "", text: b.text, href: b.href, img: b.image || null, words: b.text || "", body: b.body?.length ? <RichText value={b.body} plain /> : undefined }));
   const k = feat ? after.indexOf(feat) : -1;
-  const pre = (k >= 0 ? after.slice(0, k) : after).filter((a) => a._type !== "box" || isPhoneBox(a)).filter((a) => a._type !== "img" && a._type !== "btn");
-  const post = k >= 0 ? after.slice(k + 1).filter((a) => a._type !== "btn") : [];
-  const btns = after.filter((a): a is ButtonAtom => a._type === "btn");
+  const pre = subs
+    ? subs.lead.filter((a) => a._type !== "hdg" && a._type !== "btn")
+    : (k >= 0 ? after.slice(0, k) : after).filter((a) => a._type !== "box" || isPhoneBox(a)).filter((a) => a._type !== "img" && a._type !== "btn");
+  const post = subs ? subs.tail.filter((a) => a._type !== "btn") : k >= 0 ? after.slice(k + 1).filter((a) => a._type !== "btn") : [];
+  const btns = (subs ? [...subs.lead, ...subs.tail] : after).filter((a): a is ButtonAtom => a._type === "btn");
   return {
     group: {
       key: s._key,
@@ -343,17 +349,16 @@ function ShortTiles({ run, pick, settings }: { run: Section[]; pick: Picker; top
 }
 
 /**
- * Picks a moving design for each section. Text sections: a lone one is a parallax photo band;
- * a run of them alternates stacking cards (two at a time) with bands. Service boxes and
- * bold-titled lists alternate between the service index and photo cards; “Why” boxes alternate
- * between the dark reasons band and photo tiles. Anything else uses the standard layouts.
+ * Picks a design for each section, the same on every page as on the home page. Text sections:
+ * a lone one is a photo band; short ones sit together as tiles. Service boxes, bold-titled
+ * lists and sub-topics are always the flash-card deck; “Why” boxes alternate between the dark reasons band and
+ * photo tiles. Anything else uses the standard layouts.
  */
 export function MotionSections({ sections: input, settings, pick, topic = "", closingImg }: { sections: Section[]; settings: SiteSettings; pick: Picker; topic?: string; closingImg?: ImgT | null }) {
   const sections = splitSections(input);
   const layouts = sections.map((s, i) => layoutOf(s, i === sections.length - 1));
   const out: React.ReactNode[] = [];
   const std = (list: Section[], key: string) => <Sections key={key} sections={list} settings={settings} pick={pick} topic={topic} endsPage={list.includes(sections[sections.length - 1])} closingImg={closingImg} />;
-  let boxTurn = 0;
   let whyTurn = 0;
   let bandTurn = 0;
   for (let i = 0; i < sections.length; i++) {
@@ -362,11 +367,11 @@ export function MotionSections({ sections: input, settings, pick, topic = "", cl
     const find = <T extends Atom["_type"]>(t: T) => s.atoms.find((a) => a._type === t) as Extract<Atom, { _type: T }> | undefined;
     const only = (allowed: string[]) => s.atoms.every((a) => allowed.includes(a._type));
     if (layout === "split" && find("video") && only(["hdg", "rt", "btn", "video"])) out.push(<IntroReel key={s._key} s={s} />);
-    else if (layout === "flash" || layout === "features") {
+    else if (layout === "flash" || layout === "features" || layout === "subs") {
       const list = [s];
-      while (i + 1 < sections.length && (layouts[i + 1] === "flash" || layouts[i + 1] === "features") && layouts[i + 1] === layout) list.push(sections[++i]);
-      if (boxTurn++ % 2 === 0) out.push(<Services key={s._key} list={list} settings={settings} pick={pick} />);
-      else out.push(std(list, s._key));
+      while (i + 1 < sections.length && layouts[i + 1] === layout) list.push(sections[++i]);
+      // Every page shows its services as the home page's flash cards
+      out.push(<Services key={s._key} list={list} settings={settings} pick={pick} />);
     } else if (layout === "stack") out.push(<ProcessRail key={s._key} s={s} settings={settings} />);
     else if (layout === "tiles") out.push(whyTurn++ % 2 === 0 ? <WhyDark key={s._key} s={s} pick={pick} settings={settings} /> : std([s], s._key));
     else if (layout === "carousel" && find("gallery") && (find("gallery")?.images.length || 0) >= 4) out.push(<ProjectRows key={s._key} s={s} g={find("gallery")!} settings={settings} />);

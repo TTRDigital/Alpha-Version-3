@@ -5,10 +5,6 @@
  * Stone neutrals, a serif display face for headings, a quiet sans for reading,
  * small tracked labels, pill buttons and Alpha's lime as the single accent.
  */
-/* Pinned, stacking cards only where the screen is wide and tall enough to show a whole card */
-@custom-variant pin (@media (min-width: 768px) and (min-height: 740px));
-/* The sideways process rail pins on desktop screens of ordinary height */
-@custom-variant rail (@media (min-width: 1024px) and (min-height: 620px));
 
 /*
  * Second Version: a cinematic black site. The page is near-black with bone type and Alpha's
@@ -209,48 +205,33 @@ html.lenis, html.lenis body { height: auto; }
 .drift-r { transform: translate3d(calc((var(--mx, 0.5) - 0.5) * 14vw), 0, 0); }
 @media (prefers-reduced-motion: reduce) { .marquee { overflow-x: auto; } }
 
-/* Process rail: swipe on phones; on desktop the page scroll moves it sideways while it is pinned */
-.proc { --cw: 82vw; --gap: 16px; }
-.proc-track { display: flex; gap: var(--gap); overflow-x: auto; scroll-snap-type: x mandatory; padding-inline: 20px; }
-.proc-card { flex: 0 0 var(--cw); scroll-snap-align: start; }
-.proc-photo { aspect-ratio: 16 / 10; }
-@media (min-width: 640px) { .proc { --cw: 46vw; } .proc-track { padding-inline: 40px; } }
-@media (min-width: 1024px) and (min-height: 620px) {
-  .proc { --cw: 30vw; --gap: 2vw; --pad: max(40px, calc((100vw - 1280px) / 2 + 40px)); --shift: calc(var(--n) * var(--cw) + (var(--n) - 1) * var(--gap) + 2 * var(--pad) - 100vw); height: calc(100vh + var(--shift)); }
-  /* The pinned screen is exactly one window tall: the title row on top, the cards fill what is left (never cut off) */
-  .proc-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; flex-direction: column; padding-top: 80px; }
-  .proc-head { padding-top: clamp(16px, 4vh, 48px); }
-  .proc-head h2 { font-size: clamp(1.9rem, 1.2rem + 2.6vh, 3.25rem); }
-  .proc-track { flex: 1 1 auto; min-height: 0; margin-top: clamp(16px, 3.5vh, 40px); padding-bottom: clamp(20px, 5vh, 56px); align-items: stretch; width: max-content; overflow: visible; scroll-snap-type: none; padding-inline: var(--pad); transform: translate3d(calc(var(--pp, 0) * var(--shift) * -1), 0, 0); will-change: transform; }
-  .proc-card { display: flex; }
-  .proc-art { min-height: 0; height: 100%; overflow: hidden; padding: clamp(20px, 3.2vh, 36px); }
-  .proc-num { font-size: clamp(2.6rem, 9vh, 6.5rem); }
-  .proc-photo { aspect-ratio: auto; height: 26vh; }
-  .proc-bar { width: calc(var(--pp, 0) * 100%); }
-}
-@media (min-width: 1024px) and (min-height: 620px) and (max-height: 780px) { .proc-art p, .proc-art div > div { -webkit-line-clamp: 3; } }
-
-
 /* The key word of a main heading sits on a lime brush stroke (same word, only its styling changes) */
 .accent { background: linear-gradient(transparent 58%, rgb(50 205 50 / 0.85) 58%, rgb(50 205 50 / 0.85) 92%, transparent 92%); padding: 0 0.06em; margin: 0 -0.06em; border-radius: 0.12em; }
 .sw:has(> .accent) { padding-right: 0.08em; margin-right: -0.08em; }
 @keyframes grow { from { width: 0; } to { width: 100%; } }
 
-/* Service flash cards that pile up on scroll (sticky, each a little lower than the one before).
-   Card height leaves room for the whole pile under the header, so no card is ever cut off. */
-/* Phones: the card ends above the fixed Call / Book bar (about 80px), so its text is never covered */
-.stack { display: grid; gap: 22px; --step: 12px; --top: 84px; }
-.stack-card { height: clamp(360px, calc(100svh - var(--top) - (var(--n) - 1) * var(--step) - 104px), 500px); }
-@media (min-width: 768px) { .stack-card { height: clamp(360px, calc(100svh - var(--top) - (var(--n) - 1) * var(--step) - 28px), 520px); } }
-@media (min-width: 1024px) { .stack { gap: 36px; --step: 18px; --top: 100px; } .stack-card { height: clamp(320px, calc(100svh - var(--top) - (var(--n) - 1) * var(--step) - 28px), 480px); } }
-@media (min-height: 560px) { .stack-item { position: sticky; top: calc(var(--top) + var(--i) * var(--step)); } }
-@media (max-height: 559px) { .stack-card { height: auto; min-height: 320px; } }
+/* Service flash cards as a deck: the front card is read, the next two peek out beneath it,
+   arrows (or a swipe) bring the next card forward. Nothing moves with the page scroll.
+   Card height fits the window under the header; on phones it also leaves room for the Call / Book bar. */
+.deck { --peek: 14px; --card-h: clamp(380px, calc(100svh - 230px), 520px); }
+@media (min-width: 1024px) { .deck { --peek: 16px; --card-h: clamp(360px, calc(100svh - 240px), 500px); } }
+.deck-stage { position: relative; height: calc(var(--card-h) + 2 * var(--peek)); touch-action: pan-y; }
+.deck-item { position: absolute; inset: 0 0 auto 0; height: var(--card-h); transform-origin: bottom center; transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.4s ease; will-change: transform, opacity; }
+.deck-item > * { height: 100%; }
+.deck-item[data-pos="active"] { z-index: 3; }
+.deck-item[data-pos="back1"] { z-index: 2; transform: translate3d(0, var(--peek), 0) scale(0.96); }
+.deck-item[data-pos="back2"] { z-index: 1; transform: translate3d(0, calc(2 * var(--peek)), 0) scale(0.92); }
+.deck-item[data-pos="hidden"] { z-index: 0; opacity: 0; transform: translate3d(0, calc(2 * var(--peek)), 0) scale(0.88); }
+.deck-item[data-pos="gone"] { z-index: 4; opacity: 0; pointer-events: none; transform: translate3d(0, -28px, 0) scale(1.02); }
+.deck-item[data-pos="back1"] .stack-card, .deck-item[data-pos="back2"] .stack-card { filter: brightness(0.6); }
+.stack-card { height: 100%; }
+@media (prefers-reduced-motion: reduce) { .deck-item { transition: none; } }
 
 /* ---------- Second Version: cursor, grain, photo unveil ---------- */
 .cursor-dot, .cursor-ring { position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none; opacity: 0; transition: opacity 0.3s; }
 .cursor-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 9999px; background: var(--color-lime); }
-.cursor-ring { width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 9999px; border: 1px solid rgb(239 234 223 / 0.45); transition: opacity 0.3s, width 0.35s, height 0.35s, margin 0.35s, background-color 0.35s, border-color 0.35s; mix-blend-mode: difference; }
-.cursor-ring[data-state="link"] { width: 64px; height: 64px; margin: -32px 0 0 -32px; background: rgb(50 205 50 / 0.9); border-color: transparent; }
+.cursor-ring { width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 9999px; border: 1px solid rgb(239 234 223 / 0.45); transition: opacity 0.3s, width 0.35s, height 0.35s, margin 0.35s, background-color 0.35s, border-color 0.35s; }
+.cursor-ring[data-state="link"] { width: 56px; height: 56px; margin: -28px 0 0 -28px; border: 1.5px solid var(--color-lime); background: rgb(50 205 50 / 0.12); }
 .cursor-ring[data-state="photo"] { width: 96px; height: 96px; margin: -48px 0 0 -48px; border-color: var(--color-lime); }
 .has-cursor .btn-primary, .has-cursor .btn-outline, .has-cursor .btn-outline-light, .has-cursor .btn-light { transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.2s, color 0.2s, box-shadow 0.2s; }
 
@@ -276,18 +257,6 @@ body::after { content: ""; position: fixed; inset: -50%; z-index: 90; pointer-ev
 .cine .hero-media { transform: scale(calc(1.12 - var(--hp, 0) * 0.12)); }
 .cine-copy { transform: translate3d(0, calc(var(--hp, 0) * -60px), 0); opacity: calc(1 - var(--hp, 0) * 1.4); }
 @media (prefers-reduced-motion: reduce) { .cine { height: 100svh; } }
-
-/* Pinned sideways project strip (desktop); swipe row on phones */
-.hgal-track { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding-inline: 20px; }
-.hgal-item { flex: 0 0 84vw; height: 62vw; scroll-snap-align: start; }
-@media (min-width: 640px) { .hgal-track { padding-inline: 40px; } .hgal-item { flex-basis: 60vw; height: 40vw; } }
-@media (min-width: 1024px) and (min-height: 620px) {
-  .hgal { --w: 56vw; --gap: 2vw; --pad: max(40px, calc((100vw - 1280px) / 2 + 40px)); --shift: calc(var(--n) * var(--w) + (var(--n) - 1) * var(--gap) + 2 * var(--pad) - 100vw); height: calc(100vh + var(--shift)); }
-  .hgal-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; flex-direction: column; padding-top: 40px; }
-  .hgal-track { flex: 1 1 auto; min-height: 0; width: max-content; overflow: visible; scroll-snap-type: none; gap: var(--gap); padding-inline: var(--pad); transform: translate3d(calc(var(--gp, 0) * var(--shift) * -1), 0, 0); will-change: transform; }
-  .hgal-item { flex: 0 0 var(--w); height: auto; }
-  .hgal-bar { width: calc(var(--gp, 0) * 100%); }
-}
 
 /* Banner headline: words lift a short way while visible from the first frame (fast first paint) */
 @keyframes lift { from { transform: translate3d(0, 0.32em, 0); opacity: 0.35; } }
