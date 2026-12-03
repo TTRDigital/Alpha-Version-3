@@ -61,13 +61,26 @@ export const labelsOf = (src: string): string[] => TAGS[src] || [];
 const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 
 const ALL = library as Img[];
-const OV = overrides as { byHeading: Record<string, string>; heroByPath: Record<string, string>; cropped: Record<string, { src: string; width: number; height: number }> };
+const OV = overrides as { byHeading: Record<string, string>; heroByPath: Record<string, string | null>; cropped: Record<string, { src: string; width: number; height: number }> };
 const bySrc = (src?: string): Img | null => (src ? ALL.find((p) => p.src === src) || null : null);
 const norm = (h: string) => (h || "").replace(/\s+/g, " ").replace(/:$/, "").trim();
 /** A photo chosen by eye for this heading (Second Version), if there is one. */
 export const overridePhoto = (heading: string): Img | null => bySrc(OV.byHeading[norm(heading)]);
-/** A page's top photo chosen by eye (when the live page's own photo does not show its subject). */
-export const heroOverride = (path: string): Img | null => bySrc(OV.heroByPath[path]);
+/**
+ * A page's top photo chosen by eye (when the live page's own photo does not show its subject).
+ * Returns undefined when the page has no entry (use the page's own photo) and null when the entry
+ * says the page should open without a photo (nothing in the library shows its subject, e.g. snow).
+ */
+export const heroOverride = (path: string): Img | null | undefined => {
+  if (!(path in OV.heroByPath)) return undefined;
+  const src = OV.heroByPath[path];
+  return src === null ? null : bySrc(src);
+};
+/** The photo a page or post opens with: the one chosen by eye, else the page's own. */
+export const heroFor = (path: string, own: Img | null | undefined): Img | null => {
+  const o = heroOverride(path);
+  return o === undefined ? own || null : o;
+};
 /** Photos with black bars baked in are served as a trimmed copy of the same photo. */
 export const cropped = (src: string) => OV.cropped[src] || null;
 

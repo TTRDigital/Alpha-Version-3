@@ -75,7 +75,7 @@ export function StoryCard({ atoms, img, i, id, sticky, context }: CardProps) {
           </>
         ) : (
           // No photo that shows this subject: a plain dark card with a soft lime glow
-          <div className="absolute inset-0 -z-10 bg-[radial-gradient(120%_80%_at_100%_0%,rgb(173_206_57/0.16),transparent_55%)]" aria-hidden="true" />
+          <div className="absolute inset-0 -z-10 bg-[radial-gradient(120%_80%_at_100%_0%,rgb(50_205_50/0.16),transparent_55%)]" aria-hidden="true" />
         )}
         <div className={`grid w-full gap-8 p-6 sm:p-10 lg:grid-cols-12 lg:gap-10 lg:p-14 ${img ? "content-end pt-52 sm:pt-64 lg:items-end" : "content-start lg:items-start"}`}>
           <div className={panel ? "lg:col-span-6" : "lg:col-span-7"}>

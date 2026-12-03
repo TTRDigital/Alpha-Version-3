@@ -10,7 +10,7 @@ import { Icon } from "@/components/ui/Icon";
 import { formatDate, plainText, readingTime } from "@/lib/site";
 import { Buttons, CheckList, FormCard, Heading, HtmlEmbed, PhoneLink, isPhoneBox } from "./atoms";
 import { Sections, layoutOf, photosIn, splitSections } from "./Sections";
-import { createPicker, heroOverride, type Picker } from "@/lib/photos";
+import { createPicker, heroFor, type Picker } from "@/lib/photos";
 import { HomeSections, MotionSections, SplitHeading, plainWords } from "@/components/home/HomeSections";
 import { ScrollVar } from "@/components/motion/ScrollVar";
 
@@ -91,7 +91,7 @@ function Intro({ rest, form, formHeading, settings }: { rest: Atom[]; form?: Ato
 
 export function PageView({ page, settings }: Props) {
   const { hero, rest } = splitHero(page);
-  const heroImg = heroOverride(page.path) || page.heroImage;
+  const heroImg = heroFor(page.path, page.heroImage);
   // The page photo is only shown at the top when the page opens with its main heading; only then
   // is the same photo left out further down (otherwise it would be missing from the page).
   const sections = hero ? withoutImage(rest, heroImg) : rest;
@@ -250,7 +250,7 @@ type PostLite = Pick<Page, "title" | "path" | "date" | "author" | "authorSlug" |
 
 export function PostCard({ post, level = 2 }: { post: PostLite & { minutes?: number }; level?: 2 | 3 }) {
   const H = `h${level}` as "h2";
-  const img = post.featuredImage || post.heroImage;
+  const img = heroFor(post.path, post.featuredImage || post.heroImage);
   return (
     <article className="card group flex flex-col overflow-hidden">
       {img && (
@@ -285,7 +285,7 @@ export function PostView({ page, settings, related }: Props & { related: PostLit
   const author = settings.authors.find((a) => a.slug === page.authorSlug);
   const words = plainText(page.sections.flatMap((s) => s.atoms).flatMap((a) => (a._type === "rt" ? a.body : [])) as never);
   const minutes = readingTime(words);
-  const img = page.featuredImage || page.heroImage;
+  const img = heroFor(page.path, page.featuredImage || page.heroImage);
   const cat = page.categories?.[0];
   return (
     <article className="bg-surface pt-20">

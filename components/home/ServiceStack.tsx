@@ -69,7 +69,7 @@ export function ServiceStack({ groups }: { groups: StackGroup[] }) {
                     // No job photo shows this service: a light card with a large number instead of an empty dark slab
                     <article className="stack-card relative isolate flex flex-col justify-start overflow-hidden rounded-[26px] bg-surface text-ink shadow-[0_-20px_50px_-30px_rgb(16_20_24/0.35),0_30px_60px_-34px_rgb(16_20_24/0.45)] ring-1 ring-line">
                       <div className="absolute -bottom-20 -right-10 -z-10 h-72 w-72 rounded-full bg-lime/25 blur-3xl" aria-hidden="true" />
-                      <p className="absolute bottom-4 right-6 -z-10 font-display text-[clamp(6rem,4rem+8vw,11rem)] font-semibold leading-none tracking-[-0.06em] text-transparent [-webkit-text-stroke:1.5px_rgb(181_214_60/0.35)]" aria-hidden="true">{pad(num)}</p>
+                      <p className="absolute bottom-4 right-6 -z-10 font-display text-[clamp(6rem,4rem+8vw,11rem)] font-semibold leading-none tracking-[-0.06em] text-transparent [-webkit-text-stroke:1.5px_rgb(50_205_50/0.35)]" aria-hidden="true">{pad(num)}</p>
                       <CardBody it={it} num={num} total={total} />
                     </article>
                   )}

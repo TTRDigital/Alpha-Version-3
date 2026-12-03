@@ -1,18 +1,82 @@
 {
- "_note": "Second Version: photos chosen by eye where the automatic match was weak. byHeading: a card or section title -> the photo that shows it. heroByPath: a page's top photo. cropped: photos with black bars baked in -> a trimmed copy.",
+ "_note": "Second Version: photos chosen by eye where the automatic match was weak. byHeading: a card or section title -> the photo that shows it. heroByPath: a page's top photo (null = no photo, the page opens on the dark band). cropped: photos with black or white bars baked in -> a trimmed copy.",
  "byHeading": {
   "Hardscaping Construction": "/images/site/2025-05-landscaping-image-1.webp",
-  "Concrete Work": "/images/site/2026-07-fire-pit-2254.webp"
+  "Concrete Work": "/images/site/2026-07-fire-pit-2254.webp",
+  "Custom Concrete Work": "/images/site/2026-07-fire-pit-2254.webp",
+  "Concrete Masonry": "/images/site/2026-07-fire-pit-2254.webp",
+  "Blockwork": "/images/site/2025-09-snvrib4k-comp.webp",
+  "What Is a Stone Retaining Wall?": "/images/site/2026-07-retaining-wall-stoneyard-stone-veneer-b.webp",
+  "Thinstone": "/images/site/2026-07-stairs-1898.webp"
  },
  "heroByPath": {
   "/landscaping/": "/images/site/2025-09-img-4607-comp.webp",
-  "/outdoor-kitchens-connecticut/": "/images/site/2025-06-img-9324-1.webp"
+  "/outdoor-kitchens-connecticut/": "/images/site/2025-06-img-9324-1.webp",
+  "/masonry/retaining-walls/wall-block-2/": "/images/site/2025-09-snvrib4k-comp.webp",
+  "/wall-block/": "/images/site/2025-09-snvrib4k-comp.webp",
+  "/thinstone-connecticut/": "/images/site/2026-07-stairs-1898.webp",
+  "/deck-builders-connecticut/": "/images/site/2025-05-grid-image-3.webp",
+  "/seasonal-clean-up/snow-removal/": null,
+  "/blog/fire-pit-on-paver-patio-connecticut/": "/images/site/2026-07-fire-pit-2883.webp",
+  "/blog/prepare-patio-for-winter-connecticut/": "/images/site/2025-09-img-4488-comp.webp",
+  "/blog/outdoor-kitchen-cost-connecticut/": "/images/site/2025-06-img-9324-1.webp",
+  "/blog/backyard-remodel-ideas-connecticut/": "/images/site/2026-07-patio-f61d3894-a49f-4e55-80f8.webp"
  },
  "cropped": {
   "/images/site/2025-09-1000004169-comp.webp": {
    "src": "/images/site/2025-09-1000004169-comp-crop.webp",
    "width": 1080,
    "height": 504
+  },
+  "/images/site/2026-07-img-0263.webp": {
+   "src": "/images/site/2026-07-img-0263-crop.webp",
+   "width": 457,
+   "height": 614
+  },
+  "/images/site/2026-07-img-2504.webp": {
+   "src": "/images/site/2026-07-img-2504-crop.webp",
+   "width": 815,
+   "height": 614
+  },
+  "/images/site/2026-07-img-2505.webp": {
+   "src": "/images/site/2026-07-img-2505-crop.webp",
+   "width": 976,
+   "height": 667
+  },
+  "/images/site/2026-07-img-2723.webp": {
+   "src": "/images/site/2026-07-img-2723-crop.webp",
+   "width": 815,
+   "height": 614
+  },
+  "/images/site/2026-07-img-2725.webp": {
+   "src": "/images/site/2026-07-img-2725-crop.webp",
+   "width": 815,
+   "height": 614
+  },
+  "/images/site/2026-07-img-2789.webp": {
+   "src": "/images/site/2026-07-img-2789-crop.webp",
+   "width": 976,
+   "height": 667
+  },
+  "/images/site/2026-07-img-2790.webp": {
+   "src": "/images/site/2026-07-img-2790-crop.webp",
+   "width": 548,
+   "height": 667
+  },
+  "/images/site/2026-07-img-2796-2.webp": {
+   "src": "/images/site/2026-07-img-2796-2-crop.webp",
+   "width": 548,
+   "height": 667
+  },
+  "/images/site/2026-07-img-2797.webp": {
+   "src": "/images/site/2026-07-img-2797-crop.webp",
+   "width": 548,
+   "height": 667
+  },
+  "/images/site/2026-07-img-2799.webp": {
+   "src": "/images/site/2026-07-img-2799-crop.webp",
+   "width": 548,
+   "height": 667
   }
  }
 }

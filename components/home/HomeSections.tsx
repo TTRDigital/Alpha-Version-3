@@ -162,7 +162,7 @@ function WhyDark({ s, settings }: { s: Section; pick?: Picker; settings: SiteSet
   const head = <><Heads heads={heads} className="h-lg text-white" light />{other.length > 0 && <div className="mt-6 [&_.max-w-\[46rem\]]:max-w-md"><Extras atoms={other} settings={settings} dark /></div>}</>;
   return (
     <section id={s.anchor} className="theme-dark relative overflow-hidden bg-basalt text-white">
-      <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_0%_0%,rgb(173_206_57/0.12),transparent_60%)]" aria-hidden="true" />
+      <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_0%_0%,rgb(50_205_50/0.12),transparent_60%)]" aria-hidden="true" />
       <div className="relative">
         <WhyChecklist head={head} items={items.map((b) => ({ key: b._key, title: b.title || "", text: b.text, body: b.body?.length ? <RichText value={b.body} plain /> : undefined }))} />
         {own.length > 0 && <div className="container-x grid grid-cols-2 gap-3 pb-24 lg:grid-cols-3">{own.map((a) => a._type === "img" && <figure key={a._key} className="relative aspect-[4/3] overflow-hidden rounded-[18px]"><Img image={a.image} fill loading="lazy" sizes="400px" className="object-cover" /></figure>)}</div>}

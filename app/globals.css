@@ -34,10 +34,10 @@
   --color-subtle: #8f8d84; /* captions */
   --color-basalt: #101412; /* charcoal feature sections (no forest green in this version) */
   --color-basalt-soft: #1a201c;
-  --color-lime: #b5d63c; /* Alpha brand lime */
-  --color-lime-600: #c4e04f;
-  --color-lime-ink: #c2dc5c; /* lime for text on the page */
-  --color-lime-light: #c9de7a;
+  --color-lime: #32cd32; /* lime green: buttons, bands, highlights */
+  --color-lime-600: #46d946; /* hover */
+  --color-lime-ink: #4fd94f; /* lime for text on the page */
+  --color-lime-light: #7ee47e;
   --color-moss: #1c231f;
 
   --color-stone-50: #0b0f0d;
@@ -52,7 +52,7 @@
   --font-mono: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
   --shadow-card: 0 30px 60px -36px rgb(0 0 0 / 0.8);
-  --shadow-pill: 0 12px 30px -14px rgb(181 214 60 / 0.45);
+  --shadow-pill: 0 12px 30px -14px rgb(50 205 50 / 0.45);
 }
 
 /* Light sand sections inside the dark site */
@@ -67,7 +67,7 @@
   --color-ink-700: #333d36;
   --color-muted: #4a514b;
   --color-subtle: #5d645d;
-  --color-lime-ink: #4a6112;
+  --color-lime-ink: #187318; /* lime green, dark enough to read on sand */
   --shadow-card: 0 18px 40px -26px rgb(20 40 30 / 0.4);
   background-color: var(--color-paper);
   color: var(--color-ink);
@@ -84,7 +84,7 @@
   --color-ink-700: #cfcabd;
   --color-muted: #b4b1a6;
   --color-subtle: #8f8d84;
-  --color-lime-ink: #c2dc5c;
+  --color-lime-ink: #4fd94f;
   --shadow-card: 0 30px 60px -36px rgb(0 0 0 / 0.8);
 }
 
@@ -232,7 +232,7 @@ html.lenis, html.lenis body { height: auto; }
 
 
 /* The key word of a main heading sits on a lime brush stroke (same word, only its styling changes) */
-.accent { background: linear-gradient(transparent 58%, rgb(181 214 60 / 0.85) 58%, rgb(181 214 60 / 0.85) 92%, transparent 92%); padding: 0 0.06em; margin: 0 -0.06em; border-radius: 0.12em; }
+.accent { background: linear-gradient(transparent 58%, rgb(50 205 50 / 0.85) 58%, rgb(50 205 50 / 0.85) 92%, transparent 92%); padding: 0 0.06em; margin: 0 -0.06em; border-radius: 0.12em; }
 .sw:has(> .accent) { padding-right: 0.08em; margin-right: -0.08em; }
 @keyframes grow { from { width: 0; } to { width: 100%; } }
 
@@ -250,7 +250,7 @@ html.lenis, html.lenis body { height: auto; }
 .cursor-dot, .cursor-ring { position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none; opacity: 0; transition: opacity 0.3s; }
 .cursor-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 9999px; background: var(--color-lime); }
 .cursor-ring { width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 9999px; border: 1px solid rgb(239 234 223 / 0.45); transition: opacity 0.3s, width 0.35s, height 0.35s, margin 0.35s, background-color 0.35s, border-color 0.35s; mix-blend-mode: difference; }
-.cursor-ring[data-state="link"] { width: 64px; height: 64px; margin: -32px 0 0 -32px; background: rgb(181 214 60 / 0.9); border-color: transparent; }
+.cursor-ring[data-state="link"] { width: 64px; height: 64px; margin: -32px 0 0 -32px; background: rgb(50 205 50 / 0.9); border-color: transparent; }
 .cursor-ring[data-state="photo"] { width: 96px; height: 96px; margin: -48px 0 0 -48px; border-color: var(--color-lime); }
 .has-cursor .btn-primary, .has-cursor .btn-outline, .has-cursor .btn-outline-light, .has-cursor .btn-light { transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.2s, color 0.2s, box-shadow 0.2s; }
 
