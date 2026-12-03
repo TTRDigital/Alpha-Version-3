@@ -11,67 +11,82 @@
 @custom-variant rail (@media (min-width: 1024px) and (min-height: 620px));
 
 /*
- * Second Version: Alpha's own colours, made bold. A white page, Alpha's lime as the main colour
- * (buttons, highlights and whole lime sections) and charcoal for dark sections (.theme-dark).
- * Torn-paper edges between sections and a lime brush under the key word of each heading.
+ * Second Version: a cinematic black site. The page is near-black with bone type and Alpha's
+ * lime as the main colour (buttons, highlights and whole lime sections); charcoal for feature
+ * sections. Any section can switch to the light sand palette with .theme-light (the tokens
+ * are CSS variables, so every component follows). Torn-paper edges between sections and a
+ * lime brush under the key word of each heading.
  */
 @theme {
   --color-white: #ffffff;
-  --color-coal: #14181c; /* charcoal (fixed): dark sections, text on lime */
-  --color-bone: #f6f7f2;
-  --color-surface: #ffffff; /* cards */
-  --color-paper: #ffffff; /* page */
-  --color-mist: #f3f5ee; /* alternate sections: a hint of lime */
-  --color-sand: #e4e8dc;
-  --color-line: #e3e6dd;
-  --color-line-deep: #cfd4c6;
-  --color-ink: #14181c; /* headings */
-  --color-ink-800: #1d2227;
-  --color-ink-700: #2e353b;
-  --color-muted: #4a5159; /* body text */
-  --color-subtle: #5d646b; /* captions */
-  --color-basalt: #161b20; /* charcoal sections (no forest green in this version) */
-  --color-basalt-soft: #1f262d;
-  --color-lime: #aecd38; /* Alpha brand lime */
-  --color-lime-600: #bcd84a;
-  --color-lime-ink: #4d6312; /* lime for text on white */
-  --color-lime-light: #c6e05a; /* lime for text on charcoal */
-  --color-moss: #2b3138;
+  --color-coal: #0b0f0d; /* fixed dark: text on lime */
+  --color-bone: #efeadf; /* fixed light */
+  --color-surface: #151b17; /* cards */
+  --color-paper: #0b0f0d; /* page */
+  --color-mist: #111713; /* alternate sections */
+  --color-sand: #d8cfc2;
+  --color-line: rgb(239 234 223 / 0.1);
+  --color-line-deep: rgb(239 234 223 / 0.22);
+  --color-ink: #efeadf; /* headings */
+  --color-ink-800: #e2ddd1;
+  --color-ink-700: #cfcabd;
+  --color-muted: #b4b1a6; /* body text */
+  --color-subtle: #8f8d84; /* captions */
+  --color-basalt: #101412; /* charcoal feature sections (no forest green in this version) */
+  --color-basalt-soft: #1a201c;
+  --color-lime: #b5d63c; /* Alpha brand lime */
+  --color-lime-600: #c4e04f;
+  --color-lime-ink: #c2dc5c; /* lime for text on the page */
+  --color-lime-light: #c9de7a;
+  --color-moss: #1c231f;
 
-  --color-stone-50: #ffffff;
-  --color-stone-100: #f3f5ee;
-  --color-stone-200: #e3e6dd;
-  --color-stone-400: #5d646b;
-  --color-stone-500: #4a5159;
-  --color-stone-700: #2e353b;
+  --color-stone-50: #0b0f0d;
+  --color-stone-100: #111713;
+  --color-stone-200: rgb(239 234 223 / 0.1);
+  --color-stone-400: #8f8d84;
+  --color-stone-500: #b4b1a6;
+  --color-stone-700: #cfcabd;
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
-  --shadow-card: 0 24px 50px -30px rgb(20 24 28 / 0.35);
-  --shadow-pill: 0 12px 26px -12px rgb(130 160 30 / 0.55);
+  --shadow-card: 0 30px 60px -36px rgb(0 0 0 / 0.8);
+  --shadow-pill: 0 12px 30px -14px rgb(181 214 60 / 0.45);
 }
 
-/* Charcoal sections */
-.theme-dark {
-  --color-surface: #1d2329;
-  --color-paper: #14181c;
-  --color-mist: #191e23;
-  --color-line: rgb(255 255 255 / 0.1);
-  --color-line-deep: rgb(255 255 255 / 0.2);
-  --color-ink: #f4f5f0;
-  --color-ink-800: #e6e8e1;
-  --color-ink-700: #cdd0c7;
-  --color-muted: #b5b9b1;
-  --color-subtle: #959a92;
-  --color-lime-ink: #c6e05a;
-  --shadow-card: 0 30px 60px -36px rgb(0 0 0 / 0.8);
+/* Light sand sections inside the dark site */
+.theme-light {
+  --color-surface: #ffffff;
+  --color-paper: #f3efe6;
+  --color-mist: #e9e3d7;
+  --color-line: #ddd6c8;
+  --color-line-deep: #c9c0ae;
+  --color-ink: #141b17;
+  --color-ink-800: #1f2722;
+  --color-ink-700: #333d36;
+  --color-muted: #4a514b;
+  --color-subtle: #5d645d;
+  --color-lime-ink: #4a6112;
+  --shadow-card: 0 18px 40px -26px rgb(20 40 30 / 0.4);
   background-color: var(--color-paper);
   color: var(--color-ink);
 }
-/* Kept so existing light sections still read as light */
-.theme-light { background-color: var(--color-paper); color: var(--color-ink); }
+/* Dark sections (also inside a light one): the page palette again. Each sets its own bg-* and text colour. */
+.theme-dark {
+  --color-surface: #151b17;
+  --color-paper: #0b0f0d;
+  --color-mist: #111713;
+  --color-line: rgb(239 234 223 / 0.1);
+  --color-line-deep: rgb(239 234 223 / 0.22);
+  --color-ink: #efeadf;
+  --color-ink-800: #e2ddd1;
+  --color-ink-700: #cfcabd;
+  --color-muted: #b4b1a6;
+  --color-subtle: #8f8d84;
+  --color-lime-ink: #c2dc5c;
+  --shadow-card: 0 30px 60px -36px rgb(0 0 0 / 0.8);
+}
 
 @layer base {
   /* Nothing may widen the page sideways (sticky still works with clip) */
@@ -112,7 +127,7 @@
 @utility btn { @apply inline-flex h-12 items-center justify-center gap-2.5 rounded-full px-7 font-display text-[12.5px] font-bold uppercase leading-none tracking-[0.07em] transition-[background-color,color,box-shadow,transform] duration-200 active:scale-[0.98]; }
 @utility btn-primary { @apply btn bg-lime text-coal shadow-[var(--shadow-pill)] hover:bg-lime-600; }
 @utility btn-lime { @apply btn-primary; }
-@utility btn-dark { @apply btn bg-ink text-white hover:bg-ink-700; }
+@utility btn-dark { @apply btn bg-ink text-paper hover:bg-ink-700; }
 @utility btn-light { @apply btn bg-bone text-coal shadow-[var(--shadow-pill)] hover:bg-white; }
 @utility btn-outline { @apply btn text-ink ring-1 ring-ink/25 hover:ring-ink; }
 @utility btn-outline-light { @apply btn text-white ring-1 ring-white/40 hover:ring-white; }
@@ -174,8 +189,8 @@ html.lenis, html.lenis body { height: auto; }
 .scroll-cue > span { animation: cue 1.8s cubic-bezier(0.6, 0, 0.3, 1) infinite; }
 
 /* Statement whose words light up while scrolling */
-/* (dim words stay readable: #6f6d65 still has 4.6:1 contrast on the page background) */
-.hl span { color: color-mix(in srgb, var(--color-ink) calc(clamp(0, var(--wp, 1) * (var(--n) + 6) - var(--w), 1) * 100%), #6f6d65); transition: color 0.25s linear; }
+/* (dim words stay readable: #8f8d84 still has 5.6:1 contrast on the black page) */
+.hl span { color: color-mix(in srgb, var(--color-ink) calc(clamp(0, var(--wp, 1) * (var(--n) + 6) - var(--w), 1) * 100%), #8f8d84); transition: color 0.25s linear; }
 
 /* Crew reel frame grows and straightens as it enters */
 .reel-frame > :not(span) { transform: scale(calc(0.82 + var(--rv, 1) * 0.18)) rotate(calc((1 - var(--rv, 1)) * -4deg)); transform-origin: 50% 80%; }
@@ -217,7 +232,7 @@ html.lenis, html.lenis body { height: auto; }
 
 
 /* The key word of a main heading sits on a lime brush stroke (same word, only its styling changes) */
-.accent { background: linear-gradient(transparent 58%, rgb(174 205 56 / 0.85) 58%, rgb(174 205 56 / 0.85) 92%, transparent 92%); padding: 0 0.06em; margin: 0 -0.06em; border-radius: 0.12em; }
+.accent { background: linear-gradient(transparent 58%, rgb(181 214 60 / 0.85) 58%, rgb(181 214 60 / 0.85) 92%, transparent 92%); padding: 0 0.06em; margin: 0 -0.06em; border-radius: 0.12em; }
 .sw:has(> .accent) { padding-right: 0.08em; margin-right: -0.08em; }
 @keyframes grow { from { width: 0; } to { width: 100%; } }
 
@@ -233,14 +248,14 @@ html.lenis, html.lenis body { height: auto; }
 
 /* ---------- Second Version: cursor, grain, photo unveil ---------- */
 .cursor-dot, .cursor-ring { position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none; opacity: 0; transition: opacity 0.3s; }
-.cursor-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 9999px; background: var(--color-coal); box-shadow: 0 0 0 2px rgb(174 205 56 / 0.9); }
-.cursor-ring { width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 9999px; border: 1px solid rgb(20 24 28 / 0.45); transition: opacity 0.3s, width 0.35s, height 0.35s, margin 0.35s, background-color 0.35s, border-color 0.35s; }
-.cursor-ring[data-state="link"] { width: 64px; height: 64px; margin: -32px 0 0 -32px; background: rgb(174 205 56 / 0.35); border-color: var(--color-lime); }
+.cursor-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 9999px; background: var(--color-lime); }
+.cursor-ring { width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 9999px; border: 1px solid rgb(239 234 223 / 0.45); transition: opacity 0.3s, width 0.35s, height 0.35s, margin 0.35s, background-color 0.35s, border-color 0.35s; mix-blend-mode: difference; }
+.cursor-ring[data-state="link"] { width: 64px; height: 64px; margin: -32px 0 0 -32px; background: rgb(181 214 60 / 0.9); border-color: transparent; }
 .cursor-ring[data-state="photo"] { width: 96px; height: 96px; margin: -48px 0 0 -48px; border-color: var(--color-lime); }
 .has-cursor .btn-primary, .has-cursor .btn-outline, .has-cursor .btn-outline-light, .has-cursor .btn-light { transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.2s, color 0.2s, box-shadow 0.2s; }
 
-/* Film grain over the whole site (very light) */
-body::after { content: ""; position: fixed; inset: -50%; z-index: 90; pointer-events: none; opacity: 0.035; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); animation: grain 1.2s steps(6) infinite; }
+/* Film grain over the whole site (light) */
+body::after { content: ""; position: fixed; inset: -50%; z-index: 90; pointer-events: none; opacity: 0.06; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); animation: grain 1.2s steps(6) infinite; }
 @keyframes grain { 0% { transform: translate(0, 0); } 20% { transform: translate(-3%, 2%); } 40% { transform: translate(2%, -3%); } 60% { transform: translate(-2%, -1%); } 80% { transform: translate(3%, 3%); } 100% { transform: translate(0, 0); } }
 
 /* Photos unveil from the bottom as they come into view */

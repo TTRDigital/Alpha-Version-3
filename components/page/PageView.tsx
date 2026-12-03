@@ -194,7 +194,7 @@ export function HomeView({ page, settings }: Props) {
             )}
           </div>
           {form && form._type === "form" && (
-            <div className="hero-fade relative z-10 mx-auto w-full max-w-[420px] lg:col-span-5 lg:mx-0 lg:ml-auto">
+            <div className="theme-light hero-fade relative z-10 mx-auto w-full max-w-[420px] !bg-transparent lg:col-span-5 lg:mx-0 lg:ml-auto">
               <FormCard
                 formKey={form.formKey}
                 settings={settings}

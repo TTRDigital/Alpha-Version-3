@@ -24,7 +24,7 @@ export function GalleryFilter({ images }: { images: ImgT[] }) {
     <div>
       <div className="no-scrollbar -mx-5 mb-8 flex gap-2 overflow-x-auto px-5 md:mx-0 md:flex-wrap md:px-0" role="tablist" aria-label="Filter the gallery">
         {tabs.map((t) => (
-          <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`shrink-0 rounded-full px-5 py-2.5 font-sans text-[11px] font-semibold uppercase tracking-[0.18em] transition-colors ${tab === t ? "bg-ink text-white" : "text-ink ring-1 ring-ink/15 hover:ring-ink"}`}>
+          <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`shrink-0 rounded-full px-5 py-2.5 font-sans text-[11px] font-semibold uppercase tracking-[0.18em] transition-colors ${tab === t ? "bg-ink text-paper" : "text-ink ring-1 ring-ink/15 hover:ring-ink"}`}>
             {t}
           </button>
         ))}

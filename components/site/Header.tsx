@@ -44,10 +44,10 @@ export function Header({ settings, navPhotos = {} }: Props) {
 
   return (
     <>
-      <header data-over={over || undefined} className={`group/hdr fixed inset-x-0 top-0 z-40 border-b transition-[background-color,box-shadow,border-color] duration-500 ${over ? "border-white/15 bg-transparent" : "border-line bg-white/95 backdrop-blur-xl"} ${scrolled || open ? "shadow-[0_16px_34px_-28px_rgb(20_24_28/0.45)]" : ""}`}>
+      <header data-over={over || undefined} className={`group/hdr fixed inset-x-0 top-0 z-40 border-b transition-[background-color,box-shadow,border-color] duration-500 ${over ? "border-white/10 bg-transparent" : "border-line bg-coal/80 backdrop-blur-xl"} ${scrolled || open ? "shadow-[0_20px_40px_-30px_rgb(0_0_0/0.9)]" : ""}`}>
         <div className="container-x flex h-20 items-center justify-between gap-6">
           <Link href="/" className="shrink-0" aria-label={`${settings.businessName} home`}>
-            <Image src={logo.src} alt={logo.alt || settings.businessName} width={logo.width ?? 420} height={logo.height ?? 59} unoptimized={logo.src.startsWith("/")} className={`h-6 w-auto transition-[filter] duration-500 sm:h-[26px] ${over ? "brightness-0 invert" : ""}`} />
+            <Image src={logo.src} alt={logo.alt || settings.businessName} width={logo.width ?? 420} height={logo.height ?? 59} unoptimized={logo.src.startsWith("/")} className="h-6 w-auto brightness-0 invert sm:h-[26px]" />
           </Link>
 
           <nav className="hidden items-center gap-6 xl:flex" aria-label="Main">

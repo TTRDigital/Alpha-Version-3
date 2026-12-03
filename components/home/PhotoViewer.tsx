@@ -38,7 +38,7 @@ export function PhotoViewer({ images, head }: { images: ImgT[]; head: React.Reac
     if (t && s) s.scrollTo({ left: t.offsetLeft - s.clientWidth / 2 + t.clientWidth / 2, behavior: "smooth" });
   }, [i]);
 
-  const arrow = "flex h-12 w-12 items-center justify-center rounded-full text-ink ring-1 ring-ink/20 transition-colors hover:bg-ink hover:text-white";
+  const arrow = "flex h-12 w-12 items-center justify-center rounded-full text-ink ring-1 ring-ink/20 transition-colors hover:bg-ink hover:text-paper";
   return (
     <div className="container-x" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} role="region" aria-roledescription="carousel" aria-label="Project photos">
       <div className="flex flex-wrap items-end justify-between gap-6">

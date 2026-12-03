@@ -53,7 +53,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
       </div>
       {/* Giant wordmark */}
       <div className="container-x select-none overflow-hidden" aria-hidden="true">
-        <p className="whitespace-nowrap font-display text-[clamp(1.6rem,8.4vw,10.4rem)] font-semibold leading-[0.85] tracking-[-0.06em] text-transparent [-webkit-text-stroke:1px_rgb(174_205_56/0.45)]">{settings.businessName}</p>
+        <p className="whitespace-nowrap font-display text-[clamp(1.6rem,8.4vw,10.4rem)] font-semibold leading-[0.85] tracking-[-0.06em] text-transparent [-webkit-text-stroke:1px_rgb(239_234_223/0.18)]">{settings.businessName}</p>
       </div>
       <div className="border-t border-white/10">
         <div className="container-x flex flex-col gap-3 py-7 text-[12.5px] text-white/70 sm:flex-row sm:items-center sm:justify-between">
