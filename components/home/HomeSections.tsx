@@ -204,7 +204,7 @@ function BeforeAfterBlock({ s, ba, settings }: { s: Section; ba: BeforeAfterAtom
         {ba.items.length === 1 ? (
           <div className="max-w-4xl"><BeforeAfter before={ba.items[0].before} after={ba.items[0].after} caption={ba.items[0].caption} sweep aspect="aspect-[4/3] sm:aspect-[16/10]" sizes="(min-width: 1024px) 900px, 100vw" /></div>
         ) : (
-          <Carousel label="Before and after" slideClass="w-[88%] sm:w-[64%] lg:w-[48%]">
+          <Carousel label="Before and after" slideClass="w-[88%] sm:w-[64%] lg:w-[48%]" controlsAbove controlsClass="justify-end">
             {ba.items.map((it, k) => <BeforeAfter key={it._key} before={it.before} after={it.after} caption={it.caption} sweep={k === 0} sizes="(min-width: 1024px) 620px, 88vw" />)}
           </Carousel>
         )}

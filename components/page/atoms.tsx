@@ -336,7 +336,7 @@ export function FeatureCards({ a, pick }: { a: ListAtom; pick?: Picker }) {
 export function BeforeAfterRow({ a }: { a: BeforeAfterAtom }) {
   if (a.items.length === 1) return <div className="max-w-3xl"><BeforeAfter before={a.items[0].before} after={a.items[0].after} caption={a.items[0].caption} sizes="(min-width: 1024px) 760px, 100vw" /></div>;
   return (
-    <Carousel label="Before and after" slideClass="w-[86%] sm:w-[62%] lg:w-[46%]">
+    <Carousel label="Before and after" slideClass="w-[86%] sm:w-[62%] lg:w-[46%]" controlsAbove controlsClass="justify-end">
       {a.items.map((it) => <BeforeAfter key={it._key} before={it.before} after={it.after} caption={it.caption} />)}
     </Carousel>
   );
