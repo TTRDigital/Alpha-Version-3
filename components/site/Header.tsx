@@ -59,26 +59,43 @@ export function Header({ settings, navPhotos = {} }: Props) {
                   <Link href={item.href} className={navCls(isActive(item, pathname), over)}>{item.label}{item.children?.length ? <Chevron /> : null}</Link>
                 )}
                 {!!item.children?.length && (
-                  <div className="invisible absolute left-1/2 top-full z-50 -translate-x-1/2 pt-5 opacity-0 transition-opacity duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
-                    <div className={`card grid gap-2 p-3 ${item.children.length > 4 ? "w-[720px] grid-cols-3" : "w-[500px] grid-cols-2"}`}>
-                      {item.children.map((c) => (
-                        <div key={c.href} className="rounded-2xl p-2 transition-colors hover:bg-paper">
-                          <Link href={c.href} className="group/card block">
-                            {navPhotos[c.href] && (
-                              <span className="relative mb-2.5 block aspect-[16/10] overflow-hidden rounded-xl bg-mist ring-1 ring-line">
-                                <Img image={{ ...navPhotos[c.href], alt: "" }} fill sizes="220px" loading="lazy" className="object-cover transition-transform duration-500 group-hover/card:scale-[1.04]" />
+                  <div className="invisible absolute left-1/2 top-full z-50 -translate-x-1/2 pt-4 opacity-0 transition-opacity duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                    {item.children.some((c) => navPhotos[c.href]) ? (
+                      /* Services: a white panel of photo tiles, one per service */
+                      <div className={`grid gap-1 rounded-[22px] bg-white p-3 shadow-[0_30px_60px_-20px_rgb(0_0_0/0.45)] ring-1 ring-black/10 ${item.children.length > 4 ? "w-[760px] grid-cols-3" : "w-[520px] grid-cols-2"}`}>
+                        {item.children.map((c) => (
+                          <div key={c.href} className="rounded-2xl p-2 transition-colors hover:bg-[#f3f4f1]">
+                            <Link href={c.href} className="group/card block">
+                              {navPhotos[c.href] && (
+                                <span className="relative mb-2.5 block aspect-[16/10] overflow-hidden rounded-xl bg-[#e9ebe6]">
+                                  <Img image={{ ...navPhotos[c.href], alt: "" }} fill sizes="240px" loading="lazy" className="object-cover transition-transform duration-500 group-hover/card:scale-[1.04]" />
+                                </span>
+                              )}
+                              <span className={`block px-1 text-[14px] font-semibold ${c.href === pathname ? "text-[#141a1e]" : "text-[#141a1e]/85"}`}>{c.label}</span>
+                            </Link>
+                            {!!c.children?.length && (
+                              <span className="mt-1 flex flex-wrap gap-x-3 px-1">
+                                {c.children.map((g) => <Link key={g.href} href={g.href} className="text-[12.5px] text-[#5b645f] underline-offset-4 hover:text-[#141a1e] hover:underline">{g.label}</Link>)}
                               </span>
                             )}
-                            <span className={`block px-1 text-[14px] font-semibold ${c.href === pathname ? "text-ink" : "text-ink/85"}`}>{c.label}</span>
-                          </Link>
-                          {!!c.children?.length && (
-                            <span className="mt-1 flex flex-wrap gap-x-3 px-1">
-                              {c.children.map((g) => <Link key={g.href} href={g.href} className="text-[12.5px] text-muted underline-offset-4 hover:text-ink hover:underline">{g.label}</Link>)}
-                            </span>
-                          )}
-                        </div>
-                      ))}
-                    </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      /* Pages without a photo (About, Service Areas...): a plain white list, the live site's kind of menu */
+                      <ul className="w-[260px] rounded-[18px] bg-white p-2 shadow-[0_30px_60px_-20px_rgb(0_0_0/0.45)] ring-1 ring-black/10">
+                        {item.children.map((c) => (
+                          <li key={c.href}>
+                            <Link href={c.href} className={`block rounded-xl px-4 py-2.5 text-[14px] font-semibold transition-colors hover:bg-[#f3f4f1] ${c.href === pathname ? "text-[#141a1e]" : "text-[#141a1e]/85"}`}>{c.label}</Link>
+                            {!!c.children?.length && (
+                              <ul className="mb-1 pl-4">
+                                {c.children.map((g) => <li key={g.href}><Link href={g.href} className="block rounded-lg px-4 py-1.5 text-[13px] text-[#5b645f] transition-colors hover:bg-[#f3f4f1] hover:text-[#141a1e]">{g.label}</Link></li>)}
+                              </ul>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
                 )}
               </div>

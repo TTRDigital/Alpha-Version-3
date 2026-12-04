@@ -162,7 +162,7 @@ export function PageView({ page, settings }: Props) {
 export function HomeView({ page, settings }: Props) {
   const { hero, rest } = splitHero(page);
   if (!hero) return <PageView page={page} settings={settings} />;
-  const { form, formHeading, heads, buttons, phone, rest: heroRest } = heroParts(hero);
+  const { form, heads, buttons, phone, rest: heroRest } = heroParts(hero);
   const poster = settings.heroPoster;
   const sections = splitSections(heroRest.length ? [{ _key: `${hero._key}-more`, atoms: heroRest }, ...rest] : rest);
   const last = sections[sections.length - 1];
@@ -170,55 +170,29 @@ export function HomeView({ page, settings }: Props) {
   const body = closing ? sections.slice(0, -1) : sections;
   return (
     <>
-      {/* Banner after the live site's: the video behind the headline, the quote card beside it, and the
-          live site's white torn-paper edge below, with the quote card hanging over it into the light opening section */}
-      <section data-hero="dark" className="relative isolate bg-white text-white">
+      {/* Banner after the live site's: the video behind the headline, and the live site's scratchy white
+          paper edge (the same artwork) along the bottom, with the light opening section right under it */}
+      <section data-hero="dark" className="relative isolate flex min-h-[min(92svh,860px)] items-center overflow-hidden bg-coal pt-20 text-white">
         <ScrollVar name="--hp" mode="leave" />
-        <div className="absolute inset-x-0 top-0 -z-10 h-[520px] overflow-hidden bg-coal sm:h-[600px] lg:h-full lg:max-h-[860px]">
-          <div className="hero-media absolute inset-0">
-            {poster && <Img image={poster} fill preload fetchPriority="high" quality={65} sizes="100vw" className="-z-20 object-cover" />}
-            {settings.heroVideoUrl && <HeroVideo src={settings.heroVideoUrl} />}
-          </div>
-          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(16_20_24/0.82)_0%,rgb(16_20_24/0.55)_45%,rgb(16_20_24/0.2)_100%)]" aria-hidden="true" />
-          <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-coal/60 to-transparent" aria-hidden="true" />
-          <TornEdge className="absolute inset-x-0 bottom-[-1px] text-white" />
+        <div className="hero-media absolute inset-0 -z-10">
+          {poster && <Img image={poster} fill preload fetchPriority="high" quality={65} sizes="100vw" className="-z-20 object-cover" />}
+          {settings.heroVideoUrl && <HeroVideo src={settings.heroVideoUrl} />}
         </div>
-        <div className="container-x grid gap-10 pb-8 pt-28 lg:min-h-[min(100svh,860px)] lg:grid-cols-12 lg:items-center lg:gap-12 lg:pb-14 lg:pt-24">
-          <div className="hero-copy text-center lg:col-span-7 lg:text-left">
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(16_20_24/0.8)_0%,rgb(16_20_24/0.5)_50%,rgb(16_20_24/0.15)_100%)]" aria-hidden="true" />
+        <div className="absolute inset-x-0 top-0 -z-10 h-40 bg-gradient-to-b from-coal/60 to-transparent" aria-hidden="true" />
+        <div className="container-x w-full pb-32 pt-12 sm:pb-40 lg:pb-48">
+          <div className="hero-copy max-w-3xl text-center lg:text-left">
             <span className="hero-fade mx-auto mb-7 block h-1 w-14 rounded-full bg-lime lg:mx-0" aria-hidden="true" />
-            {heads.map((h) => (h.level === 1 ? <SplitHeading key={h._key} a={h} onLoad accent={false} className="mx-auto max-w-[15ch] font-display text-[clamp(2.3rem,1.5rem+2.9vw,4.25rem)] font-semibold leading-[1.04] tracking-[-0.035em] text-white [text-shadow:0_2px_24px_rgb(0_0_0/0.3)] lg:mx-0" /> : <HeroHeadings key={h._key} heads={[h]} dark display />))}
-            {!form && (
-              <div className="hero-fade mt-9 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
-                {buttons.length > 0 && <Buttons items={buttons} dark />}
-                {phone && <PhoneLink a={phone} dark />}
-              </div>
-            )}
-          </div>
-          {form && form._type === "form" && (
-            <div className="theme-light hero-fade relative z-10 mx-auto -mb-16 w-full max-w-[420px] !bg-transparent lg:col-span-5 lg:mx-0 lg:ml-auto lg:-mb-32 lg:self-end">
-              <FormCard
-                formKey={form.formKey}
-                settings={settings}
-                heading={formHeading}
-                compact
-                headingClass="no-accent mb-5 text-center !text-[1.65rem] !leading-tight text-ink"
-                className="!rounded-[22px] !p-6 ring-1 ring-black/5 shadow-[0_24px_60px_-20px_rgb(16_20_24/0.45)] sm:!p-7"
-                after={
-                  (buttons.length > 0 || phone) && (
-                    <div className="mt-3 grid gap-3">
-                      {buttons.map((b) => (
-                        <a key={b._key} href={b.href || `tel:${settings.phoneE164}`} className="btn h-11 w-full whitespace-nowrap bg-coal !px-4 !text-[11.5px] !tracking-[0.08em] text-white hover:bg-ink-700">
-                          {b.href?.startsWith("tel:") && <Icon name="phone" className="h-4 w-4" />}{b.label}
-                        </a>
-                      ))}
-                      {phone && <PhoneLink a={phone} />}
-                    </div>
-                  )
-                }
-              />
+            {heads.map((h) => (h.level === 1 ? <SplitHeading key={h._key} a={h} onLoad accent={false} className="mx-auto max-w-[15ch] font-display text-[clamp(2.4rem,1.5rem+3.2vw,4.6rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-white [text-shadow:0_2px_24px_rgb(0_0_0/0.3)] lg:mx-0" /> : <HeroHeadings key={h._key} heads={[h]} dark display />))}
+            <div className="hero-fade mt-9 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
+              {/* The quote button (opens the same form the header button opens) and one phone link */}
+              <QuoteButton formKey={(form && form._type === "form" && form.formKey) || settings.headerCta.formKey} className="btn-primary">{settings.headerCta.label}<Icon name="arrow" className="h-3.5 w-3.5" /></QuoteButton>
+              {phone ? <PhoneLink a={phone} dark /> : buttons.some((b) => b.href?.startsWith("tel:")) ? <Buttons items={buttons.filter((b) => b.href?.startsWith("tel:")).slice(0, 1)} dark /> : <a href={`tel:${settings.phoneE164}`} className="btn text-white ring-1 ring-white/40 hover:ring-white"><Icon name="phone" className="h-4 w-4" />{settings.phone}</a>}
             </div>
-          )}
+          </div>
         </div>
+        {/* eslint-disable-next-line @next/next/no-img-element -- fixed decorative artwork, served as is */}
+        <img src="/images/site/torn-edge-white.webp" alt="" aria-hidden="true" width={2560} height={521} className="pointer-events-none absolute inset-x-0 bottom-[-1px] z-10 h-[88px] w-full object-cover object-top sm:h-[130px] lg:h-[190px]" />
       </section>
       {/* The light opening section (crew reel and the opening words) sits right under the torn edge; the lime word band follows it */}
       {(() => {

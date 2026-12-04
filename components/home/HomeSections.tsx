@@ -54,8 +54,8 @@ function IntroReel({ s, light = false }: { s: Section; light?: boolean }) {
   const btns = s.atoms.filter((a): a is ButtonAtom => a._type === "btn");
   return (
     // Light: the sand opening section under the banner's white torn edge (the quote card hangs into its top)
-    <section id={s.anchor} className={`relative overflow-hidden ${light ? "theme-light bg-white" : "bg-paper"}`}>
-      <div className={`container-x grid items-center gap-14 lg:grid-cols-12 lg:gap-20 ${light ? "pb-20 pt-24 sm:pb-24 lg:pt-32" : "py-24 sm:py-32"}`}>
+    <section id={s.anchor} className={`relative overflow-hidden ${light ? "theme-light !bg-[#ffffff]" : "bg-paper"}`}>
+      <div className={`container-x grid items-center gap-14 lg:grid-cols-12 lg:gap-20 ${light ? "pb-20 pt-20 sm:pb-24 lg:pt-28" : "py-24 sm:py-32"}`}>
         {video && video._type === "video" && (
           <div className="reel-frame relative order-2 lg:order-1 lg:col-span-5">
             <ScrollVar name="--rv" from={0} to={0.45} />
@@ -134,7 +134,8 @@ function Services({ list, settings, pick }: { list: Section[]; settings: SiteSet
   // 1. a photo chosen by eye for this service; 2. one of the section's own photos showing what the
   // name says; 3. a job photo showing what the name says; 4. for a quality ("Built with Pride"),
   // one of its own section's photos that shows nothing its words contradict. Never a random photo.
-  for (const it of all) if (!it.img) { const o = overridePhoto(it.title); if (o) { it.img = o; const k = free.findIndex((im) => im.src === o.src); if (k >= 0) free.splice(k, 1); } }
+  // (pick registers the chosen photo so nothing else on the page repeats it)
+  for (const it of all) if (!it.img) { const o = overridePhoto(it.title); if (o) { it.img = pick(it.title) || o; const k = free.findIndex((im) => im.src === o.src); if (k >= 0) free.splice(k, 1); } }
   for (const it of all) { const tag = photoTagFor(it.title); if (!it.img && tag) it.img = take((im) => labelsOf(im.src).includes(tag)); }
   for (const it of all) if (!it.img) it.img = pick(it.title);
   const names = (t: string) => ALL_LABELS.filter((l) => textMentions(t, l));
@@ -151,14 +152,14 @@ function Services({ list, settings, pick }: { list: Section[]; settings: SiteSet
 }
 
 /* ---------- 3. process: the step in view lights up, a pinned card shows where you are ---------- */
-function ProcessRail({ s, settings }: { s: Section; settings: SiteSettings }) {
+function ProcessRail({ s, settings, pick }: { s: Section; settings: SiteSettings; pick: Picker }) {
   const { heads } = leadingHeads(s.atoms);
   const steps = s.atoms.filter((a): a is BoxAtom => a._type === "box" && !isPhoneBox(a));
   const rest = s.atoms.filter((a) => !heads.includes(a as HeadingAtom) && !steps.includes(a as BoxAtom) && a._type !== "img");
   const head = <><Heads heads={heads} className="h-xl text-ink" />{rest.length > 0 && <div className="mx-auto mt-6 max-w-2xl text-muted"><Extras atoms={rest} settings={settings} /></div>}</>;
   return (
     <section id={s.anchor} className="theme-light bg-mist">
-      <ProcessSteps head={head} steps={steps.map((b) => ({ key: b._key, title: b.title || "", text: b.text, body: b.body?.length ? <RichText value={b.body} plain /> : undefined }))} />
+      <ProcessSteps head={head} steps={steps.map((b) => ({ key: b._key, title: b.title || "", text: b.text, body: b.body?.length ? <RichText value={b.body} plain /> : undefined, img: pick(b.title || "") || overridePhoto(b.title || "") }))} />
     </section>
   );
 }
@@ -175,7 +176,7 @@ function WhyDark({ s, settings }: { s: Section; pick?: Picker; settings: SiteSet
       <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_0%_0%,rgb(50_205_50/0.12),transparent_60%)]" aria-hidden="true" />
       <div className="relative">
         <WhyChecklist head={head} items={items.map((b) => ({ key: b._key, title: b.title || "", text: b.text, body: b.body?.length ? <RichText value={b.body} plain /> : undefined }))} />
-        {own.length > 0 && <div className="container-x grid grid-cols-2 gap-3 pb-24 lg:grid-cols-3">{own.map((a) => a._type === "img" && <figure key={a._key} className="relative aspect-[4/3] overflow-hidden rounded-[18px]"><Img image={a.image} fill loading="lazy" sizes="400px" className="object-cover" /></figure>)}</div>}
+        {own.length > 0 && <div className="container-x grid grid-cols-2 gap-3 pb-20 lg:grid-cols-3">{own.map((a) => a._type === "img" && <figure key={a._key} className="relative aspect-[4/3] overflow-hidden rounded-[18px]"><Img image={a.image} fill loading="lazy" sizes="400px" className="object-cover" /></figure>)}</div>}
       </div>
     </section>
   );
@@ -406,7 +407,7 @@ export function MotionSections({ sections: input, settings, pick, topic = "", cl
       while (i + 1 < sections.length && layouts[i + 1] === layout) list.push(sections[++i]);
       // Every page shows its services as the home page's flash cards
       out.push(<Services key={s._key} list={list} settings={settings} pick={pick} />);
-    } else if (layout === "stack") out.push(<ProcessRail key={s._key} s={s} settings={settings} />);
+    } else if (layout === "stack") out.push(<ProcessRail key={s._key} s={s} settings={settings} pick={pick} />);
     else if (layout === "tiles") {
       const turn = whyTurn++;
       if (!hasCards && turn === 0) out.push(<Services key={s._key} list={[s]} settings={settings} pick={pick} />);
