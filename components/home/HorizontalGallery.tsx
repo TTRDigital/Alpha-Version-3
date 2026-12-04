@@ -16,7 +16,7 @@ export function HorizontalGallery({ images, head }: { images: ImgT[]; head: Reac
       <div className="container-x py-24 sm:py-28">
         <div className="max-w-3xl">{head}</div>
         <div className="mt-12">
-          <Carousel label="Project photos" dark slideClass="w-[86%] sm:w-[64%] lg:w-[56%]" controlsAbove controlsClass="justify-end">
+          <Carousel label="Project photos" dark slideClass="w-[86%] sm:w-[64%] lg:w-[56%]">
             {images.map((im, i) => (
               <figure key={`${im.src}-${i}`} className="group relative aspect-[16/10] overflow-hidden rounded-[24px] bg-surface">
                 <Img image={im} fill loading={i < 2 ? "eager" : "lazy"} fetchPriority="low" sizes="(min-width: 1024px) 60vw, 86vw" className="object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.05]" />

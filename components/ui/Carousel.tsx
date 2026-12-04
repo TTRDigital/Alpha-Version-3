@@ -7,7 +7,7 @@ import { Children, useCallback, useEffect, useRef, useState } from "react";
  * "01 / 08" counter. Every slide is in the page's HTML (search engines and screen readers
  * see all of them); the buttons only scroll the track.
  */
-export function Carousel({ children, label, slideClass = "w-[82%] sm:w-[58%] lg:w-[44%]", dark = false, controlsClass = "", controlsAbove = false }: { children: React.ReactNode; label: string; slideClass?: string; dark?: boolean; controlsClass?: string; controlsAbove?: boolean }) {
+export function Carousel({ children, label, slideClass = "w-[82%] sm:w-[58%] lg:w-[44%]", dark = false, controlsClass = "justify-end", controlsAbove = true }: { children: React.ReactNode; label: string; slideClass?: string; dark?: boolean; controlsClass?: string; controlsAbove?: boolean }) {
   const track = useRef<HTMLUListElement>(null);
   const [index, setIndex] = useState(0);
   const [atEnd, setAtEnd] = useState(false);
