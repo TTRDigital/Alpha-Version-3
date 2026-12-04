@@ -54,8 +54,8 @@ function IntroReel({ s, light = false }: { s: Section; light?: boolean }) {
   const btns = s.atoms.filter((a): a is ButtonAtom => a._type === "btn");
   return (
     // Light: the sand opening section under the banner's white torn edge (the quote card hangs into its top)
-    <section id={s.anchor} className={`relative overflow-hidden bg-paper ${light ? "theme-light" : ""}`}>
-      <div className={`container-x grid items-center gap-14 py-24 sm:py-32 lg:grid-cols-12 lg:gap-20 ${light ? "lg:pt-40" : ""}`}>
+    <section id={s.anchor} className={`relative overflow-hidden ${light ? "theme-light bg-white" : "bg-paper"}`}>
+      <div className={`container-x grid items-center gap-14 lg:grid-cols-12 lg:gap-20 ${light ? "pb-20 pt-24 sm:pb-24 lg:pt-32" : "py-24 sm:py-32"}`}>
         {video && video._type === "video" && (
           <div className="reel-frame relative order-2 lg:order-1 lg:col-span-5">
             <ScrollVar name="--rv" from={0} to={0.45} />

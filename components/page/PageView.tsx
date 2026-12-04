@@ -172,7 +172,7 @@ export function HomeView({ page, settings }: Props) {
     <>
       {/* Banner after the live site's: the video behind the headline, the quote card beside it, and the
           live site's white torn-paper edge below, with the quote card hanging over it into the light opening section */}
-      <section data-hero="dark" className="relative isolate bg-[#f3efe6] text-white">
+      <section data-hero="dark" className="relative isolate bg-white text-white">
         <ScrollVar name="--hp" mode="leave" />
         <div className="absolute inset-x-0 top-0 -z-10 h-[520px] overflow-hidden bg-coal sm:h-[600px] lg:h-full lg:max-h-[860px]">
           <div className="hero-media absolute inset-0">
@@ -181,7 +181,7 @@ export function HomeView({ page, settings }: Props) {
           </div>
           <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(16_20_24/0.82)_0%,rgb(16_20_24/0.55)_45%,rgb(16_20_24/0.2)_100%)]" aria-hidden="true" />
           <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-coal/60 to-transparent" aria-hidden="true" />
-          <TornEdge className="absolute inset-x-0 bottom-[-1px] text-[#f3efe6]" />
+          <TornEdge className="absolute inset-x-0 bottom-[-1px] text-white" />
         </div>
         <div className="container-x grid gap-10 pb-8 pt-28 lg:min-h-[min(100svh,860px)] lg:grid-cols-12 lg:items-center lg:gap-12 lg:pb-14 lg:pt-24">
           <div className="hero-copy text-center lg:col-span-7 lg:text-left">
@@ -202,7 +202,7 @@ export function HomeView({ page, settings }: Props) {
                 heading={formHeading}
                 compact
                 headingClass="no-accent mb-5 text-center !text-[1.65rem] !leading-tight text-ink"
-                className="!rounded-[22px] !p-6 ring-1 ring-black/5 shadow-[0_30px_70px_-28px_rgb(16_20_24/0.6)] sm:!p-7"
+                className="!rounded-[22px] !p-6 ring-1 ring-black/5 shadow-[0_24px_60px_-20px_rgb(16_20_24/0.45)] sm:!p-7"
                 after={
                   (buttons.length > 0 || phone) && (
                     <div className="mt-3 grid gap-3">
