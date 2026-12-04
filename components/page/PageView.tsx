@@ -11,7 +11,7 @@ import { formatDate, plainText, readingTime } from "@/lib/site";
 import { Buttons, CheckList, FormCard, Heading, HtmlEmbed, PhoneLink, isPhoneBox } from "./atoms";
 import { Sections, layoutOf, photosIn, splitSections } from "./Sections";
 import { createPicker, heroFor, type Picker } from "@/lib/photos";
-import { HomeSections, MotionSections, SplitHeading, plainWords } from "@/components/home/HomeSections";
+import { HomeSections, MotionSections, SplitHeading, isIntroReel, plainWords } from "@/components/home/HomeSections";
 import { ScrollVar } from "@/components/motion/ScrollVar";
 
 type Props = { page: Page; settings: SiteSettings };
@@ -170,8 +170,9 @@ export function HomeView({ page, settings }: Props) {
   const body = closing ? sections.slice(0, -1) : sections;
   return (
     <>
-      {/* Banner after the live site's: the video behind the headline, the quote card beside it, a soft torn-paper edge below */}
-      <section data-hero="dark" className="relative isolate bg-paper text-white">
+      {/* Banner after the live site's: the video behind the headline, the quote card beside it, and the
+          live site's white torn-paper edge below, with the quote card hanging over it into the light opening section */}
+      <section data-hero="dark" className="relative isolate bg-[#f3efe6] text-white">
         <ScrollVar name="--hp" mode="leave" />
         <div className="absolute inset-x-0 top-0 -z-10 h-[520px] overflow-hidden bg-coal sm:h-[600px] lg:h-full lg:max-h-[860px]">
           <div className="hero-media absolute inset-0">
@@ -180,7 +181,7 @@ export function HomeView({ page, settings }: Props) {
           </div>
           <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(16_20_24/0.82)_0%,rgb(16_20_24/0.55)_45%,rgb(16_20_24/0.2)_100%)]" aria-hidden="true" />
           <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-coal/60 to-transparent" aria-hidden="true" />
-          <TornEdge className="absolute inset-x-0 bottom-[-1px] text-paper" />
+          <TornEdge className="absolute inset-x-0 bottom-[-1px] text-[#f3efe6]" />
         </div>
         <div className="container-x grid gap-10 pb-8 pt-28 lg:min-h-[min(100svh,860px)] lg:grid-cols-12 lg:items-center lg:gap-12 lg:pb-14 lg:pt-24">
           <div className="hero-copy text-center lg:col-span-7 lg:text-left">
@@ -194,7 +195,7 @@ export function HomeView({ page, settings }: Props) {
             )}
           </div>
           {form && form._type === "form" && (
-            <div className="theme-light hero-fade relative z-10 mx-auto w-full max-w-[420px] !bg-transparent lg:col-span-5 lg:mx-0 lg:ml-auto">
+            <div className="theme-light hero-fade relative z-10 mx-auto -mb-16 w-full max-w-[420px] !bg-transparent lg:col-span-5 lg:mx-0 lg:ml-auto lg:-mb-32 lg:self-end">
               <FormCard
                 formKey={form.formKey}
                 settings={settings}
@@ -219,8 +220,24 @@ export function HomeView({ page, settings }: Props) {
           )}
         </div>
       </section>
-      <GiantBand words={settings.headerNav.flatMap((n) => (n.children?.length ? n.children.map((c) => c.label) : []))} />
-      <HomeSections sections={body} settings={settings} pick={createPicker([...photosIn(page.sections), ...(settings.heroPoster ? [settings.heroPoster.src] : [])])} />
+      {/* The light opening section (crew reel and the opening words) sits right under the torn edge; the lime word band follows it */}
+      {(() => {
+        const pick = createPicker([...photosIn(page.sections), ...(settings.heroPoster ? [settings.heroPoster.src] : [])]);
+        const band = <GiantBand words={settings.headerNav.flatMap((n) => (n.children?.length ? n.children.map((c) => c.label) : []))} />;
+        const opening = body[0] && isIntroReel(body[0]) ? body[0] : undefined;
+        return opening ? (
+          <>
+            <HomeSections sections={[opening]} settings={settings} pick={pick} introLight />
+            {band}
+            <HomeSections sections={body.slice(1)} settings={settings} pick={pick} />
+          </>
+        ) : (
+          <>
+            {band}
+            <HomeSections sections={body} settings={settings} pick={pick} />
+          </>
+        );
+      })()}
       {closing && <Closing section={closing} settings={settings} />}
     </>
   );

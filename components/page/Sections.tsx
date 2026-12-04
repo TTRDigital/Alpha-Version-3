@@ -171,7 +171,7 @@ export function layoutOf(s: Section, isLast: boolean): Layout {
   const big = s.atoms.filter((a) => a._type === "reviews" || (a._type === "gallery" && !a.large)).length;
   if (big === 1 && only(["hdg", "rt", "btn", "list", "gallery", "reviews"])) return "carousel";
   if (s.atoms.some((a) => featureItems(a)) && only(["hdg", "rt", "btn", "list"])) return "features";
-  if (only(["hdg", "rt", "btn"]) && subGroups(s.atoms)) return "subs";
+  if (only(["hdg", "rt", "btn", "img"]) && subGroups(s.atoms)) return "subs";
   const media = s.atoms.filter((a) => MEDIA.has(a._type)).length;
   const text = s.atoms.filter((a) => TEXT.has(a._type)).length;
   const titled = s.atoms.some((a) => a._type === "hdg" && a.level <= 4);

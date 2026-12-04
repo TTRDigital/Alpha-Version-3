@@ -44,14 +44,18 @@ export function plainWords(a: Atom): string[] | null {
 
 
 /* ---------- 1. crew reel in a phone frame, the words beside it ---------- */
-function IntroReel({ s }: { s: Section }) {
+/** A section that is the crew reel with its words (the home page's opening section). */
+export const isIntroReel = (s: Section) => layoutOf(s, false) === "split" && s.atoms.some((a) => a._type === "video") && s.atoms.every((a) => ["hdg", "rt", "btn", "video"].includes(a._type));
+
+function IntroReel({ s, light = false }: { s: Section; light?: boolean }) {
   const video = s.atoms.find((a) => a._type === "video");
   const heads = s.atoms.filter((a): a is HeadingAtom => a._type === "hdg");
   const rts = s.atoms.filter((a) => a._type === "rt");
   const btns = s.atoms.filter((a): a is ButtonAtom => a._type === "btn");
   return (
-    <section id={s.anchor} className="relative overflow-hidden bg-paper">
-      <div className="container-x grid items-center gap-14 py-24 sm:py-32 lg:grid-cols-12 lg:gap-20">
+    // Light: the sand opening section under the banner's white torn edge (the quote card hangs into its top)
+    <section id={s.anchor} className={`relative overflow-hidden bg-paper ${light ? "theme-light" : ""}`}>
+      <div className={`container-x grid items-center gap-14 py-24 sm:py-32 lg:grid-cols-12 lg:gap-20 ${light ? "lg:pt-40" : ""}`}>
         {video && video._type === "video" && (
           <div className="reel-frame relative order-2 lg:order-1 lg:col-span-5">
             <ScrollVar name="--rv" from={0} to={0.45} />
@@ -103,7 +107,7 @@ function draftOf(s: Section, settings: SiteSettings): { group: Omit<PanelGroup, 
   const pre = subs
     ? subs.lead.filter((a) => a._type !== "hdg" && a._type !== "btn")
     : (k >= 0 ? after.slice(0, k) : after).filter((a) => a._type !== "box" || isPhoneBox(a)).filter((a) => a._type !== "img" && a._type !== "btn");
-  const post = subs ? subs.tail.filter((a) => a._type !== "btn") : k >= 0 ? after.slice(k + 1).filter((a) => a._type !== "btn") : [];
+  const post = subs ? subs.tail.filter((a) => a._type !== "btn" && a._type !== "img") : k >= 0 ? after.slice(k + 1).filter((a) => a._type !== "btn") : [];
   const btns = (subs ? [...subs.lead, ...subs.tail] : after).filter((a): a is ButtonAtom => a._type === "btn");
   return {
     group: {
@@ -354,9 +358,39 @@ function ShortTiles({ run, pick, settings }: { run: Section[]; pick: Picker; top
  * lists and sub-topics are always the flash cards; “Why” boxes alternate between the dark reasons band and
  * photo tiles. Anything else uses the standard layouts.
  */
-export function MotionSections({ sections: input, settings, pick, topic = "", closingImg }: { sections: Section[]; settings: SiteSettings; pick: Picker; topic?: string; closingImg?: ImgT | null }) {
-  const sections = splitSections(input);
+/** A section that is one sub-topic on its own: an H3 (or H4) with its text, maybe a photo or a "Read More". */
+const isLoneSub = (s: Section) => {
+  const heads = s.atoms.filter((a): a is HeadingAtom => a._type === "hdg");
+  return heads.length === 1 && heads[0].level >= 3 && heads[0].level <= 4 && s.atoms[0] === heads[0] && s.atoms.some((a) => a._type === "rt") && s.atoms.every((a) => ["hdg", "rt", "img", "btn"].includes(a._type));
+};
+/** A short lead-in (an H2 with its text) that the sub-topics after it belong to. */
+const isLeadIn = (s: Section) => s.atoms.some((a) => a._type === "hdg" && a.level <= 2) && !s.atoms.some((a) => a._type === "hdg" && a.level >= 3) && s.atoms.every((a) => ["hdg", "rt", "btn"].includes(a._type)) && ["story", "flow"].includes(layoutOf(s, false));
+/**
+ * Runs of two or more one-sub-topic sections (the live page's "Brick & Stone Paver Repairs",
+ * "Chimney & Fireplace Repairs"... each stored as its own section) join their lead-in into one
+ * section, so they show as flash cards. Nothing is dropped or reordered.
+ */
+function joinSubRuns(sections: Section[]): Section[] {
+  const out: Section[] = [];
+  let i = 0;
+  while (i < sections.length) {
+    let j = i;
+    while (j < sections.length && isLoneSub(sections[j])) j++;
+    if (j - i >= 2) {
+      const lead = out.length && isLeadIn(out[out.length - 1]) ? out.pop()! : undefined;
+      const first = lead || sections[i];
+      out.push({ ...first, _key: `${first._key}-subs`, atoms: [...(lead ? lead.atoms : []), ...sections.slice(i, j).flatMap((s) => s.atoms)] });
+      i = j;
+    } else { out.push(sections[i]); i++; }
+  }
+  return out;
+}
+
+export function MotionSections({ sections: input, settings, pick, topic = "", closingImg, introLight = false }: { sections: Section[]; settings: SiteSettings; pick: Picker; topic?: string; closingImg?: ImgT | null; introLight?: boolean }) {
+  const sections = joinSubRuns(splitSections(input));
   const layouts = sections.map((s, i) => layoutOf(s, i === sections.length - 1));
+  // Every service page gets the home page's flash cards: where a page has no service list, its first "why" boxes are the cards
+  const hasCards = layouts.some((l) => l === "flash" || l === "features" || l === "subs");
   const out: React.ReactNode[] = [];
   const std = (list: Section[], key: string) => <Sections key={key} sections={list} settings={settings} pick={pick} topic={topic} endsPage={list.includes(sections[sections.length - 1])} closingImg={closingImg} />;
   let whyTurn = 0;
@@ -366,14 +400,18 @@ export function MotionSections({ sections: input, settings, pick, topic = "", cl
     const layout = layouts[i];
     const find = <T extends Atom["_type"]>(t: T) => s.atoms.find((a) => a._type === t) as Extract<Atom, { _type: T }> | undefined;
     const only = (allowed: string[]) => s.atoms.every((a) => allowed.includes(a._type));
-    if (layout === "split" && find("video") && only(["hdg", "rt", "btn", "video"])) out.push(<IntroReel key={s._key} s={s} />);
+    if (layout === "split" && find("video") && only(["hdg", "rt", "btn", "video"])) out.push(<IntroReel key={s._key} s={s} light={introLight} />);
     else if (layout === "flash" || layout === "features" || layout === "subs") {
       const list = [s];
       while (i + 1 < sections.length && layouts[i + 1] === layout) list.push(sections[++i]);
       // Every page shows its services as the home page's flash cards
       out.push(<Services key={s._key} list={list} settings={settings} pick={pick} />);
     } else if (layout === "stack") out.push(<ProcessRail key={s._key} s={s} settings={settings} />);
-    else if (layout === "tiles") out.push(whyTurn++ % 2 === 0 ? <WhyDark key={s._key} s={s} pick={pick} settings={settings} /> : std([s], s._key));
+    else if (layout === "tiles") {
+      const turn = whyTurn++;
+      if (!hasCards && turn === 0) out.push(<Services key={s._key} list={[s]} settings={settings} pick={pick} />);
+      else out.push((hasCards ? turn : turn - 1) % 2 === 0 ? <WhyDark key={s._key} s={s} pick={pick} settings={settings} /> : std([s], s._key));
+    }
     else if (layout === "carousel" && find("gallery") && (find("gallery")?.images.length || 0) >= 4) out.push(<ProjectRows key={s._key} s={s} g={find("gallery")!} settings={settings} />);
     else if (layout === "ba" && find("ba")) out.push(<BeforeAfterBlock key={s._key} s={s} ba={find("ba")!} settings={settings} />);
     else if (layout === "carousel" && find("reviews")) out.push(<ReviewStrip key={s._key} s={s} rv={find("reviews")!} settings={settings} />);
@@ -393,6 +431,6 @@ export function MotionSections({ sections: input, settings, pick, topic = "", cl
 }
 
 /** The home page: the same designs with the home topic for picked photos. */
-export function HomeSections({ sections, settings, pick }: { sections: Section[]; settings: SiteSettings; pick: Picker }) {
-  return <MotionSections sections={sections} settings={settings} pick={pick} topic="hardscaping patio" />;
+export function HomeSections({ sections, settings, pick, introLight = false }: { sections: Section[]; settings: SiteSettings; pick: Picker; introLight?: boolean }) {
+  return <MotionSections sections={sections} settings={settings} pick={pick} topic="hardscaping patio" introLight={introLight} />;
 }

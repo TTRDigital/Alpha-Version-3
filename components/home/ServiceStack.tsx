@@ -29,30 +29,6 @@ export function ServiceStack({ groups }: { groups: StackGroup[] }) {
               </div>
             )}
           </div>
-          {g.items.filter((x) => x.img).length * 2 < g.items.length ? (
-            <ol className={`mt-12 grid gap-4 sm:grid-cols-2 ${g.items.length % 3 === 0 || g.items.length > 4 ? "lg:grid-cols-3" : ""}`}>
-              {g.items.map((it, i) => {
-                const num = ++n;
-                return (
-                  <li key={it.key} data-reveal="" style={{ "--d": i % 3 } as React.CSSProperties} className="group flex flex-col rounded-[22px] bg-surface p-6 shadow-[var(--shadow-card)] ring-1 ring-line/80 transition-transform duration-500 hover:-translate-y-1 sm:p-8">
-                    <span className="font-display text-[2.6rem] font-semibold leading-none tracking-[-0.05em] text-lime-ink" aria-hidden="true">{pad(num)}</span>
-                    <h3 className="mt-6 font-display text-[1.3rem] font-semibold leading-[1.2] tracking-[-0.02em] text-ink">{it.title}</h3>
-                    <div className="mt-3 line-clamp-5 text-[15px] leading-[1.7] text-muted [&_a]:text-ink [&_a]:underline [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-5">
-                      {it.text && <p>{it.text}</p>}
-                      {it.body}
-                    </div>
-                    {it.href && (
-                      <div className="mt-auto pt-5">
-                        <Link href={it.href} className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-lime text-coal transition-transform group-hover:translate-x-1" aria-label={it.title}>
-                          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-                        </Link>
-                      </div>
-                    )}
-                  </li>
-                );
-              })}
-            </ol>
-          ) : (
           <ol className="stack mt-12" style={{ "--n": g.items.length } as React.CSSProperties}>
             {g.items.map((it, i) => {
               const num = ++n;
@@ -77,7 +53,6 @@ export function ServiceStack({ groups }: { groups: StackGroup[] }) {
               );
             })}
           </ol>
-          )}
         </div>
       ))}
     </div>

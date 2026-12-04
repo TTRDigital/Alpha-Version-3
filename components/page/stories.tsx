@@ -171,6 +171,7 @@ export function subGroups(atoms: Atom[]): { lead: Atom[]; groups: { head: Headin
     const next = atoms.slice(j + 1).find((x) => x._type !== "btn");
     const ownButton = a._type === "btn" && groups.length && !tail.length && (!next || isSub(next, atoms.indexOf(next)));
     if (isSub(a, j)) groups.push({ head: a as HeadingAtom, body: [] });
+    else if (a._type === "img") continue; // a photo among the sub-topics is picked up by the cards, not the text
     else if ((a._type === "rt" || ownButton) && !tail.length && groups.length) groups[groups.length - 1].body.push(a);
     else if (a._type === "hdg" || a._type === "list") return null; // mixed content: keep the normal layout
     else tail.push(a);
