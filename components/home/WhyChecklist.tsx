@@ -34,7 +34,7 @@ export function WhyChecklist({ items, head }: { items: Reason[]; head: React.Rea
     <div className="container-x grid gap-10 py-20 sm:py-24 lg:grid-cols-12 lg:gap-14">
       <div className="lg:col-span-5">
         {/* Pinned only as long as the list beside it scrolls; the heading and the ring together always fit the window */}
-        <div className="lg:sticky lg:top-28">
+        <div className="lg:sticky lg:top-[6.5rem]">
           {head}
           <div className="relative mt-8 hidden h-[180px] w-[180px] lg:block" aria-hidden="true">
             <svg viewBox="0 0 200 200" className="h-full w-full -rotate-90">

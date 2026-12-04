@@ -32,8 +32,9 @@ export function ProcessSteps({ steps, head }: { steps: Step[]; head: React.React
       <div className="mt-14 grid gap-10 lg:mt-20 lg:grid-cols-12 lg:gap-16">
         {withPhotos && (
           <div className="hidden lg:col-span-5 lg:block">
-            <div className="sticky top-[max(7rem,calc(50vh-15rem))]">
-              <div className="relative isolate aspect-[4/5] overflow-hidden rounded-[32px] bg-basalt shadow-[0_40px_80px_-40px_rgb(20_24_28/0.7)]" aria-hidden="true">
+            {/* Pinned under the header; the frame is never taller than the window less the header, so its caption always shows */}
+            <div className="sticky top-[6.5rem]">
+              <div className="relative isolate h-[min(calc(100svh-8.5rem),640px)] overflow-hidden rounded-[32px] bg-basalt shadow-[0_40px_80px_-40px_rgb(20_24_28/0.7)]" aria-hidden="true">
                 {steps.map((s, i) => s.img && (
                   <Img key={s.key} image={{ ...s.img, alt: "" }} fill loading={i === 0 ? "eager" : "lazy"} sizes="(min-width: 1024px) 40vw, 0px" className={`object-cover transition-opacity duration-700 ease-out ${i === active ? "opacity-100" : "opacity-0"}`} />
                 ))}
