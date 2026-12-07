@@ -110,6 +110,20 @@ export function PageView({ page, settings }: Props) {
   const others = heroRest.filter((a) => !INTRO.includes(a._type));
   const below = others.length ? [{ _key: `${hero._key}-more`, atoms: others }, ...sections] : sections;
 
+  if (page.path === "/gallery/") {
+    // Gallery: no photo banner. The page opens on its own heading, with the page name (the H1) as a small line above it.
+    return (
+      <>
+        <section data-hero="dark" className="-mb-14 bg-coal pt-20 text-white sm:-mb-16">
+          <div className="container-x pt-10 sm:pt-12">
+            {heads.filter((h) => h.level === 1).map((h) => <h1 key={h._key} className="font-sans text-[12px] font-semibold uppercase tracking-[0.2em] text-lime-light">{h.text}</h1>)}
+          </div>
+        </section>
+        <MotionSections sections={below} settings={settings} pick={pick} topic={topic} closingImg={heroImg} />
+      </>
+    );
+  }
+
   if (!heroImg) {
     // No photo (thank-you, legal and list pages): a dark band with the heading and opening text.
     return (

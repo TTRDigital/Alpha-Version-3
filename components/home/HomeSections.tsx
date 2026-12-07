@@ -8,6 +8,7 @@ import { Buttons, GoogleG, Heading, PhoneLink, SmartLink, Video, featureItems, h
 import { Sections, Stack, layoutOf, splitSections } from "@/components/page/Sections";
 import { PanelList, subGroups } from "@/components/page/stories";
 import { ALL_LABELS, isAbstract, labelsOf, overridePhoto, photoTagFor, textMentions, type Picker } from "@/lib/photos";
+import { ServiceGrid } from "./ServiceGrid";
 import { ServiceStack, type StackGroup as PanelGroup } from "./ServiceStack";
 import { ProcessSteps } from "./ProcessSteps";
 import { WhyChecklist } from "./WhyChecklist";
@@ -124,7 +125,7 @@ function draftOf(s: Section, settings: SiteSettings): { group: Omit<PanelGroup, 
  * name says; else one that shows what the panel's text names ("stone steps"); else a job photo
  * that shows what the name says. Never a random photo.
  */
-function Services({ list, settings, pick }: { list: Section[]; settings: SiteSettings; pick: Picker }) {
+function Services({ list, settings, pick, grid = false }: { list: Section[]; settings: SiteSettings; pick: Picker; grid?: boolean }) {
   const drafts = list.map((s) => draftOf(s, settings));
   const all = drafts.flatMap((d) => d.items);
   const free = list.flatMap((s) => s.atoms.flatMap((a) => (a._type === "img" ? [a.image] : [])));
@@ -146,7 +147,8 @@ function Services({ list, settings, pick }: { list: Section[]; settings: SiteSet
   const groups: PanelGroup[] = drafts.map((d) => ({ ...d.group, items: d.items.map((x) => ({ key: x.key, title: x.title, text: x.text, href: x.href, body: x.body, img: x.img })) }));
   return (
     <section id={list[0].anchor} className="bg-paper">
-      <ServiceStack groups={groups} />
+      {/* A service page's first card group is the clean grid; any group after it is the pile */}
+      {grid ? <><ServiceGrid groups={groups.slice(0, 1)} />{groups.length > 1 && <ServiceStack groups={groups.slice(1)} />}</> : <ServiceStack groups={groups} />}
     </section>
   );
 }
@@ -331,8 +333,7 @@ function ShortTiles({ run, pick, settings }: { run: Section[]; pick: Picker; top
             const light = i % 3 === 2;
             return (
               <section key={s._key} id={s.anchor} data-reveal="" style={{ "--d": i % 3 } as React.CSSProperties} className={`relative flex min-h-[300px] flex-col justify-between overflow-hidden rounded-[24px] p-7 sm:min-h-[340px] sm:p-8 ${tones[i % 3]}`}>
-                <span className={`font-display text-[3.4rem] leading-none ${light ? "text-lime-ink" : "text-lime-light"}`} aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-                <div className="mt-10">
+                <div className="mt-auto">
                   <Heads heads={heads} className={`font-display text-[clamp(1.5rem,1.3rem+0.8vw,2rem)] leading-[1.15] ${light ? "text-ink" : "text-white"}`} light={!light} />
                   {after.length > 0 && <div className={`mt-3 text-[15px] leading-[1.7] ${light ? "text-muted" : "text-white/80"}`}><Extras atoms={after} settings={settings} dark={!light} /></div>}
                 </div>
@@ -387,7 +388,7 @@ function joinSubRuns(sections: Section[]): Section[] {
   return out;
 }
 
-export function MotionSections({ sections: input, settings, pick, topic = "", closingImg, introLight = false }: { sections: Section[]; settings: SiteSettings; pick: Picker; topic?: string; closingImg?: ImgT | null; introLight?: boolean }) {
+export function MotionSections({ sections: input, settings, pick, topic = "", closingImg, introLight = false, home = false }: { sections: Section[]; settings: SiteSettings; pick: Picker; topic?: string; closingImg?: ImgT | null; introLight?: boolean; home?: boolean }) {
   const sections = joinSubRuns(splitSections(input));
   const layouts = sections.map((s, i) => layoutOf(s, i === sections.length - 1));
   // Every service page gets the home page's flash cards: where a page has no service list, its first "why" boxes are the cards
@@ -396,6 +397,8 @@ export function MotionSections({ sections: input, settings, pick, topic = "", cl
   const std = (list: Section[], key: string) => <Sections key={key} sections={list} settings={settings} pick={pick} topic={topic} endsPage={list.includes(sections[sections.length - 1])} closingImg={closingImg} />;
   let whyTurn = 0;
   let bandTurn = 0;
+  // The home page piles its cards; a service page shows its first card section as a clean grid, so the pages do not all look the same
+  let cardTurn = 0;
   for (let i = 0; i < sections.length; i++) {
     const s = sections[i];
     const layout = layouts[i];
@@ -405,12 +408,11 @@ export function MotionSections({ sections: input, settings, pick, topic = "", cl
     else if (layout === "flash" || layout === "features" || layout === "subs") {
       const list = [s];
       while (i + 1 < sections.length && layouts[i + 1] === layout) list.push(sections[++i]);
-      // Every page shows its services as the home page's flash cards
-      out.push(<Services key={s._key} list={list} settings={settings} pick={pick} />);
+      out.push(<Services key={s._key} list={list} settings={settings} pick={pick} grid={!home && cardTurn++ === 0} />);
     } else if (layout === "stack") out.push(<ProcessRail key={s._key} s={s} settings={settings} pick={pick} />);
     else if (layout === "tiles") {
       const turn = whyTurn++;
-      if (!hasCards && turn === 0) out.push(<Services key={s._key} list={[s]} settings={settings} pick={pick} />);
+      if (!hasCards && turn === 0) out.push(<Services key={s._key} list={[s]} settings={settings} pick={pick} grid={!home && cardTurn++ === 0} />);
       else out.push((hasCards ? turn : turn - 1) % 2 === 0 ? <WhyDark key={s._key} s={s} pick={pick} settings={settings} /> : std([s], s._key));
     }
     else if (layout === "carousel" && find("gallery") && (find("gallery")?.images.length || 0) >= 4) out.push(<ProjectRows key={s._key} s={s} g={find("gallery")!} settings={settings} />);
@@ -433,5 +435,5 @@ export function MotionSections({ sections: input, settings, pick, topic = "", cl
 
 /** The home page: the same designs with the home topic for picked photos. */
 export function HomeSections({ sections, settings, pick, introLight = false }: { sections: Section[]; settings: SiteSettings; pick: Picker; introLight?: boolean }) {
-  return <MotionSections sections={sections} settings={settings} pick={pick} topic="hardscaping patio" introLight={introLight} />;
+  return <MotionSections sections={sections} settings={settings} pick={pick} topic="hardscaping patio" introLight={introLight} home />;
 }

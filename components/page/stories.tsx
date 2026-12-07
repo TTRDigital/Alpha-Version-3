@@ -114,8 +114,7 @@ export function BoxStack({ items, photos }: { items: BoxAtom[]; photos: (ImgT | 
             <div className="absolute inset-0 -z-10 bg-gradient-to-b from-basalt/10 via-basalt/60 to-basalt/95 lg:bg-gradient-to-r lg:from-basalt/90 lg:via-basalt/45 lg:to-transparent" aria-hidden="true" />
             <div className="grid w-full gap-6 p-6 sm:p-10 lg:grid-cols-12 lg:p-14">
               <div className="lg:col-span-6">
-                <span className="font-display text-[3.25rem] leading-none text-lime-light/90" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-                {b.title && <h3 className="mt-5 font-display text-[clamp(1.6rem,1.35rem+1vw,2.3rem)] leading-[1.15] text-white">{b.title}</h3>}
+                {b.title && <h3 className="font-display text-[clamp(1.6rem,1.35rem+1vw,2.3rem)] leading-[1.15] text-white">{b.title}</h3>}
                 {b.text && <ClampText lines={4} dark className="mt-4 text-[15.5px] leading-[1.8] text-white/80"><p>{b.text}</p></ClampText>}
                 {!!b.body?.length && <ClampText lines={4} dark className="mt-4 text-[15px] leading-[1.75] text-white/80"><RichText value={b.body} plain className="[&_li]:relative [&_li]:pl-4 [&_li]:before:absolute [&_li]:before:left-0 [&_li]:before:top-[0.8em] [&_li]:before:h-px [&_li]:before:w-2.5 [&_li]:before:bg-lime-light [&_strong]:text-white [&_ul]:mt-2 [&_ul]:grid [&_ul]:gap-1" /></ClampText>}
               </div>
