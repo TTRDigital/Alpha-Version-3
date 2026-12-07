@@ -10,6 +10,9 @@ import { Icon } from "@/components/ui/Icon";
 import { formatDate, plainText, readingTime } from "@/lib/site";
 import { Buttons, CheckList, FormCard, Heading, HtmlEmbed, PhoneLink, isPhoneBox } from "./atoms";
 import { Mascot } from "@/components/site/Mascot";
+
+/** The crew reel, filling every banner; it loops before its closing logo card */
+const REEL = { src: "/images/brand/reel-vertical.mp4", end: 17.4 };
 import { Sections, layoutOf, photosIn, splitSections } from "./Sections";
 import { createPicker, heroFor, overridePhoto, photoTagFor, projectPhotosFor, textMentions, type Picker } from "@/lib/photos";
 import { beforeAfterPairs, homeReviewsSection } from "@/lib/content";
@@ -169,10 +172,10 @@ export function PageView({ page, settings }: Props) {
     <>
       <section data-hero="dark" className="relative isolate flex h-[88svh] max-h-[880px] min-h-[560px] items-end overflow-hidden bg-basalt pt-20 text-white">
         <ScrollVar name="--hp" mode="leave" />
-        {/* The whole banner is the crew video (the same clip as the home banner); the page's own photo shows until it plays */}
+        {/* The whole banner is the crew reel; the page's own photo shows until it plays */}
         <div className="hero-media absolute inset-0 -z-10">
           <Img image={heroImg} fill preload fetchPriority="high" quality={65} sizes="100vw" className="-z-20 object-cover" />
-          {settings.heroVideoUrl && <HeroVideo src={settings.heroVideoUrl} />}
+          <HeroVideo src={REEL.src} end={REEL.end} position="object-[50%_42%]" />
         </div>
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-basalt/90 via-basalt/45 to-basalt/10" aria-hidden="true" />
         <TornEdge className="absolute inset-x-0 bottom-[-1px] text-paper" />
@@ -221,13 +224,13 @@ export function HomeView({ page, settings }: Props) {
   const body = closing ? sections.slice(0, -1) : sections;
   return (
     <>
-      {/* Banner after the live site's: the video behind the headline, and the live site's scratchy white
+      {/* Banner after the live site's: the crew reel behind the headline, and the live site's scratchy white
           paper edge (the same artwork) along the bottom, with the light opening section right under it */}
       <section data-hero="dark" className="relative isolate flex min-h-[min(92svh,860px)] items-center overflow-hidden bg-coal pt-20 text-white">
         <ScrollVar name="--hp" mode="leave" />
         <div className="hero-media absolute inset-0 -z-10">
           {poster && <Img image={poster} fill preload fetchPriority="high" quality={65} sizes="100vw" className="-z-20 object-cover" />}
-          {settings.heroVideoUrl && <HeroVideo src={settings.heroVideoUrl} />}
+          <HeroVideo src={REEL.src} end={REEL.end} position="object-[50%_42%]" />
         </div>
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(16_20_24/0.8)_0%,rgb(16_20_24/0.5)_50%,rgb(16_20_24/0.15)_100%)]" aria-hidden="true" />
         <div className="absolute inset-x-0 top-0 -z-10 h-40 bg-gradient-to-b from-coal/60 to-transparent" aria-hidden="true" />
