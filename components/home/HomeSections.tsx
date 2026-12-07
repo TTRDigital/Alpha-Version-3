@@ -8,7 +8,7 @@ import { Buttons, GoogleG, Heading, PhoneLink, SmartLink, Video, featureItems, h
 import { Sections, Stack, layoutOf, splitSections } from "@/components/page/Sections";
 import { PanelList, subGroups } from "@/components/page/stories";
 import { ALL_LABELS, isAbstract, labelsOf, overridePhoto, photoTagFor, textMentions, type Picker } from "@/lib/photos";
-import { ServiceGrid } from "./ServiceGrid";
+import { ServiceGrid, ServiceRows } from "./ServiceGrid";
 import { ServiceStack, type StackGroup as PanelGroup } from "./ServiceStack";
 import { ProcessSteps } from "./ProcessSteps";
 import { WhyChecklist } from "./WhyChecklist";
@@ -147,8 +147,8 @@ function Services({ list, settings, pick, grid = false }: { list: Section[]; set
   const groups: PanelGroup[] = drafts.map((d) => ({ ...d.group, items: d.items.map((x) => ({ key: x.key, title: x.title, text: x.text, href: x.href, body: x.body, img: x.img })) }));
   return (
     <section id={list[0].anchor} className="bg-paper">
-      {/* A service page's first card group is the clean grid; any group after it is the pile */}
-      {grid ? <><ServiceGrid groups={groups.slice(0, 1)} />{groups.length > 1 && <ServiceStack groups={groups.slice(1)} />}</> : <ServiceStack groups={groups} />}
+      {/* The home page piles its cards. A service page's first card group is the clean grid and any group after it is compact rows */}
+      {grid ? <><ServiceGrid groups={groups.slice(0, 1)} />{groups.length > 1 && <ServiceRows groups={groups.slice(1)} />}</> : <ServiceStack groups={groups} />}
     </section>
   );
 }
@@ -397,8 +397,6 @@ export function MotionSections({ sections: input, settings, pick, topic = "", cl
   const std = (list: Section[], key: string) => <Sections key={key} sections={list} settings={settings} pick={pick} topic={topic} endsPage={list.includes(sections[sections.length - 1])} closingImg={closingImg} />;
   let whyTurn = 0;
   let bandTurn = 0;
-  // The home page piles its cards; a service page shows its first card section as a clean grid, so the pages do not all look the same
-  let cardTurn = 0;
   for (let i = 0; i < sections.length; i++) {
     const s = sections[i];
     const layout = layouts[i];
@@ -408,11 +406,11 @@ export function MotionSections({ sections: input, settings, pick, topic = "", cl
     else if (layout === "flash" || layout === "features" || layout === "subs") {
       const list = [s];
       while (i + 1 < sections.length && layouts[i + 1] === layout) list.push(sections[++i]);
-      out.push(<Services key={s._key} list={list} settings={settings} pick={pick} grid={!home && cardTurn++ === 0} />);
+      out.push(<Services key={s._key} list={list} settings={settings} pick={pick} grid={!home} />);
     } else if (layout === "stack") out.push(<ProcessRail key={s._key} s={s} settings={settings} pick={pick} />);
     else if (layout === "tiles") {
       const turn = whyTurn++;
-      if (!hasCards && turn === 0) out.push(<Services key={s._key} list={[s]} settings={settings} pick={pick} grid={!home && cardTurn++ === 0} />);
+      if (!hasCards && turn === 0) out.push(<Services key={s._key} list={[s]} settings={settings} pick={pick} grid={!home} />);
       else out.push((hasCards ? turn : turn - 1) % 2 === 0 ? <WhyDark key={s._key} s={s} pick={pick} settings={settings} /> : std([s], s._key));
     }
     else if (layout === "carousel" && find("gallery") && (find("gallery")?.images.length || 0) >= 4) out.push(<ProjectRows key={s._key} s={s} g={find("gallery")!} settings={settings} />);
