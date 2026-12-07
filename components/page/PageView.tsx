@@ -8,10 +8,14 @@ import { TornEdge } from "@/components/ui/TornEdge";
 import { QuoteButton } from "@/components/forms/QuoteDialog";
 import { Icon } from "@/components/ui/Icon";
 import { formatDate, plainText, readingTime } from "@/lib/site";
-import { Buttons, CheckList, FormCard, Heading, HtmlEmbed, PhoneLink, isPhoneBox } from "./atoms";
+import { Buttons, CheckList, FormCard, Heading, HtmlEmbed, PhoneLink, Video, isPhoneBox } from "./atoms";
+import { Mascot } from "@/components/site/Mascot";
+
+/** The crew reel the home page plays in a phone frame; the service banners play it too. */
+const REEL = "/images/brand/reel-vertical.mp4";
 import { Sections, layoutOf, photosIn, splitSections } from "./Sections";
 import { createPicker, heroFor, overridePhoto, photoTagFor, projectPhotosFor, textMentions, type Picker } from "@/lib/photos";
-import { beforeAfterPairs } from "@/lib/content";
+import { beforeAfterPairs, homeReviewsSection } from "@/lib/content";
 import { HomeSections, MotionSections, SplitHeading, isIntroReel, plainWords } from "@/components/home/HomeSections";
 import { ScrollVar } from "@/components/motion/ScrollVar";
 
@@ -111,6 +115,9 @@ export function PageView({ page, settings }: Props) {
   const extra: Section[] = [];
   if (strip.length >= 3) extra.push({ _key: "own-projects", atoms: [{ _type: "hdg", _key: "own-projects-h", level: 2, text: "Recent Projects" }, { _type: "gallery", _key: "own-projects-g", images: strip }] });
   if (pairs.length) extra.push({ _key: "own-ba", atoms: [{ _type: "hdg", _key: "own-ba-h", level: 2, text: "Before & After" }, { _type: "ba", _key: "own-ba-b", items: pairs }] });
+  // Every service page ends its own work with the client reviews the home page shows
+  const reviews = subject && !hasOwn("reviews") ? homeReviewsSection() : null;
+  if (reviews) extra.push({ ...reviews, _key: "own-reviews", anchor: undefined });
   const pick = createPicker([...own, ...strip.map((i) => i.src), ...pairs.flatMap((it) => [it.before.src, it.after.src])]);
   if (!hero) {
     return (
@@ -170,15 +177,33 @@ export function PageView({ page, settings }: Props) {
         </div>
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-basalt/90 via-basalt/45 to-basalt/10" aria-hidden="true" />
         <TornEdge className="absolute inset-x-0 bottom-[-1px] text-paper" />
-        <div className="hero-copy container-x pb-24 sm:pb-32">
-          <HeroHeadings heads={heads} dark />
-          <span className="hero-fade mt-7 block h-px w-16 bg-white/50" aria-hidden="true" />
-          {(buttons.length > 0 || phone) && (
-            <div className="hero-fade mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
-              {buttons.length > 0 && <Buttons items={buttons} dark />}
-              {phone && <PhoneLink a={phone} dark />}
+        <div className="container-x grid w-full gap-10 pb-24 sm:pb-32 lg:grid-cols-12 lg:items-end">
+          <div className="hero-copy lg:col-span-8">
+            <Mascot live className="mb-6 h-16 w-auto text-white drop-shadow-[0_8px_24px_rgb(0_0_0/0.45)] sm:h-20" />
+            <HeroHeadings heads={heads} dark />
+            <span className="hero-fade mt-7 block h-px w-16 bg-white/50" aria-hidden="true" />
+            {buttons.length > 0 || phone ? (
+              <div className="hero-fade mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
+                {buttons.length > 0 && <Buttons items={buttons} dark />}
+                {phone && <PhoneLink a={phone} dark />}
+              </div>
+            ) : (
+              /* A banner with no call to action of its own gets the header's quote button and the phone */
+              <div className="hero-fade mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
+                <QuoteButton formKey={settings.headerCta.formKey} className="btn-primary">{settings.headerCta.label}<Icon name="arrow" className="h-3.5 w-3.5" /></QuoteButton>
+                <a href={`tel:${settings.phoneE164}`} className="inline-flex items-center gap-2 text-[15px] font-semibold text-white/90 hover:text-white"><Icon name="phone" className="h-4 w-4" />{settings.phone}</a>
+              </div>
+            )}
+          </div>
+          {/* The home page's crew reel, in its phone frame, plays in every service banner (wide screens) */}
+          <div className="hero-fade relative hidden lg:col-span-4 lg:block">
+            <Mascot mono className="pointer-events-none absolute -right-24 bottom-[-6rem] h-[560px] w-auto text-white/[0.07]" />
+            <div className="relative ml-auto w-full max-w-[250px] rounded-[40px] bg-[#0f1512] p-[8px] shadow-[0_50px_90px_-40px_rgb(0_0_0/0.8)] ring-1 ring-white/10">
+              <div className="overflow-hidden rounded-[32px] [&_.media]:!rounded-none [&_.media]:!shadow-none">
+                <Video url={REEL} className="!aspect-[9/17] w-full" />
+              </div>
             </div>
-          )}
+          </div>
         </div>
       </section>
       <Intro rest={introAtoms} form={form} formHeading={formHeading} settings={settings} pick={pick} topic={topic} />

@@ -145,6 +145,8 @@ function Services({ list, settings, pick, grid = false }: { list: Section[]; set
     it.img = take((im) => homeOf.get(im.src) === sectionOf.get(it.key) && names(it.words).every((l) => labelsOf(im.src).includes(l)));
   }
   const groups: PanelGroup[] = drafts.map((d) => ({ ...d.group, items: d.items.map((x) => ({ key: x.key, title: x.title, text: x.text, href: x.href, body: x.body, img: x.img })) }));
+  // A grid group without photos of its own shows its words over one job photo for the group's subject
+  if (grid) for (const [i, g] of groups.entries()) if (g.items.filter((it) => it.img).length * 2 < g.items.length) g.photo = pick(hText(list[i].atoms));
   return (
     <section id={list[0].anchor} className="bg-paper">
       {/* The home page piles its cards. A service page's first card group is the clean grid and any group after it is compact rows */}

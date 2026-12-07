@@ -3,7 +3,7 @@ import type { Img as ImgT } from "@/lib/types";
 import { Img } from "@/components/ui/Img";
 
 export type StackItem = { key: string; title: string; text?: string; body?: React.ReactNode; href?: string; img?: ImgT | null };
-export type StackGroup = { key: string; heading: React.ReactNode; intro?: React.ReactNode; buttons?: React.ReactNode; items: StackItem[] };
+export type StackGroup = { key: string; heading: React.ReactNode; intro?: React.ReactNode; buttons?: React.ReactNode; items: StackItem[]; photo?: ImgT | null };
 
 /**
  * Services as flash cards that pile up as the page scrolls: each card sticks a little lower than

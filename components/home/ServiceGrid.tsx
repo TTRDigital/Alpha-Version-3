@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Img } from "@/components/ui/Img";
 import type { StackGroup } from "./ServiceStack";
+import { FeatureSwitch } from "./FeatureSwitch";
 
 /**
  * The service pages' first card section: a clean grid of light cards (a job photo on top where
@@ -24,6 +25,8 @@ export function ServiceGrid({ groups }: { groups: StackGroup[] }) {
                 </div>
               )}
             </div>
+            {/* Without photos the group is a lot of words: show one at a time instead of a wall of cards */}
+            {!photos ? <FeatureSwitch items={g.items} photo={g.photo} /> : (
             <ul className={`mt-12 grid gap-5 ${cols}`}>
               {g.items.map((it, i) => (
                 <li key={it.key} data-reveal="" style={{ "--d": i % 3 } as React.CSSProperties} className="flex flex-col overflow-hidden rounded-[22px] bg-surface ring-1 ring-line shadow-[var(--shadow-card)]">
@@ -37,7 +40,7 @@ export function ServiceGrid({ groups }: { groups: StackGroup[] }) {
                   <div className="flex flex-1 flex-col p-6 sm:p-7">
                     <h3 className="font-display text-[clamp(1.25rem,1.1rem+0.5vw,1.5rem)] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">{it.title}</h3>
                     {(it.text || it.body) && (
-                      <div className="mt-3 line-clamp-4 text-[15px] leading-[1.7] text-muted [&_a]:text-ink [&_a]:underline [&_li]:mt-0.5 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-5">
+                      <div className="mt-3 line-clamp-3 text-[15px] leading-[1.7] text-muted [&_a]:text-ink [&_a]:underline [&_li]:mt-0.5 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-5">
                         {it.text && <p>{it.text}</p>}
                         {it.body}
                       </div>
@@ -51,6 +54,7 @@ export function ServiceGrid({ groups }: { groups: StackGroup[] }) {
                 </li>
               ))}
             </ul>
+            )}
           </div>
         );
       })}

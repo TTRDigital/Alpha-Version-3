@@ -3,7 +3,7 @@ import { cache } from "react";
 import { sanityFetch } from "@/lib/sanity/client";
 import * as q from "@/lib/sanity/queries";
 import { fallbackPages, fallbackSettings } from "@/content/site";
-import type { BeforeAfterAtom, FormDef, Page, SiteSettings } from "@/lib/types";
+import type { BeforeAfterAtom, FormDef, Page, Section, SiteSettings } from "@/lib/types";
 
 /**
  * Content API used by every page. Each function asks Sanity first and falls back to the
@@ -57,4 +57,10 @@ export function beforeAfterPairs(): BeforeAfterAtom["items"] {
   const seen = new Set<string>();
   const keyOf = (it: BeforeAfterAtom["items"][number]) => (it.caption || "").trim().toLowerCase() || it.before.src;
   return fallbackPages.flatMap((p) => p.sections.flatMap((s) => s.atoms.flatMap((a) => (a._type === "ba" ? a.items : [])))).filter((it) => !seen.has(keyOf(it)) && seen.add(keyOf(it)));
+}
+
+/** The home page's client reviews section (heading, Google button and the reviews), for pages that have none of their own. */
+export function homeReviewsSection(): Section | null {
+  const home = fallbackPages.find((p) => p.path === "/");
+  return home?.sections.find((s) => s.atoms.some((a) => a._type === "reviews")) || null;
 }
