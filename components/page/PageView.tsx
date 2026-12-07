@@ -8,11 +8,8 @@ import { TornEdge } from "@/components/ui/TornEdge";
 import { QuoteButton } from "@/components/forms/QuoteDialog";
 import { Icon } from "@/components/ui/Icon";
 import { formatDate, plainText, readingTime } from "@/lib/site";
-import { Buttons, CheckList, FormCard, Heading, HtmlEmbed, PhoneLink, Video, isPhoneBox } from "./atoms";
+import { Buttons, CheckList, FormCard, Heading, HtmlEmbed, PhoneLink, isPhoneBox } from "./atoms";
 import { Mascot } from "@/components/site/Mascot";
-
-/** The crew reel the home page plays in a phone frame; the service banners play it too. */
-const REEL = "/images/brand/reel-vertical.mp4";
 import { Sections, layoutOf, photosIn, splitSections } from "./Sections";
 import { createPicker, heroFor, overridePhoto, photoTagFor, projectPhotosFor, textMentions, type Picker } from "@/lib/photos";
 import { beforeAfterPairs, homeReviewsSection } from "@/lib/content";
@@ -172,8 +169,10 @@ export function PageView({ page, settings }: Props) {
     <>
       <section data-hero="dark" className="relative isolate flex h-[88svh] max-h-[880px] min-h-[560px] items-end overflow-hidden bg-basalt pt-20 text-white">
         <ScrollVar name="--hp" mode="leave" />
+        {/* The whole banner is the crew video (the same clip as the home banner); the page's own photo shows until it plays */}
         <div className="hero-media absolute inset-0 -z-10">
-          <Img image={heroImg} fill preload fetchPriority="high" quality={65} sizes="100vw" className="object-cover" />
+          <Img image={heroImg} fill preload fetchPriority="high" quality={65} sizes="100vw" className="-z-20 object-cover" />
+          {settings.heroVideoUrl && <HeroVideo src={settings.heroVideoUrl} />}
         </div>
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-basalt/90 via-basalt/45 to-basalt/10" aria-hidden="true" />
         <TornEdge className="absolute inset-x-0 bottom-[-1px] text-paper" />
@@ -195,14 +194,8 @@ export function PageView({ page, settings }: Props) {
               </div>
             )}
           </div>
-          {/* The home page's crew reel, in its phone frame, plays in every service banner (wide screens) */}
-          <div className="hero-fade relative hidden lg:col-span-4 lg:block">
+          <div className="relative hidden lg:col-span-4 lg:block" aria-hidden="true">
             <Mascot mono className="pointer-events-none absolute -right-24 bottom-[-6rem] h-[560px] w-auto text-white/[0.07]" />
-            <div className="relative ml-auto w-full max-w-[250px] rounded-[40px] bg-[#0f1512] p-[8px] shadow-[0_50px_90px_-40px_rgb(0_0_0/0.8)] ring-1 ring-white/10">
-              <div className="overflow-hidden rounded-[32px] [&_.media]:!rounded-none [&_.media]:!shadow-none">
-                <Video url={REEL} className="!aspect-[9/17] w-full" />
-              </div>
-            </div>
           </div>
         </div>
       </section>

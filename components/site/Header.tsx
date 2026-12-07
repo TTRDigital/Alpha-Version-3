@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Mascot } from "@/components/site/Mascot";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
@@ -47,7 +48,11 @@ export function Header({ settings, navPhotos = {} }: Props) {
       <header data-over={over || undefined} className={`group/hdr fixed inset-x-0 top-0 z-40 border-b transition-[background-color,box-shadow,border-color] duration-500 ${over ? "border-white/10 bg-transparent" : "border-line bg-coal/80 backdrop-blur-xl"} ${scrolled || open ? "shadow-[0_20px_40px_-30px_rgb(0_0_0/0.9)]" : ""}`}>
         <div className="container-x flex h-20 items-center justify-between gap-6">
           <Link href="/" className="shrink-0" aria-label={`${settings.businessName} home`}>
-            <Image src={logo.src} alt={logo.alt || settings.businessName} width={logo.width ?? 420} height={logo.height ?? 59} unoptimized={logo.src.startsWith("/")} className="h-6 w-auto brightness-0 invert sm:h-[26px]" />
+            {/* The logo as the mascot (lime head, white jaw, the jaw moving now and then) beside the wordmark */}
+            <span className="flex items-center gap-2.5">
+              <Mascot live className="h-8 w-auto text-white sm:h-9" />
+              <Image src="/images/brand/wordmark-light.webp" alt={logo.alt || settings.businessName} width={499} height={52} unoptimized className="h-[18px] w-auto brightness-0 invert sm:h-5" />
+            </span>
           </Link>
 
           <nav className="hidden items-center gap-6 xl:flex" aria-label="Main">
