@@ -29,7 +29,7 @@ const RULES: [RegExp, string][] = [
   [/patios?|\bpavers?\b|hardscap/i, "patio"],
   [/stamped|concrete/i, "concrete"],
   [/\bbricks?\b|brickwork/i, "brick"],
-  [/natural stone|flagstone|bluestone|stone masonry|\bstone\b/i, "stone"],
+  [/natural stone|flagstone|bluestone|stone masonry|\bstone\b|\bmasonry\b/i, "stone"],
   [/landscap|planting|plants?\b|gardens?|flower|shrubs?|lawns?/i, "planting"],
   [/lighting/i, "lighting"],
 ];
@@ -104,4 +104,19 @@ export function createPicker(used: Iterable<string>): Picker {
     void _tags;
     return img;
   };
+}
+
+/**
+ * A service page's own project strip: up to `max` job photos that show what the heading names
+ * ("Pools" -> pool photos), none from `exclude` (the page's other photos), and none of the
+ * originals that have a trimmed copy. Wide photos first.
+ */
+export function projectPhotosFor(heading: string, exclude: Iterable<string>, max = 8): Img[] {
+  const tag = photoTagFor(heading);
+  if (!tag) return [];
+  const skip = new Set(exclude);
+  const pool = LIB.filter((p) => !skip.has(p.src) && p.tags.includes(tag) && !(p.src in OV.cropped) && !p.src.includes("/ba/"));
+  const wide = pool.filter((p) => (p.width || 1) >= (p.height || 1));
+  const tall = pool.filter((p) => !wide.includes(p));
+  return [...wide, ...tall].slice(0, max).map(({ tags: _tags, ...img }) => { void _tags; return img; });
 }

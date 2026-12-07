@@ -413,7 +413,7 @@ export function MotionSections({ sections: input, settings, pick, topic = "", cl
       if (!hasCards && turn === 0) out.push(<Services key={s._key} list={[s]} settings={settings} pick={pick} grid={!home} />);
       else out.push((hasCards ? turn : turn - 1) % 2 === 0 ? <WhyDark key={s._key} s={s} pick={pick} settings={settings} /> : std([s], s._key));
     }
-    else if (layout === "carousel" && find("gallery") && (find("gallery")?.images.length || 0) >= 4) out.push(<ProjectRows key={s._key} s={s} g={find("gallery")!} settings={settings} />);
+    else if (layout === "carousel" && find("gallery") && (find("gallery")?.images.length || 0) >= 3) out.push(<ProjectRows key={s._key} s={s} g={find("gallery")!} settings={settings} />);
     else if (layout === "ba" && find("ba")) out.push(<BeforeAfterBlock key={s._key} s={s} ba={find("ba")!} settings={settings} />);
     else if (layout === "carousel" && find("reviews")) out.push(<ReviewStrip key={s._key} s={s} rv={find("reviews")!} settings={settings} />);
     else if (layout === "story") {

@@ -10,7 +10,8 @@ import { Icon } from "@/components/ui/Icon";
 import { formatDate, plainText, readingTime } from "@/lib/site";
 import { Buttons, CheckList, FormCard, Heading, HtmlEmbed, PhoneLink, isPhoneBox } from "./atoms";
 import { Sections, layoutOf, photosIn, splitSections } from "./Sections";
-import { createPicker, heroFor, type Picker } from "@/lib/photos";
+import { createPicker, heroFor, overridePhoto, photoTagFor, projectPhotosFor, textMentions, type Picker } from "@/lib/photos";
+import { beforeAfterPairs } from "@/lib/content";
 import { HomeSections, MotionSections, SplitHeading, isIntroReel, plainWords } from "@/components/home/HomeSections";
 import { ScrollVar } from "@/components/motion/ScrollVar";
 
@@ -96,7 +97,21 @@ export function PageView({ page, settings }: Props) {
   // is the same photo left out further down (otherwise it would be missing from the page).
   const sections = hero ? withoutImage(rest, heroImg) : rest;
   const topic = `${page.title} ${page.path.replace(/[-/]/g, " ")}`;
-  const pick = createPicker([...photosIn(page.sections), ...(heroImg ? [heroImg.src] : [])]);
+  const own = [...photosIn(page.sections), ...(heroImg ? [heroImg.src] : [])];
+  // A service page's own work: a strip of job photos that show its subject (pool photos on the
+  // pool page), and the before-and-after pairs whose caption names it. Photos chosen by eye for
+  // the page's cards stay with the cards; nothing already on the page is repeated.
+  const h1 = page.sections.flatMap((s) => s.atoms).find((a): a is HeadingAtom => a._type === "hdg" && a.level === 1)?.text || page.title;
+  const subject = page.kind === "page" && hero && heroImg && page.path !== "/gallery/" ? photoTagFor(h1) : null;
+  const titles = page.sections.flatMap((s) => s.atoms.flatMap((a) => (a._type === "hdg" ? [a.text] : a._type === "box" && a.title ? [a.title] : [])));
+  const kept = titles.flatMap((t) => { const o = overridePhoto(t); return o ? [o.src] : []; });
+  const hasOwn = (t: string) => page.sections.some((s) => s.atoms.some((a) => a._type === t));
+  const strip = subject && !hasOwn("gallery") ? projectPhotosFor(h1, [...own, ...kept]) : [];
+  const pairs = subject && !hasOwn("ba") ? beforeAfterPairs().filter((it) => it.caption && textMentions(it.caption, subject) && !own.includes(it.before.src)) : [];
+  const extra: Section[] = [];
+  if (strip.length >= 3) extra.push({ _key: "own-projects", atoms: [{ _type: "hdg", _key: "own-projects-h", level: 2, text: "Recent Projects" }, { _type: "gallery", _key: "own-projects-g", images: strip }] });
+  if (pairs.length) extra.push({ _key: "own-ba", atoms: [{ _type: "hdg", _key: "own-ba-h", level: 2, text: "Before & After" }, { _type: "ba", _key: "own-ba-b", items: pairs }] });
+  const pick = createPicker([...own, ...strip.map((i) => i.src), ...pairs.flatMap((it) => [it.before.src, it.after.src])]);
   if (!hero) {
     return (
       <div className="pt-20">
@@ -108,7 +123,11 @@ export function PageView({ page, settings }: Props) {
   const INTRO = ["rt", "list", "html"];
   const introAtoms = heroRest.filter((a) => INTRO.includes(a._type));
   const others = heroRest.filter((a) => !INTRO.includes(a._type));
-  const below = others.length ? [{ _key: `${hero._key}-more`, atoms: others }, ...sections] : sections;
+  const main = others.length ? [{ _key: `${hero._key}-more`, atoms: others }, ...sections] : sections;
+  // The page's own work goes before its closing questions and call to action
+  let tail = main.length;
+  while (tail > 0 && ["faq", "cta"].includes(layoutOf(main[tail - 1], tail === main.length))) tail--;
+  const below = extra.length ? [...main.slice(0, tail), ...extra, ...main.slice(tail)] : main;
 
   if (page.path === "/gallery/") {
     // Gallery: no photo banner. The page opens on its own heading, with the page name (the H1) as a small line above it.
