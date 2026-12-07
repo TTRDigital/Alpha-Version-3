@@ -108,7 +108,10 @@ export function Header({ settings, navPhotos = {} }: Props) {
           </nav>
 
           <div className="flex items-center gap-3">
-            <a href={tel} className={`hidden whitespace-nowrap text-[13px] font-semibold tracking-[0.06em] 2xl:inline-flex ${over ? "text-white" : "text-ink hover:text-muted"}`}>{settings.phone}</a>
+            {/* The phone number at the top: the number from laptop width up, the icon alone on tablets; phones have the call bar at the bottom */}
+            <a href={tel} className={`hidden items-center gap-2 whitespace-nowrap text-[13px] font-semibold tracking-[0.06em] sm:inline-flex ${over ? "text-white hover:text-lime" : "text-ink hover:text-muted"}`} aria-label={`Call ${settings.phone}`}>
+              <Icon name="phone" className="h-4 w-4" /><span className="hidden xl:inline">{settings.phone}</span>
+            </a>
             <QuoteButton formKey={settings.headerCta.formKey} className="btn-primary !h-10 whitespace-nowrap !px-5 !text-[11px] max-[380px]:hidden">{settings.headerCta.label}</QuoteButton>
             <button type="button" onClick={() => setOpen((o) => !o)} className={`-mr-2 rounded-full p-2.5 xl:hidden ${over ? "text-white" : "text-ink"}`} aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? "Close menu" : "Open menu"}>
               <Icon name={open ? "close" : "menu"} className="h-6 w-6" />
