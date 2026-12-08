@@ -21,6 +21,8 @@ export const fallbackSettings: SiteSettings = {
   locality: "New Haven",
   region: "CT",
   postalCode: "06510",
+  // New Haven town centre, as in the live site's schema (not a street address)
+  geo: { latitude: 41.3083, longitude: -72.9279 },
   hours: [
     { days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "08:00", closes: "17:00" },
     { days: ["Saturday"], opens: "09:00", closes: "13:00" },

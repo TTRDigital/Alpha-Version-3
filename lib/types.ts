@@ -90,6 +90,8 @@ export type SiteSettings = {
   postalCode: string;
   hours: { days: string[]; opens: string; closes: string }[];
   areaServed: string[];
+  /** Map point for the business schema: the town centre (New Haven, 06510), never a street address. */
+  geo?: { latitude: number; longitude: number };
   socials: { label: string; href: string }[];
   headerNav: NavItem[];
   headerCta: { label: string; formKey?: string };

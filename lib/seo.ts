@@ -59,6 +59,7 @@ export function businessJsonLd(s: SiteSettings) {
     telephone: s.phoneE164,
     ...(s.email ? { email: s.email } : {}),
     address: { "@type": "PostalAddress", addressLocality: s.locality, addressRegion: s.region, postalCode: s.postalCode, addressCountry: "US" },
+    ...(s.geo ? { geo: { "@type": "GeoCoordinates", latitude: s.geo.latitude, longitude: s.geo.longitude } } : {}),
     areaServed: s.areaServed.map((name) => ({ "@type": /County/.test(name) ? "AdministrativeArea" : "City", name })),
     sameAs: s.socials.map((x) => x.href),
     parentOrganization: { "@id": ORG_ID },
