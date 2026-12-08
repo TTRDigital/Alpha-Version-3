@@ -5,7 +5,7 @@ import { getAllPages, getPage, getPosts, getSettings } from "@/lib/content";
 import { breadcrumbJsonLd, faqJsonLd, firstText, isNoindex, pageMetadata, postJsonLd, profileJsonLd, visibleFaqs, webPageJsonLd } from "@/lib/seo";
 import { plainText, readingTime } from "@/lib/site";
 import { JsonLd } from "@/components/blocks/JsonLd";
-import { ArchiveView, HomeView, PageView, PostView } from "./PageView";
+import { ArchiveView, HomeView, PageView, PostView, ThankYouView, isThankYou } from "./PageView";
 
 /** Card summary: the post's opening words, as WordPress showed them. */
 function excerptOf(text: string) {
@@ -36,7 +36,10 @@ export async function renderPath(path: string) {
 
   let body: React.ReactNode;
   const contentH1 = page.sections.some((s) => s.atoms.some((a) => a._type === "hdg" && a.level === 1));
-  if (page.kind === "post" && contentH1) {
+  if (isThankYou(page.path)) {
+    // The site's own thank-you pages (after a quote form): one design for all of them
+    body = <ThankYouView page={page} settings={settings} posts={await getPosts()} />;
+  } else if (page.kind === "post" && contentH1) {
     // A post built like a page (the West Hartford location page): shown as a page, its own H1 kept.
     ld.push(postJsonLd(page, settings));
     body = <PageView page={page} settings={settings} />;
