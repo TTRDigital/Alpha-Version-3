@@ -12,6 +12,8 @@ test("business schema: town and ZIP only, no hours, no email, no ratings", () =>
   assert.equal(addr.postalCode, "06510");
   assert.equal(addr.streetAddress, undefined, "never a street address");
   assert.equal(ld.openingHoursSpecification, undefined, "hours are not shown on the site");
+  const geo = ld.geo as Record<string, number>;
+  assert.deepEqual([geo.latitude, geo.longitude], [41.3083, -72.9279], "geo is the New Haven town centre, as on the live site");
   assert.equal(ld.email, undefined, "the email is not shown on the site");
   const json = JSON.stringify(ld);
   assert.doesNotMatch(json, /aggregateRating|"Review"|ratingValue/i);
