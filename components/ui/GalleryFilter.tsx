@@ -5,18 +5,10 @@ import type { Img as ImgT } from "@/lib/types";
 import { PhotoButton } from "./PhotoGrid";
 import { useLightbox } from "./Lightbox";
 
+import { GALLERY_TABS as TABS, galleryTabOf } from "@/lib/galleryTabs";
+
 /** The live gallery's filter tabs (same names), sorted by what each photo shows. */
-const TABS: [string, RegExp][] = [
-  ["Patios", /patio/i],
-  ["Retaining Walls", /retaining-wall|wall-block|stone-wall/i],
-  ["Paths", /walkway|path/i],
-  ["Stairs", /stairs|steps/i],
-  ["Pools", /pool/i],
-  ["Beds", /-bed-|planting/i],
-  ["Fire Pits", /fire-pit|fireplace/i],
-  ["Fences", /fence/i],
-];
-const tabOf = (im: ImgT) => TABS.find(([, re]) => re.test(im.src))?.[0];
+const tabOf = (im: ImgT) => galleryTabOf(im);
 
 export function GalleryFilter({ images }: { images: ImgT[] }) {
   const [tab, setTab] = useState("All");

@@ -1,5 +1,5 @@
 /** GROQ queries. Images are projected to the Img shape the components use. */
-const IMG = `{"src": asset->url, "alt": coalesce(alt, ""), "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, hotspot, caption}`;
+const IMG = `{"src": asset->url, "alt": coalesce(alt, ""), "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, hotspot, caption, "name": asset->originalFilename, filter}`;
 
 const SECTIONS = `sections[]{_key, atoms[]{..., _type == "img" => {"image": image${IMG}}, _type == "gallery" => {"images": images[]${IMG}}, _type == "box" => {"image": image${IMG}}, _type == "ba" => {"items": items[]{_key, caption, "before": before${IMG}, "after": after${IMG}}}}}`;
 

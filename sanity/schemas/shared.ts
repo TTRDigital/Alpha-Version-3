@@ -1,4 +1,5 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
+import { GALLERY_TAB_NAMES } from "../../lib/galleryTabs";
 
 /** Image with alt text (used everywhere a photo appears). Real project photos only. */
 export const photo = defineType({
@@ -15,6 +16,13 @@ export const photo = defineType({
       validation: (r) => r.max(160),
     }),
     defineField({ name: "caption", title: "Caption (optional)", type: "string" }),
+    defineField({
+      name: "filter",
+      title: "Gallery filter (optional)",
+      type: "string",
+      description: "Gallery page only: the filter button this photo shows under. Leave empty to sort it by its file name.",
+      options: { list: GALLERY_TAB_NAMES },
+    }),
   ],
 });
 
