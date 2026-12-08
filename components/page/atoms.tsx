@@ -198,6 +198,9 @@ export function Gallery({ a }: { a: GalleryAtom }) {
   );
 }
 
+/** Site clips that have no audio track (checked with ffprobe): no sound button for these. */
+const SILENT_CLIPS = ["/images/brand/reel-vertical.mp4", "/images/brand/hero.mp4"];
+
 export function Video({ url, className = "" }: { url: string; className?: string }) {
   const yt = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/);
   if (yt)
@@ -208,8 +211,10 @@ export function Video({ url, className = "" }: { url: string; className?: string
     );
   const poster = url.endsWith(".mp4") ? url.replace(/\.mp4$/, "-poster.webp") : undefined;
   const vertical = /vertical/.test(url);
-  // Local project footage plays muted on screen like a short film, with pause and sound buttons.
-  return <ReelVideo src={url} poster={poster} end={/reel-vertical\.mp4$/.test(url) ? 17.4 : undefined} className={`${vertical ? "aspect-[4/5]" : "aspect-video"} ${className}`} />;
+  // Local project footage plays muted on screen like a short film; a tap pauses it.
+  // Clips with a sound track get a sound on/off button (the silent ones below have no audio track).
+  const sound = !SILENT_CLIPS.some((f) => url.endsWith(f));
+  return <ReelVideo src={url} poster={poster} sound={sound} end={/reel-vertical\.mp4$/.test(url) ? 17.4 : undefined} className={`${vertical ? "aspect-[4/5]" : "aspect-video"} ${className}`} />;
 }
 
 export function MapEmbed({ title, url }: { title?: string; url: string }) {
