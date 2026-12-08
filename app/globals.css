@@ -184,6 +184,11 @@ html.lenis, html.lenis body { height: auto; }
 @keyframes cue { 0% { transform: translateY(-100%); } 100% { transform: translateY(300%); } }
 .scroll-cue > span { animation: cue 1.8s cubic-bezier(0.6, 0, 0.3, 1) infinite; }
 
+/* Service page photo banner: on short screens a smaller wolf keeps the button in the first screen. The banner
+   has a minimum height, not a fixed one, so a long heading makes it taller instead of running under the header. */
+@media (min-width: 1024px) and (max-height: 820px) { .hero-mascot { height: 3rem; margin-bottom: 1rem; } }
+@media (max-width: 639px) and (max-height: 740px) { .hero-mascot { height: 3rem; margin-bottom: 1rem; } }
+
 /* Statement whose words light up while scrolling */
 /* (dim words stay readable: #8f8d84 still has 5.6:1 contrast on the black page) */
 .hl span { color: color-mix(in srgb, var(--color-ink) calc(clamp(0, var(--wp, 1) * (var(--n) + 6) - var(--w), 1) * 100%), #8f8d84); transition: color 0.25s linear; }
