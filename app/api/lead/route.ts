@@ -40,10 +40,12 @@ export async function POST(req: NextRequest) {
     const label = f.label || f.id;
     fields[label] = f.type === "acceptance" ? "on" : raw; // as the live Elementor form sent it
   }
+  // SMS consent is optional: an unticked box is a valid answer ("no"), sent on so Alpha only texts people who ticked it
+  const smsConsent = form.fields.some((f) => f.type === "acceptance" && /^(on|true|yes|1)$/i.test(String(body.fields?.[f.id] ?? "").trim()));
   const reachable = Object.entries(fields).some(([k, v]) => /phone|e-?mail/i.test(k) && v);
   if (!reachable) return reply(false, "Please add a phone number or email so we can reach you.", 422);
 
-  const delivered = await deliverLead({ form: form.name, fields, page: String(body.page || req.headers.get("referer") || "").slice(0, 500), tag: form.tag, attribution: cleanAttribution(body.attribution), userAgent: req.headers.get("user-agent") || undefined, ip });
+  const delivered = await deliverLead({ form: form.name, fields, page: String(body.page || req.headers.get("referer") || "").slice(0, 500), tag: form.tag, smsConsent, attribution: cleanAttribution(body.attribution), userAgent: req.headers.get("user-agent") || undefined, ip });
   if (!delivered) return reply(false, "Something went wrong. Please call us at (475) 227-6896.", 502);
   return reply(true, "Your submission was successful.", 200, { redirect });
 }

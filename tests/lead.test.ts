@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { ghlPayload, ttrOsPayload, isTestLead } from "../lib/lead-payload.ts";
 import { cleanAttribution } from "../lib/attribution.ts";
+import { quoteFields } from "../lib/forms.ts";
+import { fallbackSettings } from "../content/site.ts";
 
 const lead = {
   form: "Pavers Form",
@@ -53,5 +55,24 @@ test("unknown attribution keys are dropped", () => {
 test("no GoHighLevel webhook address is kept in the code", () => {
   for (const f of ["lib/lead.ts", "lib/lead-payload.ts", "app/api/lead/route.ts", "app/api/season-lead/route.ts"]) {
     assert.doesNotMatch(readFileSync(new URL(`../${f}`, import.meta.url), "utf8"), /hooks\/[A-Za-z0-9]+\/webhook-trigger/, f);
+  }
+});
+
+test("SMS consent: ticked sends yes, unticked sends no (GHL and TTR OS)", () => {
+  const yes = { ...lead, smsConsent: true }, no = { ...lead, smsConsent: false };
+  assert.equal(ghlPayload(yes).sms_consent, "yes");
+  assert.equal(ghlPayload(no).sms_consent, "no");
+  assert.equal(ghlPayload({ ...lead }).sms_consent, "no", "no answer counts as no");
+  assert.equal(ttrOsPayload(yes, "K").get("f_sms_consent"), "yes");
+  assert.equal(ttrOsPayload(no, "K").get("f_sms_consent"), "no");
+});
+
+test("every quote form keeps the SMS consent line, optional and with the same wording", () => {
+  for (const form of fallbackSettings.forms.map(quoteFields)) {
+    const consent = form.fields.filter((f) => f.type === "acceptance");
+    assert.equal(consent.length, 1, form.name);
+    assert.equal(consent[0].required, false, `${form.name}: consent must be optional`);
+    assert.match(consent[0].text || "", /^I consent to receive SMS notifications/, form.name);
+    for (const re of [/name/i, /phone/i, /e-?mail/i, /address/i]) assert.ok(form.fields.find((f) => re.test(f.label))?.required, `${form.name}: ${re} stays required`);
   }
 });
