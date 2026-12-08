@@ -25,7 +25,7 @@ Checks: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 | `app/(site)/` | Home and a catch-all route that serves every live address (pages, posts, blog lists, thank-you and ad pages) |
 | `app/sitemap_index.xml/`, `app/feed/` | The live site's sitemap and RSS addresses |
 | `app/studio/` | Sanity Studio at `/studio` |
-| `app/api/lead/` | Quote forms → the same GoHighLevel webhook and payload as the live site (honeypot, fill timer, optional reCAPTCHA) |
+| `app/api/lead/` | Quote forms → Alpha's GoHighLevel webhook (`GHL_WEBHOOK_URL`) and TTR OS, server-side, with UTM and gclid (honeypot, fill timer, optional reCAPTCHA). See `docs/forms/README.md` |
 | `app/api/season-lead/` | Form of the static `/patios-walkways/` ad page |
 | `app/api/revalidate/` | Sanity publish webhook → cache revalidation (+ optional deploy hook) |
 | `components/` | Section renderer (`page/`), forms (`forms/`), site chrome and tracking (`site/`), UI primitives |

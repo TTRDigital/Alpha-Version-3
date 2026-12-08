@@ -1,21 +1,21 @@
 import "server-only";
 
+import { ghlPayload, ttrOsPayload, pick, type Lead } from "./lead-payload";
+
+export type { Lead };
+
 /**
- * Delivers a website form submission. Every destination is optional and
- * configured with environment variables (see .env.example):
- * - GHL_WEBHOOK_URL: GoHighLevel inbound webhook (flat JSON)
+ * Delivers a website form submission, server-side. Every destination is optional and
+ * configured with environment variables only (see .env.example); no address is kept in the code:
+ * - GHL_WEBHOOK_URL: Alpha's GoHighLevel inbound webhook (flat JSON)
+ * - NEXT_PUBLIC_TTR_SITE_KEY (+ NEXT_PUBLIC_TTR_OS_URL): the TTR OS lead copy (POST /api/site/form, the same
+ *   endpoint and fields the TTR OS tracker uses on the live site; the site's forms carry data-ttr-skip so the
+ *   tracker does not send a second copy)
  * - RESEND_API_KEY + LEAD_EMAIL_TO (+ LEAD_EMAIL_FROM): email notification
+ * A test lead (name starting "TTR TEST") is tagged "ttr-test" in GoHighLevel and marked TEST in TTR OS.
  */
 
-/** GoHighLevel inbound webhook the live site's forms send to (GHL_WEBHOOK_URL overrides it). Same destination and payload as before. */
-const GHL_WEBHOOK = "https://services.leadconnectorhq.com/hooks/lrPBYGPJ5Pp68Mqe7rNd/webhook-trigger/696ad4ed-5819-4ace-9aa5-82d3e08217e2";
-
-export type Lead = {
-  form: string;
-  fields: Record<string, string>;
-  page: string;
-  tag?: string;
-};
+const ORIGIN = "https://alphahardscapes.com";
 
 function clean(v: string | undefined) {
   return v?.trim().replace(/^["']|["']$/g, "").trim() || "";
@@ -37,53 +37,26 @@ async function post(url: string, init: RequestInit) {
   throw last;
 }
 
-function phoneE164(raw = "") {
-  const d = raw.replace(/\D/g, "");
-  if (d.length === 10) return `+1${d}`;
-  if (d.length === 11 && d.startsWith("1")) return `+${d}`;
-  return raw.trim();
-}
-
-/** First field whose label matches. */
-function pick(fields: Record<string, string>, re: RegExp) {
-  const key = Object.keys(fields).find((k) => re.test(k));
-  return key ? fields[key] : "";
-}
-
 export async function deliverLead(lead: Lead) {
   const f = lead.fields;
   const name = pick(f, /^(full )?name$/i) || f.name || "";
-  const phone = pick(f, /phone/i);
   const email = pick(f, /e-?mail/i);
-  const address = pick(f, /address/i);
-  const zip = pick(f, /zip|postal/i);
-  const service = pick(f, /service/i);
-  const [first, ...rest] = name.trim().split(/\s+/);
   const tasks: Promise<void>[] = [];
 
-  const webhook = clean(process.env.GHL_WEBHOOK_URL) || GHL_WEBHOOK;
+  const webhook = clean(process.env.GHL_WEBHOOK_URL);
   if (/^https?:\/\//.test(webhook)) {
+    tasks.push(post(webhook, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ghlPayload(lead)) }));
+  }
+
+  // Read by name at run time (a NEXT_PUBLIC_ value would otherwise be fixed at build time)
+  const siteKey = clean(process.env["NEXT_PUBLIC_TTR_SITE_KEY"]);
+  if (siteKey) {
+    const os = (clean(process.env["NEXT_PUBLIC_TTR_OS_URL"]) || "https://portal.ttrdigitalmarketing.com").replace(/\/$/, "");
     tasks.push(
-      post(webhook, {
+      post(`${os}/api/site/form`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          source: "Website form",
-          form: lead.form,
-          tags: ["website-lead", ...(lead.tag ? [lead.tag] : [])],
-          submitted_at: new Date().toISOString(),
-          name,
-          first_name: first || "",
-          last_name: rest.join(" "),
-          email,
-          phone: phoneE164(phone),
-          phone_raw: phone,
-          address,
-          postal_code: zip,
-          service_needed: service,
-          page_url: lead.page,
-          fields: f,
-        }),
+        headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": lead.userAgent || "Mozilla/5.0 (alphahardscapes.com form)", ...(lead.ip ? { "X-Forwarded-For": lead.ip } : {}), Origin: ORIGIN },
+        body: ttrOsPayload(lead, siteKey),
       }),
     );
   }
@@ -110,7 +83,7 @@ export async function deliverLead(lead: Lead) {
   }
 
   if (!tasks.length) {
-    console.warn("[lead] No delivery configured (GHL_WEBHOOK_URL or RESEND_API_KEY + LEAD_EMAIL_TO). Lead:", JSON.stringify(lead));
+    console.warn("[lead] No delivery configured (GHL_WEBHOOK_URL, NEXT_PUBLIC_TTR_SITE_KEY or RESEND_API_KEY + LEAD_EMAIL_TO). Form:", lead.form);
     return false;
   }
   const results = await Promise.allSettled(tasks);
