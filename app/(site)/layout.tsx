@@ -6,7 +6,7 @@ import { MotionRoot } from "@/components/motion/MotionRoot";
 import { QuoteProvider } from "@/components/forms/QuoteDialog";
 import { JsonLd } from "@/components/blocks/JsonLd";
 import { getSettings } from "@/lib/content";
-import { businessJsonLd } from "@/lib/seo";
+import { businessJsonLd, organizationJsonLd, websiteJsonLd } from "@/lib/seo";
 import { createPicker } from "@/lib/photos";
 import type { Img } from "@/lib/types";
 
@@ -24,6 +24,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <main id="main">{children}</main>
       <Footer settings={settings} />
       <MobileBar phoneE164={settings.phoneE164} ctaLabel={settings.headerCta.label} formKey={settings.headerCta.formKey} />
+      <JsonLd data={organizationJsonLd(settings)} />
+      <JsonLd data={websiteJsonLd(settings)} />
       <JsonLd data={businessJsonLd(settings)} />
       <Tracking />
       {/* TTR edit bar (SOP site-move): does nothing without the client's private edit link. Public pages only, not /studio. */}

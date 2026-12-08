@@ -18,6 +18,8 @@ Set these in the hosting project (Vercel → Project → Settings → Environmen
 | `NEXT_PUBLIC_RECAPTCHA_SITE_KEY`, `RECAPTCHA_SECRET_KEY` | Vercel | secret key: yes | Optional reCAPTCHA **v3** keys for the forms. The honeypot and fill-time checks run either way. |
 | `NEXT_PUBLIC_GTM_ID` | Vercel | no | Google Tag Manager container; defaults to the live site's `GTM-PNTJLP8M` (GA4 runs inside it) |
 | `NEXT_PUBLIC_TTR_SITE_KEY` | Vercel | ask TTR | TTR OS tracker key, also used by the server for the TTR OS copy of every lead. **Ask TTR for it; never copy it from a public page or repository.** |
+| `NEXT_PUBLIC_TTR_SCRIPT_ID` | Vercel | no | Optional. TTR OS tracker script **version** (`/api/site/script/<version>`, the same for every site; an older one still gets today's script). The code has a default; the per-site value is the site key, which the tag carries as `data-site`. |
+| `NEXT_PUBLIC_GA4_ID` | Vercel | no | Optional. GA4 property for the `phone_call_click` and `generate_lead` events; defaults to the live site's `G-M4EQ0CHFG6`. |
 | `NEXT_PUBLIC_TRACKING_ON_STAGING` | Vercel (Preview) | no | Set to `1` only to test tracking on staging. Without it, GTM and TTR OS run only on alphahardscapes.com. |
 | `GHL_SEASON_WEBHOOK_URL` | Vercel | yes | Lead webhook of the season-end ad page `/patios-walkways/` |
 

@@ -33,3 +33,10 @@ export function plainText(blocks?: { _type: string; children?: { text?: string }
 export function readingTime(text: string) {
   return Math.max(1, Math.round(text.split(/\s+/).length / 220));
 }
+
+/** Base address for lists of links (sitemap, llms.txt): the host being served on a *.vercel.app preview or staging
+ * address (so a site-move check run there sees the pages), otherwise the real domain. */
+export function baseFor(req: Request) {
+  const host = (req.headers.get("x-forwarded-host") || req.headers.get("host") || new URL(req.url).host).split(",")[0].trim().toLowerCase();
+  return /^[a-z0-9-]+\.vercel\.app$/.test(host) ? `https://${host}` : SITE_URL;
+}

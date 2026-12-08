@@ -2,19 +2,27 @@
 
 import { useEffect } from "react";
 import { captureAttribution } from "@/lib/attribution";
+import { ga4Event } from "@/lib/ga4";
 
 const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID?.trim() || "GTM-PNTJLP8M";
 const TTR_SITE_KEY = process.env.NEXT_PUBLIC_TTR_SITE_KEY?.trim() || "";
+/**
+ * The TTR OS tracker script's version (its address, /api/site/script/<version>: the first 12 hex of the script's
+ * sha256; an older version still gets today's script). Not secret and the same for every site; the per-site value is
+ * the site key, which goes in data-site. NEXT_PUBLIC_TTR_SCRIPT_ID only overrides it.
+ */
+const TTR_SCRIPT_ID = process.env.NEXT_PUBLIC_TTR_SCRIPT_ID?.trim() || "5a23a7758595";
 const TTR_OS_URL = (process.env.NEXT_PUBLIC_TTR_OS_URL?.trim() || "https://portal.ttrdigitalmarketing.com").replace(/\/$/, "");
 /** Staging and previews do not send analytics unless this is set to 1 (so test visits do not count). */
 const ON_STAGING = process.env.NEXT_PUBLIC_TRACKING_ON_STAGING === "1";
 
-function addScript(src: string, id: string) {
+function addScript(src: string, id: string, attrs: Record<string, string> = {}) {
   if (document.getElementById(id)) return;
   const s = document.createElement("script");
   s.id = id;
   s.src = src;
   s.async = true;
+  for (const [k, v] of Object.entries(attrs)) s.setAttribute(k, v);
   document.head.appendChild(s);
 }
 
@@ -35,13 +43,26 @@ export function Tracking() {
         window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
         addScript(`https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(GTM_ID)}`, "gtm");
       }
-      if (TTR_SITE_KEY) addScript(`${TTR_OS_URL}/api/site/script/${encodeURIComponent(TTR_SITE_KEY)}`, "ttr-os");
+      // As on the live site: the script's address carries its ID, the tag carries the site key (the tracker reads data-site)
+      if (TTR_SITE_KEY && TTR_SCRIPT_ID) addScript(`${TTR_OS_URL}/api/site/script/${encodeURIComponent(TTR_SCRIPT_ID)}`, "ttr-os", { "data-site": TTR_SITE_KEY });
     };
+    // GA4: a tap on a phone number (once per page view, like the live site)
+    let tapped = false;
+    const onTap = (e: MouseEvent) => {
+      const a = (e.target as Element | null)?.closest?.('a[href^="tel:"]');
+      if (!a || tapped) return;
+      tapped = true;
+      ga4Event("phone_call_click", { page_path: window.location.pathname });
+    };
+    document.addEventListener("click", onTap, true);
     const idle = (cb: () => void) => ("requestIdleCallback" in window ? window.requestIdleCallback(cb, { timeout: 3000 }) : setTimeout(cb, 1500));
     const start = () => idle(run);
     if (document.readyState === "complete") start();
     else window.addEventListener("load", start, { once: true });
-    return () => window.removeEventListener("load", start);
+    return () => {
+      window.removeEventListener("load", start);
+      document.removeEventListener("click", onTap, true);
+    };
   }, []);
   return null;
 }

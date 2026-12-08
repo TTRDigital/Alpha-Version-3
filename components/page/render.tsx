@@ -1,7 +1,8 @@
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
+import { guessPath } from "@/lib/guess";
 import type { Metadata } from "next";
 import { getAllPages, getPage, getPosts, getSettings } from "@/lib/content";
-import { breadcrumbJsonLd, faqJsonLd, firstText, isNoindex, pageMetadata, postJsonLd, visibleFaqs, webPageJsonLd } from "@/lib/seo";
+import { breadcrumbJsonLd, faqJsonLd, firstText, isNoindex, pageMetadata, postJsonLd, profileJsonLd, visibleFaqs, webPageJsonLd } from "@/lib/seo";
 import { plainText, readingTime } from "@/lib/site";
 import { JsonLd } from "@/components/blocks/JsonLd";
 import { ArchiveView, HomeView, PageView, PostView } from "./PageView";
@@ -21,10 +22,16 @@ export async function metadataFor(path: string): Promise<Metadata> {
 /** Renders any address the live site has: pages, posts and blog lists. */
 export async function renderPath(path: string) {
   const [page, settings, all] = await Promise.all([getPage(path), getSettings(), getAllPages()]);
-  if (!page) notFound();
+  if (!page) {
+    // An old address with no explicit redirect: send it on to the page WordPress would have picked (one hop)
+    const to = guessPath(path, all.filter((p) => !/noindex/i.test(p.seo?.robots || "")).map((p) => p.path));
+    if (to) permanentRedirect(to);
+    notFound();
+  }
   const titleOf = (p: string) => all.find((x) => x.path === p)?.title;
   const faqs = visibleFaqs(page);
-  const ld: object[] = [webPageJsonLd(page, page.seo.description || firstText(page).slice(0, 160)), breadcrumbJsonLd(page, titleOf)];
+  const author = page.kind === "archive" && (page.archive === "author" || page.path.startsWith("/author/"));
+  const ld: object[] = [author ? profileJsonLd(page, settings) : webPageJsonLd(page, page.seo.description || firstText(page).slice(0, 160)), breadcrumbJsonLd(page, titleOf)];
   if (faqs.length && !isNoindex(page)) ld.push(faqJsonLd(faqs));
 
   let body: React.ReactNode;
