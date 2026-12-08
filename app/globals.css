@@ -259,5 +259,13 @@ body::after { content: ""; position: fixed; inset: -50%; z-index: 90; pointer-ev
 
 /* The mascot's lower jaw opens now and then (a small bite), hinged at the back of the mouth */
 .mascot .jaw { transform-origin: 13px 27px; transform-box: view-box; animation: chomp 5.5s ease-in-out infinite; }
-.mascot:hover .jaw { animation-duration: 1.4s; }
+.mascot:hover .jaw, .mascot:hover .puff { animation-duration: 1.4s; }
+/* While the mouth is open, three small puffs of breath drift up and away from it and fade */
+.mascot .puff { opacity: 0; transform-origin: 34.5px 30px; transform-box: view-box; animation: breath 5.5s cubic-bezier(0.2, 0.6, 0.4, 1) infinite; animation-delay: calc(var(--i) * 0.2s); }
+@keyframes breath {
+  0%, 68% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+  71% { opacity: 0.6; }
+  80% { opacity: 0.3; }
+  88%, 100% { opacity: 0; transform: translate(calc(4px + var(--i) * 2.5px), calc(-14px - var(--i) * 3px)) scale(2.9); }
+}
 @keyframes chomp { 0%, 62%, 100% { transform: rotate(0); } 70% { transform: rotate(14deg); } 78% { transform: rotate(3deg); } 86% { transform: rotate(11deg); } 94% { transform: rotate(0); } }

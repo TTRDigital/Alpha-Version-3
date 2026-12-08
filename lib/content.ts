@@ -21,16 +21,37 @@ function stripNulls<T extends object>(o: T): Partial<T> {
 export const getSettings = cache(async (): Promise<SiteSettings> => {
   const s = await sanityFetch<SiteSettings | null>(q.SETTINGS_QUERY);
   const settings = s && s.businessName && s.phoneE164 ? { ...fallbackSettings, ...stripNulls(s) } : fallbackSettings;
-  return { ...settings, forms: settings.forms.map(withProjectBox) };
+  return { ...settings, forms: settings.forms.map(quoteFields) };
 });
 
-/** Every quote form gets a "Describe your project" box (before the consent line) unless it has one of its own. */
-function withProjectBox(form: FormDef): FormDef {
-  if (form.fields.some((f) => f.type === "textarea")) return form;
-  const box: FormField = { id: "project_details", type: "textarea", label: "Describe your project", placeholder: "What are you hoping to build, and anything we should know about the site", required: false };
-  const k = form.fields.findIndex((f) => f.type === "acceptance");
-  const fields = k >= 0 ? [...form.fields.slice(0, k), box, ...form.fields.slice(k)] : [...form.fields, box];
-  return { ...form, fields };
+const CONSENT = "I consent to receive SMS notifications, alerts & occasional marketing communications from Alpha Hardscapes. Message frequency varies. Message & data rates may apply. Text HELP for assistance. You can reply STOP to unsubscribe at any time.";
+
+/**
+ * Every quote form asks the same six things, in this order: name, phone, email, project address,
+ * a "Describe your project" box and the SMS consent line. The form's own fields are kept where
+ * they match (so submissions arrive under the same field IDs as before); the rest of the old
+ * questions (property type, service, square footage, date, budget, ZIP) are left out.
+ */
+function quoteFields(form: FormDef): FormDef {
+  const f = form.fields;
+  const find = (test: (x: FormField) => boolean) => f.find(test);
+  const name = find((x) => x.type === "text" && /name/i.test(x.label)) || { id: "name", type: "text", label: "Name" };
+  const phone = find((x) => x.type === "tel") || { id: "phone", type: "tel", label: "Phone" };
+  const email = find((x) => x.type === "email") || { id: "email", type: "email", label: "Email" };
+  const address = find((x) => x.type === "text" && /address/i.test(x.label)) || { id: "project_address", type: "text", label: "Project Address" };
+  const about = find((x) => x.type === "textarea") || { id: "project_details", type: "textarea", label: "Describe your project", placeholder: "What are you hoping to build, and anything we should know about the site" };
+  const consent = find((x) => x.type === "acceptance") || { id: "sms_consent", type: "acceptance", label: "", text: CONSENT };
+  return {
+    ...form,
+    fields: [
+      { ...name, required: true },
+      { ...phone, required: true },
+      { ...email, required: true },
+      { ...address, required: true },
+      { ...about, required: false },
+      { ...consent, text: consent.text || CONSENT, required: true },
+    ],
+  };
 }
 
 export const normalizePath = (p: string) => {
