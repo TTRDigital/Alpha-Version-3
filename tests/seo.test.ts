@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { businessJsonLd, visibleFaqs } from "../lib/seo.ts";
 import { fallbackPages, fallbackSettings } from "../content/site.ts";
 
-test("business schema: town and ZIP only, hours, no ratings", () => {
+test("business schema: town and ZIP only, no hours, no email, no ratings", () => {
   const ld = businessJsonLd(fallbackSettings) as Record<string, unknown>;
   assert.equal(ld.name, "Alpha Hardscapes");
   assert.equal(ld.telephone, "+14752276896");
@@ -11,9 +11,8 @@ test("business schema: town and ZIP only, hours, no ratings", () => {
   assert.equal(addr.addressLocality, "New Haven");
   assert.equal(addr.postalCode, "06510");
   assert.equal(addr.streetAddress, undefined, "never a street address");
-  const hours = ld.openingHoursSpecification as { dayOfWeek: string[]; opens: string; closes: string }[];
-  assert.equal(hours.length, 2);
-  assert.equal(hours[0].opens, "08:00");
+  assert.equal(ld.openingHoursSpecification, undefined, "hours are not shown on the site");
+  assert.equal(ld.email, undefined, "the email is not shown on the site");
   const json = JSON.stringify(ld);
   assert.doesNotMatch(json, /aggregateRating|"Review"|ratingValue/i);
 });
