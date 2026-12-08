@@ -14,7 +14,7 @@ import { Mascot } from "@/components/site/Mascot";
 /** The crew reel, filling every service banner; it loops before its closing logo card */
 const REEL = { src: "/images/brand/reel-vertical.mp4", end: 17.4 };
 import { Sections, layoutOf, photosIn, splitSections } from "./Sections";
-import { createPicker, heroFor, labelsOf, overridePhoto, photoTagFor, projectPhotosFor, textMentions, type Picker } from "@/lib/photos";
+import { createPicker, heroFor, overridePhoto, photoTagFor, projectPhotosFor, textMentions, type Picker } from "@/lib/photos";
 import { beforeAfterPairs, homeReviewsSection } from "@/lib/content";
 import { HomeSections, MotionSections, SplitHeading, isIntroReel, plainWords } from "@/components/home/HomeSections";
 import { ScrollVar } from "@/components/motion/ScrollVar";
@@ -450,12 +450,10 @@ const THANK_YOU_STEPS = [
 export function ThankYouView({ page, settings, posts }: Props & { posts: PostLite[] }) {
   const heads = page.sections.flatMap((s) => s.atoms).filter(isH1);
   // Alpha's own project photos: a patio for the banner, then a mix of their work for the strip
-  // (never a pool photo: Alpha does not build or service pools)
-  const noPool = (img: ImgT) => !labelsOf(img.src).includes("pool");
-  const hero = projectPhotosFor("Patios", [], 6).filter(noPool)[0];
+  const hero = projectPhotosFor("Patios", [], 1)[0];
   const used = hero ? [hero.src] : [];
   const strip = ["Patios", "Retaining Walls", "Outdoor Kitchens", "Fire Pits", "Stone Steps", "Walkways"]
-    .flatMap((t) => projectPhotosFor(t, used, 6).filter(noPool).slice(0, 2))
+    .flatMap((t) => projectPhotosFor(t, used, 2))
     .filter((img, i, all) => all.findIndex((x) => x.src === img.src) === i)
     .slice(0, 8);
   const reading = THANK_YOU_POSTS.map((p) => posts.find((x) => x.path === p)).filter((p): p is PostLite => Boolean(p));
