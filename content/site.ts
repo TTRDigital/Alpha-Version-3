@@ -12,7 +12,6 @@ export const fallbackSettings: SiteSettings = {
   businessName: "Alpha Hardscapes",
   phone: "(475) 227-6896",
   phoneE164: "+14752276896",
-  email: "alphahardscapes1@gmail.com",
   locality: "New Haven",
   region: "CT",
   postalCode: "06510",
