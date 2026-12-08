@@ -179,7 +179,7 @@ export function PageView({ page, settings }: Props) {
 
   return (
     <>
-      <section data-hero="dark" className="relative isolate flex h-[88svh] max-h-[880px] min-h-[560px] items-end overflow-hidden bg-basalt pt-20 text-white">
+      <section data-hero="dark" className="relative isolate flex min-h-[max(560px,min(88svh,880px))] items-end overflow-hidden bg-basalt pt-20 text-white">
         <ScrollVar name="--hp" mode="leave" />
         {/* The whole banner is the crew reel; the page's own photo shows until it plays */}
         <div className="hero-media absolute inset-0 -z-10">
@@ -187,10 +187,11 @@ export function PageView({ page, settings }: Props) {
           <HeroVideo src={REEL.src} end={REEL.end} position="object-[50%_42%]" />
         </div>
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-basalt/90 via-basalt/45 to-basalt/10" aria-hidden="true" />
-        <ScratchEdge className="bg-paper" />
-        <div className="container-x grid w-full gap-10 pb-24 sm:pb-32 lg:grid-cols-12 lg:items-end">
+        <ScratchEdge className="bg-paper hero-edge" />
+        {/* hero-pad keeps the buttons above the torn edge at every screen size (see globals.css) */}
+        <div className="hero-pad container-x grid w-full gap-10 lg:grid-cols-12 lg:items-end">
           <div className="hero-copy lg:col-span-8">
-            <Mascot className="mb-6 h-16 w-auto text-white drop-shadow-[0_8px_24px_rgb(0_0_0/0.45)] sm:h-20" />
+            <Mascot className="hero-mascot mb-6 h-16 w-auto text-white drop-shadow-[0_8px_24px_rgb(0_0_0/0.45)] sm:h-20" />
             <HeroHeadings heads={heads} dark />
             <span className="hero-fade mt-7 block h-px w-16 bg-white/50" aria-hidden="true" />
             {buttons.length > 0 || phone ? (
