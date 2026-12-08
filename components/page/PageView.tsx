@@ -190,7 +190,7 @@ export function PageView({ page, settings }: Props) {
         <ScratchEdge className="bg-paper" />
         <div className="container-x grid w-full gap-10 pb-24 sm:pb-32 lg:grid-cols-12 lg:items-end">
           <div className="hero-copy lg:col-span-8">
-            <Mascot live className="mb-6 h-16 w-auto text-white drop-shadow-[0_8px_24px_rgb(0_0_0/0.45)] sm:h-20" />
+            <Mascot className="mb-6 h-16 w-auto text-white drop-shadow-[0_8px_24px_rgb(0_0_0/0.45)] sm:h-20" />
             <HeroHeadings heads={heads} dark />
             <span className="hero-fade mt-7 block h-px w-16 bg-white/50" aria-hidden="true" />
             {buttons.length > 0 || phone ? (

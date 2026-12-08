@@ -58,7 +58,7 @@ export function Header({ settings, navPhotos = {} }: Props) {
           <Link href="/" className="shrink-0" aria-label={`${settings.businessName} home`}>
             {/* The logo as the mascot (lime head, white jaw, the jaw moving now and then) beside the wordmark */}
             <span className="flex items-center gap-2.5">
-              <Mascot live className="h-8 w-auto text-white sm:h-9" />
+              <Mascot className="h-8 w-auto text-white sm:h-9" />
               <Image src="/images/brand/wordmark-light.webp" alt={logo.alt || settings.businessName} width={499} height={52} unoptimized className="h-[18px] w-auto brightness-0 invert sm:h-5" />
             </span>
           </Link>

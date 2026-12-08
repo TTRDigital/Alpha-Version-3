@@ -251,15 +251,3 @@ body::after { content: ""; position: fixed; inset: -50%; z-index: 90; pointer-ev
 [data-hero] .split-load .sw > span { animation: lift 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 45ms); }
 .no-accent .accent { background: none; padding: 0; margin: 0; }
 
-/* The mascot's lower jaw opens now and then (a small bite), hinged at the back of the mouth */
-.mascot .jaw { transform-origin: 13px 27px; transform-box: view-box; animation: chomp 5.5s ease-in-out infinite; }
-.mascot:hover .jaw, .mascot:hover .puff { animation-duration: 1.4s; }
-/* While the mouth is open, three small puffs of breath drift up and away from it, fading slowly as they climb */
-.mascot .puff { opacity: 0; transform-origin: 34.5px 30px; transform-box: view-box; animation: breath 5.5s cubic-bezier(0.2, 0.6, 0.4, 1) infinite; animation-delay: calc(var(--i) * 0.2s); }
-@keyframes breath {
-  0%, 68% { opacity: 0; transform: translate(0, 0) scale(0.4); }
-  71% { opacity: 0.6; }
-  84% { opacity: 0.38; }
-  100% { opacity: 0; transform: translate(calc(5px + var(--i) * 2.5px), calc(-26px - var(--i) * 3px)) scale(3.2); }
-}
-@keyframes chomp { 0%, 62%, 100% { transform: rotate(0); } 70% { transform: rotate(14deg); } 78% { transform: rotate(3deg); } 86% { transform: rotate(11deg); } 94% { transform: rotate(0); } }
