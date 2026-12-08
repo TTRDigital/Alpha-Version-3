@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { FormDef } from "@/lib/types";
 import { AddressField } from "./AddressField";
+import { readAttribution } from "@/lib/attribution";
 
 const RECAPTCHA_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || "";
 
@@ -63,7 +64,7 @@ export function LeadForm({ form, dark = false, className = "", compact = false }
       const res = await fetch("/api/lead/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ formKey: form.formKey, fields, page: window.location.href, website: data.get("website") || "", elapsed: Date.now() - started.current, token }),
+        body: JSON.stringify({ formKey: form.formKey, fields, page: window.location.href, website: data.get("website") || "", elapsed: Date.now() - started.current, token, attribution: readAttribution() }),
       });
       const json = (await res.json().catch(() => ({}))) as { ok?: boolean; redirect?: string; message?: string };
       if (!res.ok || !json.ok) throw new Error(json.message || "Something went wrong. Please call us at (475) 227-6896.");
@@ -80,7 +81,8 @@ export function LeadForm({ form, dark = false, className = "", compact = false }
   const labelCls = `block ${compact ? "text-[12.5px]" : "text-[13px]"} font-semibold ${dark ? "text-white/80" : "text-ink"}`;
 
   return (
-    <form onSubmit={onSubmit} onFocus={() => void loadRecaptcha()} className={`grid ${compact ? "gap-3 sm:grid-cols-2 sm:gap-x-3 sm:gap-y-3.5" : "gap-4 sm:grid-cols-2 sm:gap-x-4 sm:gap-y-5"} ${className}`} noValidate={false}>
+    // data-ttr-skip: the TTR OS copy is sent by the server with the lead, so the tracker skips this form
+    <form data-ttr-skip="" onSubmit={onSubmit} onFocus={() => void loadRecaptcha()} className={`grid ${compact ? "gap-3 sm:grid-cols-2 sm:gap-x-3 sm:gap-y-3.5" : "gap-4 sm:grid-cols-2 sm:gap-x-4 sm:gap-y-5"} ${className}`} noValidate={false}>
       {/* Honeypot: people never see or fill this */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
         <label htmlFor={`${id}-website`}>Website</label>

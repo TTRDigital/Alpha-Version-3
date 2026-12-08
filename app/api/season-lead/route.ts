@@ -1,8 +1,10 @@
 // Lead form of the season-end ad page (/patios-walkways/, a static page in public/). Sends each request to the
 // GoHighLevel inbound webhook (GHL_SEASON_WEBHOOK_URL, set in the hosting settings) and to TTR OS (NEXT_PUBLIC_TTR_SITE_KEY,
 // from TTR), so a lead is never lost to one side being down. Unchanged in behaviour from the live site.
-const SITE_KEY = process.env.NEXT_PUBLIC_TTR_SITE_KEY?.trim() || "";
-const OS_URL = (process.env.NEXT_PUBLIC_TTR_OS_URL?.trim() || "https://portal.ttrdigitalmarketing.com").replace(/\/$/, "");
+// Read by name at run time (a NEXT_PUBLIC_ value would otherwise be fixed at build time)
+const env = (k: string) => process.env[k]?.trim() || "";
+/** https only; plain http only for a local test catcher */
+const okUrl = (u: string) => /^https:\/\//.test(u) || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(u);
 const ORIGIN = "https://alphahardscapes.com";
 const clean = (v: FormDataEntryValue | null, n: number) => String(v ?? "").replace(/[\u0000-\u001F\u007F]/g, " ").trim().slice(0, n);
 
@@ -14,14 +16,18 @@ export async function POST(req: Request) {
   const source = clean(form.get("source"), 80) || "Google Ads - Season End 2026";
   const digits = phone.replace(/\D/g, "");
   if (name.length < 2 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || digits.length < 10) return Response.json({ ok: false, error: "Please check your name, email and phone." }, { status: 400 });
+  // The form posts from the ad page, so its address (with the ad's UTM codes and gclid) is the referer
+  const referer = req.headers.get("referer") || "";
+  const codes: Record<string, string> = {};
+  try { const q = new URL(referer).searchParams; for (const k of ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "gbraid", "wbraid"]) { const v = q.get(k); if (v) codes[k] = v.slice(0, 200); } } catch { /* no referer */ }
   const ua = req.headers.get("user-agent") || "", ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim();
   const tasks: Promise<boolean>[] = [];
-  const hook = process.env.GHL_SEASON_WEBHOOK_URL;
-  if (hook && /^https:\/\//.test(hook)) {
-    tasks.push(fetch(hook, { method: "POST", headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(5000), body: JSON.stringify({ fullName: name, email, phone, projectAddress: address, source }) }).then((r) => r.ok).catch(() => false));
+  const hook = env("GHL_SEASON_WEBHOOK_URL"), SITE_KEY = env("NEXT_PUBLIC_TTR_SITE_KEY"), OS_URL = (env("NEXT_PUBLIC_TTR_OS_URL") || "https://portal.ttrdigitalmarketing.com").replace(/\/$/, "");
+  if (hook && okUrl(hook)) {
+    tasks.push(fetch(hook, { method: "POST", headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(5000), body: JSON.stringify({ fullName: name, email, phone, projectAddress: address, source, page_url: referer.slice(0, 500), ...codes }) }).then((r) => r.ok).catch(() => false));
   }
   if (SITE_KEY) {
-    const os = new URLSearchParams({ k: SITE_KEY, p: "/patios-walkways/", r: req.headers.get("referer") || "", u: `${ORIGIN}/patios-walkways/?utm_source=google&utm_medium=cpc&utm_campaign=season-end-2026`, f_name: name, f_phone: phone, f_email: email, f_message: `${address ? `Project address: ${address}. ` : ""}${source}` });
+    const os = new URLSearchParams({ k: SITE_KEY, p: "/patios-walkways/", r: "", u: codes.gclid || codes.utm_source ? `${ORIGIN}/patios-walkways/?${new URLSearchParams(codes)}` : `${ORIGIN}/patios-walkways/?utm_source=google&utm_medium=cpc&utm_campaign=season-end-2026`, f_name: name, f_phone: phone, f_email: email, f_message: `${address ? `Project address: ${address}. ` : ""}${source}` });
     tasks.push(fetch(`${OS_URL}/api/site/form`, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded", "user-agent": ua || "Mozilla/5.0 (alphahardscapes.com form)", "x-forwarded-for": ip, origin: ORIGIN }, body: os, signal: AbortSignal.timeout(5000) }).then((r) => r.status < 500).catch(() => false));
   }
   const done = await Promise.all(tasks);

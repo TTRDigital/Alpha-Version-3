@@ -13,11 +13,11 @@ Set these in the hosting project (Vercel → Project → Settings → Environmen
 | `SANITY_API_TOKEN` | GitHub secret (or local shell) | **yes** | **Seed only.** An **Editor** token used by `npm run seed`. Never set it in Vercel. |
 | `SANITY_REVALIDATE_SECRET` | Vercel | yes | Shared secret for the publish webhook (any long random string) |
 | `VERCEL_DEPLOY_HOOK_URL` | Vercel | yes | Optional. Deploy hook the webhook calls so a full rebuild runs on publish |
-| `GHL_WEBHOOK_URL` | Vercel | yes | GoHighLevel inbound webhook the quote forms send to. Use the same value as the live site's Vercel project (the code falls back to the live site's webhook when unset). |
+| `GHL_WEBHOOK_URL` | Vercel | yes | Alpha's GoHighLevel inbound webhook the quote forms send to, server-side. Set it only here (never in code, docs or chat). Without it no lead reaches GoHighLevel. |
 | `RESEND_API_KEY`, `LEAD_EMAIL_TO`, `LEAD_EMAIL_FROM` | Vercel | yes | Optional email copy of each lead |
 | `NEXT_PUBLIC_RECAPTCHA_SITE_KEY`, `RECAPTCHA_SECRET_KEY` | Vercel | secret key: yes | Optional reCAPTCHA **v3** keys for the forms. The honeypot and fill-time checks run either way. |
 | `NEXT_PUBLIC_GTM_ID` | Vercel | no | Google Tag Manager container; defaults to the live site's `GTM-PNTJLP8M` (GA4 runs inside it) |
-| `NEXT_PUBLIC_TTR_SITE_KEY` | Vercel | ask TTR | TTR OS tracker key. **Ask TTR for it; never copy it from a public page or repository.** |
+| `NEXT_PUBLIC_TTR_SITE_KEY` | Vercel | ask TTR | TTR OS tracker key, also used by the server for the TTR OS copy of every lead. **Ask TTR for it; never copy it from a public page or repository.** |
 | `NEXT_PUBLIC_TRACKING_ON_STAGING` | Vercel (Preview) | no | Set to `1` only to test tracking on staging. Without it, GTM and TTR OS run only on alphahardscapes.com. |
 | `GHL_SEASON_WEBHOOK_URL` | Vercel | yes | Lead webhook of the season-end ad page `/patios-walkways/` |
 

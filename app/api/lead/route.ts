@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { deliverLead, verifyRecaptcha } from "@/lib/lead";
+import { cleanAttribution } from "@/lib/attribution";
 import { formByKey, getSettings } from "@/lib/content";
 
 export const runtime = "nodejs";
@@ -12,10 +13,11 @@ const reply = (ok: boolean, message: string, status = 200, extra: object = {}) =
 /**
  * Receives the site's quote forms. The fields arrive by field ID and are sent on under the live
  * form's labels (Name, Phone, Email, Project Address, ...), with the live form's name and tag, to
- * the same GoHighLevel webhook, in the same format. Then the visitor goes to that form's thank-you page.
+ * Alpha's GoHighLevel webhook (GHL_WEBHOOK_URL) and to TTR OS, server-side, with where the visitor came from
+ * (landing page, UTM codes, gclid). Then the visitor goes to that form's thank-you page.
  */
 export async function POST(req: NextRequest) {
-  let body: { formKey?: string; fields?: Record<string, string>; page?: string; website?: string; elapsed?: number; token?: string };
+  let body: { formKey?: string; fields?: Record<string, string>; page?: string; website?: string; elapsed?: number; token?: string; attribution?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -41,7 +43,7 @@ export async function POST(req: NextRequest) {
   const reachable = Object.entries(fields).some(([k, v]) => /phone|e-?mail/i.test(k) && v);
   if (!reachable) return reply(false, "Please add a phone number or email so we can reach you.", 422);
 
-  const delivered = await deliverLead({ form: form.name, fields, page: String(body.page || req.headers.get("referer") || "").slice(0, 500), tag: form.tag });
+  const delivered = await deliverLead({ form: form.name, fields, page: String(body.page || req.headers.get("referer") || "").slice(0, 500), tag: form.tag, attribution: cleanAttribution(body.attribution), userAgent: req.headers.get("user-agent") || undefined, ip });
   if (!delivered) return reply(false, "Something went wrong. Please call us at (475) 227-6896.", 502);
   return reply(true, "Your submission was successful.", 200, { redirect });
 }

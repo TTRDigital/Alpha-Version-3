@@ -28,7 +28,7 @@ What was done to follow "Alpha Hardscapes redesign: SEO rules", how it was check
 
 **Tracking, forms, ads:**
 - **GTM** `GTM-PNTJLP8M` (GA4 runs inside it) and the **TTR OS tracker** load after first paint, only on alphahardscapes.com (set `NEXT_PUBLIC_TRACKING_ON_STAGING=1` to test on staging). The TTR OS site key is read from `NEXT_PUBLIC_TTR_SITE_KEY` and is **not** in the code. **TTR needs to supply it.**
-- **Forms:** all 15 live forms (fields, labels, button text, SMS consent text, thank-you page per form) come from the live settings. Submissions go to the **same GoHighLevel webhook in the same JSON format** as the live site (form name, tags, name/phone/email/address, `fields` keyed by the live labels). Spam guard: hidden honeypot, minimum fill time and reCAPTCHA v3 when its keys are set. Buttons that opened a pop-up on the live site open the same form in a dialog.
+- **Forms:** all 15 live forms (fields, labels, button text, SMS consent text, thank-you page per form) come from the live settings. Submissions go server-side to Alpha's GoHighLevel webhook (`GHL_WEBHOOK_URL`, set only in Vercel) in the live site's JSON format (form name, tags, name/phone/email/address, `fields` keyed by the live labels) plus landing page, UTM codes and gclid, and to TTR OS (see `docs/forms/README.md`). Spam guard: hidden honeypot, minimum fill time and reCAPTCHA v3 when its keys are set. Buttons that opened a pop-up on the live site open the same form in a dialog.
 - **Ad landing pages** keep their addresses, words, GoHighLevel form embeds (`/1000-off/`, `/1000-off-copy/`, `/20pct-off/`, `/20-off-patios-walkways/`, `/masonry/walkway-patio-masonry-optin/`), Elementor forms (`/landing-page/`, `/optin/`) and noindex. `/patios-walkways/` is served unchanged as the same static page, with its own lead route.
 - Search Console and the Business Profile need no changes.
 
@@ -90,7 +90,7 @@ See the hand-over message for the staging URL and the numbers measured there (st
 ## 7. Open items before launch
 
 1. **TTR OS site key** → `NEXT_PUBLIC_TTR_SITE_KEY` in Vercel (from TTR).
-2. Check that the Vercel project has `GHL_WEBHOOK_URL` (or relies on the built-in live webhook) and, if the live site used reCAPTCHA, **v3** keys. Then send **one test form on staging**, marked as a test.
+2. Set `GHL_WEBHOOK_URL` in the Vercel project (there is no built-in fallback) and, if the live site used reCAPTCHA, **v3** keys. Then send **one test form on staging**, marked as a test.
 3. Decide on section 5 (rewrites need Kia, then client approval).
 4. **Hero video:** the home background clip is the live site's. Please confirm it is Alpha's own footage.
 5. Create the new Sanity project/dataset for this site, add the environment variables (`docs/deploy-and-rebuild.md`) and run the seed. **Waiting for your go-ahead.** No token is needed in chat.

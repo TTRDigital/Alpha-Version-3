@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { captureAttribution } from "@/lib/attribution";
 
 const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID?.trim() || "GTM-PNTJLP8M";
 const TTR_SITE_KEY = process.env.NEXT_PUBLIC_TTR_SITE_KEY?.trim() || "";
@@ -24,6 +25,8 @@ function addScript(src: string, id: string) {
  */
 export function Tracking() {
   useEffect(() => {
+    // Remember the landing page and its ad codes for the forms (on every host, nothing is sent from here)
+    captureAttribution();
     const production = /(^|\.)alphahardscapes\.com$/.test(window.location.hostname);
     if (!production && !ON_STAGING) return;
     const run = () => {
