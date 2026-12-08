@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import type { FormDef } from "@/lib/types";
 import { LeadForm } from "./LeadForm";
 import { Icon } from "@/components/ui/Icon";
+import { clearQueuedQuote, readyForQuotes } from "@/lib/early-quote";
 
 type Ctx = { open: (formKey?: string) => void };
 const QuoteCtx = createContext<Ctx>({ open: () => {} });
@@ -23,6 +24,13 @@ export function QuoteProvider({ forms, heading, children }: { forms: FormDef[]; 
   useEffect(() => {
     if (form && ref.current && !ref.current.open) ref.current.showModal();
   }, [form]);
+  // A "Free Quote" tap that came before the scripts were ready (lib/early-quote.ts): open that form now
+  useEffect(() => {
+    const queued = readyForQuotes();
+    if (queued === undefined) return;
+    const t = setTimeout(() => { clearQueuedQuote(); open(queued || undefined); }, 0);
+    return () => clearTimeout(t);
+  }, [open]);
   return (
     <QuoteCtx.Provider value={{ open }}>
       {children}
@@ -52,7 +60,7 @@ export function QuoteProvider({ forms, heading, children }: { forms: FormDef[]; 
 export function QuoteButton({ formKey, className, children }: { formKey?: string; className?: string; children: React.ReactNode }) {
   const { open } = useQuote();
   return (
-    <button type="button" className={className} onClick={() => open(formKey)}>
+    <button type="button" className={className} data-quote={formKey || ""} onClick={() => open(formKey)}>
       {children}
     </button>
   );

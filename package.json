@@ -11,7 +11,8 @@
     "seed": "node --experimental-strip-types --no-warnings scripts/seed.ts",
     "seed:dry": "node --experimental-strip-types --no-warnings scripts/seed.ts --dry-run",
     "test": "node --experimental-strip-types --no-warnings --test tests/*.test.ts",
-    "check:hero": "node scripts/check-hero-cta.mjs"
+    "check:hero": "node scripts/check-hero-cta.mjs",
+    "check:early-tap": "node scripts/check-early-tap.mjs"
   },
   "dependencies": {
     "@portabletext/react": "^8.0.1",
