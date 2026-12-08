@@ -14,6 +14,10 @@ export type Img = {
   caption?: string;
   /** Sanity image hotspot (0..1), used for object-position. */
   hotspot?: { x: number; y: number } | null;
+  /** Sanity only: the uploaded file's original name (the gallery filter reads it). */
+  name?: string | null;
+  /** Sanity only: the gallery filter tab chosen in the Studio. */
+  filter?: string | null;
 };
 
 export type RichText = PortableTextBlock[];
