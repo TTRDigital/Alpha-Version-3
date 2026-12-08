@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { sanityFetch } from "@/lib/sanity/client";
 import * as q from "@/lib/sanity/queries";
-import { fallbackPages, fallbackSettings } from "@/content/site";
+import { fallbackPages, fallbackSettings, retiredPages } from "@/content/site";
 import type { Atom, BeforeAfterAtom, FormDef, FormField, Page, RichText, Section, SiteSettings } from "@/lib/types";
 import type { PortableTextBlock } from "@portabletext/react";
 
@@ -66,7 +66,7 @@ export const normalizePath = (p: string) => {
 /** Every page address: Sanity documents plus any built-in page Sanity does not have yet. */
 export const getAllPages = cache(async (): Promise<Light[]> => {
   const remote = (await sanityFetch<Light[]>(q.ALL_PAGES_QUERY)) || [];
-  const valid = remote.filter((p) => p.title && /^\/([a-z0-9-]+\/)*$/.test(p.path || ""));
+  const valid = remote.filter((p) => p.title && /^\/([a-z0-9-]+\/)*$/.test(p.path || "") && !retiredPages.includes(p.path));
   const have = new Set(valid.map((p) => p.path));
   return [...valid, ...fallbackPages.filter((p) => !have.has(p.path))];
 });
