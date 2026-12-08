@@ -40,6 +40,9 @@ const moved: Row[] = [
     { source: `/category/${c}/page/:n/`, destination: `/category/${c}/` },
   ]),
   { source: "/blog/page/:n/", destination: "/blog/" },
+  // Retired off-topic posts (content/site.ts retiredPages)
+  { source: "/uncategorized/how-do-i-automation-my-facebook-ad/", destination: "/blog/" },
+  { source: "/uncategorized/n8n-vs-make-com-in-2023/", destination: "/blog/" },
   // The old CMS address
   { source: "/cms/", destination: "/studio/" },
   { source: "/cms/:path*", destination: "/studio/" },

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { fallbackPages, fallbackSettings } from "../content/site.ts";
+import { fallbackPages, fallbackSettings, retiredPages } from "../content/site.ts";
 import { redirects } from "../redirects.ts";
 
 const paths = new Set(fallbackPages.map((p) => p.path));
@@ -19,7 +19,11 @@ const REQUIRED = `/ /masonry/ /retaining-walls-connecticut/ /walkway-patio-conne
 test("every live address exists, lowercase with a trailing slash", () => {
   for (const p of REQUIRED) assert.ok(paths.has(p), `missing ${p}`);
   for (const p of paths) assert.match(p, /^\/([a-z0-9-]+\/)*$/, p);
-  assert.equal(fallbackPages.filter((p) => p.kind === "post").length, 20, "19 blog posts plus the West Hartford page");
+  assert.equal(fallbackPages.filter((p) => p.kind === "post").length, 19, "18 blog posts plus the West Hartford page (one off-topic post retired)");
+  for (const p of retiredPages) {
+    assert.ok(!paths.has(p), `retired page still served: ${p}`);
+    assert.equal(redirects.find((r) => r.source === p && !r.has)?.destination, "/blog/", `retired page not redirected: ${p}`);
+  }
 });
 
 test("one H1 at most per page", () => {

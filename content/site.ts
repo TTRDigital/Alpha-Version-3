@@ -6,7 +6,13 @@
 import { legacyPages, legacySite } from "./legacy/site.data.ts";
 import type { Page, SiteSettings } from "@/lib/types";
 
-export const fallbackPages = legacyPages as unknown as Page[];
+/**
+ * Off-topic old posts that are retired (Dec 8, 2026, build lane): not served, not in the sitemap or the blog lists;
+ * each address 301s to the blog (redirects.ts).
+ */
+export const retiredPages = ["/uncategorized/how-do-i-automation-my-facebook-ad/", "/uncategorized/n8n-vs-make-com-in-2023/"];
+
+export const fallbackPages = (legacyPages as unknown as Page[]).filter((p) => !retiredPages.includes(p.path));
 
 export const fallbackSettings: SiteSettings = {
   businessName: "Alpha Hardscapes",

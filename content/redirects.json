@@ -2249,7 +2249,7 @@
  },
  {
   "source": "/blog/how-do-i-automation-my-facebook-ad/",
-  "destination": "/uncategorized/how-do-i-automation-my-facebook-ad/"
+  "destination": "/blog/"
  },
  {
   "source": "/blog/hardscape-upgrades-before-fall/",
@@ -3221,7 +3221,7 @@
   "query": {
    "p": "5044"
   },
-  "destination": "/uncategorized/how-do-i-automation-my-facebook-ad/"
+  "destination": "/blog/"
  },
  {
   "source": "/",
