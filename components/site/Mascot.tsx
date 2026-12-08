@@ -12,7 +12,7 @@ export function Mascot({ className = "h-16 w-auto", live = false, mono = false, 
       {live && (
         // Three soft puffs of breath, like mist on a cold day, rise from the mouth while the jaw is open
         <g className="breath" filter="url(#mascot-mist)">
-          <filter id="mascot-mist" filterUnits="userSpaceOnUse" x="14" y="-6" width="40" height="46"><feGaussianBlur stdDeviation="1.1" /></filter>
+          <filter id="mascot-mist" filterUnits="userSpaceOnUse" x="14" y="-18" width="44" height="58"><feGaussianBlur stdDeviation="1.1" /></filter>
           {[0, 1, 2].map((i) => <circle key={i} className="puff" cx="34.5" cy="30" r="2.2" style={{ "--i": i } as React.CSSProperties} />)}
         </g>
       )}
