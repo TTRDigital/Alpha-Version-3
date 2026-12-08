@@ -60,6 +60,8 @@ export function businessJsonLd(s: SiteSettings) {
     telephone: s.phoneE164,
     ...(s.email ? { email: s.email } : {}),
     address: { "@type": "PostalAddress", addressLocality: s.locality, addressRegion: s.region, postalCode: s.postalCode, addressCountry: "US" },
+    // Always open: they go to the client (Kia, Dec 8). In the schema only, never shown on the page.
+    openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], opens: "00:00", closes: "23:59" }],
     ...(s.geo ? { geo: { "@type": "GeoCoordinates", latitude: s.geo.latitude, longitude: s.geo.longitude } } : {}),
     areaServed: s.areaServed.map((name) => ({ "@type": /County/.test(name) ? "AdministrativeArea" : "City", name })),
     sameAs: s.socials.map((x) => x.href),

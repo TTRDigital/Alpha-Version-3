@@ -19,20 +19,28 @@ export const retiredPages = [
   "/author/ttrdigital/",
 ];
 
+/** Old WordPress users whose bylines go to the site's named expert (Kia, Dec 8): no "Grok", "Kia kha" or "ttrdigital" on the site. */
+export const retiredAuthors = ["grok", "kia", "ttrdigital"];
+export const namedExpert = { author: "Sebastian Ullrich", authorSlug: "sebastian" };
+export function withNamedExpert<T extends { authorSlug?: string; author?: string }>(p: T): T {
+  return p.authorSlug && retiredAuthors.includes(p.authorSlug) ? { ...p, ...namedExpert } : p;
+}
+
 /** Served, but kept out of search and the sitemap (Ben, Dec 8): the remaining author archives. */
 export const noindexPages = ["/author/ryan/", "/author/sebastian/"];
 export const NOINDEX = "noindex";
 
-/** Service pages (schema services, llms.txt). Alpha does not build or service pools (Kia, Nov 19): no pool page here. */
+/** Service pages (schema services, llms.txt). Pools included: Kia, Dec 8, overrides the Nov 19 no-pools line. */
 export const servicePaths = [
   "/masonry/", "/walkway-patio-connecticut/", "/retaining-walls-connecticut/", "/stone-steps-connecticut/", "/thinstone-connecticut/",
-  "/outdoor-kitchens-connecticut/", "/fire-features-connecticut/", "/outdoor-living-packages-connecticut/", "/deck-builders-connecticut/",
+  "/outdoor-kitchens-connecticut/", "/fire-features-connecticut/", "/outdoor-living-packages-connecticut/", "/pool-builders-south-connecticut/", "/deck-builders-connecticut/",
   "/chimney-installation-and-repair-connecticut/", "/landscaping/", "/repairs-maintenance-connecticut/", "/seasonal-clean-up/",
 ];
 
 export const fallbackPages = (legacyPages as unknown as Page[])
   .filter((p) => !retiredPages.includes(p.path))
-  .map((p) => (noindexPages.includes(p.path) ? { ...p, seo: { ...p.seo, robots: NOINDEX } } : p));
+  .map((p) => (noindexPages.includes(p.path) ? { ...p, seo: { ...p.seo, robots: NOINDEX } } : p))
+  .map((p) => (p.kind === "post" ? withNamedExpert(p) : p));
 
 export const fallbackSettings: SiteSettings = {
   businessName: "Alpha Hardscapes",

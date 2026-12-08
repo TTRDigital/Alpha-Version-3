@@ -21,7 +21,7 @@ export async function GET(req: Request) {
   const lines = [
     `# ${s.businessName}`,
     "",
-    `> Hardscaping, masonry and landscaping contractor serving New Haven, Hartford and Fairfield counties in Connecticut: patios and walkways, retaining walls, stone steps, outdoor kitchens and fire features, deck building, chimney work, landscaping, repairs and seasonal clean-up. Phone ${s.phoneE164.replace(/^\+1(\d{3})(\d{3})(\d{4})$/, "+1-$1-$2-$3")}.`,
+    `> Hardscaping, masonry and landscaping contractor serving New Haven, Hartford and Fairfield counties in Connecticut: patios and walkways, retaining walls, stone steps, outdoor kitchens and fire features, pool and deck building, chimney work, landscaping, repairs and seasonal clean-up. Phone ${s.phoneE164.replace(/^\+1(\d{3})(\d{3})(\d{4})$/, "+1-$1-$2-$3")}.`,
     "",
     "## Main pages",
     ...MAIN.map((p) => link(p, p === "/" ? "Home" : undefined)),

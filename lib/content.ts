@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { sanityFetch } from "@/lib/sanity/client";
 import * as q from "@/lib/sanity/queries";
-import { fallbackPages, fallbackSettings, NOINDEX, noindexPages, retiredPages } from "@/content/site";
+import { fallbackPages, fallbackSettings, NOINDEX, noindexPages, retiredPages, withNamedExpert } from "@/content/site";
 import type { Atom, BeforeAfterAtom, FormDef, Page, RichText, Section, SiteSettings } from "@/lib/types";
 import { quoteFields } from "@/lib/forms";
 import type { PortableTextBlock } from "@portabletext/react";
@@ -49,7 +49,9 @@ export const getPage = cache(async (path: string): Promise<Page | undefined> => 
 
 /** Pages kept out of search whatever the CMS says (content/site.ts noindexPages). */
 function robotsFor<T extends { path: string; seo: { robots?: string } }>(p: T): T {
-  return noindexPages.includes(p.path) ? { ...p, seo: { ...p.seo, robots: NOINDEX } } : p;
+  // and old WordPress users' bylines go to the named expert, whatever the CMS says
+  const q = withNamedExpert(p as T & { authorSlug?: string; author?: string });
+  return noindexPages.includes(q.path) ? { ...q, seo: { ...q.seo, robots: NOINDEX } } : q;
 }
 
 /*
