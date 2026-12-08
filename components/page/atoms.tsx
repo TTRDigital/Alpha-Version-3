@@ -10,6 +10,7 @@ import { ClampText } from "@/components/ui/ClampText";
 import { Words } from "@/components/ui/Words";
 import { BeforeAfter } from "@/components/ui/BeforeAfter";
 import { GalleryFilter } from "@/components/ui/GalleryFilter";
+import { Openable, PhotoButton } from "@/components/ui/PhotoGrid";
 import type { Picker } from "@/lib/photos";
 import { LeadForm } from "@/components/forms/LeadForm";
 import { QuoteButton } from "@/components/forms/QuoteDialog";
@@ -183,15 +184,17 @@ export function Reviews({ a, dark }: { a: ReviewsAtom; dark?: boolean }) {
 export function Gallery({ a }: { a: GalleryAtom }) {
   if (a.large) return <GalleryFilter images={a.images} />;
   return (
-    <Carousel label="Project photos" slideClass="w-[86%] sm:w-[66%] lg:w-[58%]">
-      {a.images.map((im, i) => (
-        <figure key={`${im.src}-${i}`}>
-          <div className="media relative aspect-[4/3]">
-            <Img image={im} fill loading="lazy" sizes="(min-width: 1280px) 600px, (min-width: 640px) 62vw, 84vw" className="object-cover" />
-          </div>
-        </figure>
-      ))}
-    </Carousel>
+    <Openable images={a.images}>
+      <Carousel label="Project photos" slideClass="w-[86%] sm:w-[66%] lg:w-[58%]">
+        {a.images.map((im, i) => (
+          <figure key={`${im.src}-${i}`}>
+            <div className="media relative aspect-[4/3]">
+              <PhotoButton image={im} index={i} sizes="(min-width: 1280px) 600px, (min-width: 640px) 62vw, 84vw" />
+            </div>
+          </figure>
+        ))}
+      </Carousel>
+    </Openable>
   );
 }
 

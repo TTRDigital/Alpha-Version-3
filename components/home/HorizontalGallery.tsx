@@ -1,6 +1,6 @@
 import type { Img as ImgT } from "@/lib/types";
-import { Img } from "@/components/ui/Img";
 import { Carousel } from "@/components/ui/Carousel";
+import { Openable, PhotoButton } from "@/components/ui/PhotoGrid";
 
 
 /**
@@ -14,13 +14,15 @@ export function HorizontalGallery({ images, head }: { images: ImgT[]; head: Reac
       <div className="container-x py-24 sm:py-28">
         <div className="max-w-3xl">{head}</div>
         <div className="mt-12">
-          <Carousel label="Project photos" dark slideClass="w-[86%] sm:w-[64%] lg:w-[56%]">
-            {images.map((im, i) => (
-              <figure key={`${im.src}-${i}`} className="group relative aspect-[16/10] overflow-hidden rounded-[24px] bg-surface">
-                <Img image={im} fill loading={i < 2 ? "eager" : "lazy"} fetchPriority="low" sizes="(min-width: 1024px) 60vw, 86vw" className="object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.05]" />
-              </figure>
-            ))}
-          </Carousel>
+          <Openable images={images}>
+            <Carousel label="Project photos" dark slideClass="w-[86%] sm:w-[64%] lg:w-[56%]">
+              {images.map((im, i) => (
+                <figure key={`${im.src}-${i}`} className="relative aspect-[16/10] overflow-hidden rounded-[24px] bg-surface">
+                  <PhotoButton image={im} index={i} eager={i < 2} sizes="(min-width: 1024px) 60vw, 86vw" />
+                </figure>
+              ))}
+            </Carousel>
+          </Openable>
         </div>
       </div>
     </section>

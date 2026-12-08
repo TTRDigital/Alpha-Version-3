@@ -5,6 +5,7 @@ import { Img } from "@/components/ui/Img";
 import { ClampText } from "@/components/ui/ClampText";
 import { HeroVideo } from "@/components/blocks/HeroVideo";
 import { TornEdge } from "@/components/ui/TornEdge";
+import { ScratchEdge } from "@/components/ui/ScratchEdge";
 import { QuoteButton } from "@/components/forms/QuoteDialog";
 import { Icon } from "@/components/ui/Icon";
 import { formatDate, plainText, readingTime } from "@/lib/site";
@@ -28,6 +29,14 @@ function splitHero(page: Page): { hero?: Section; rest: Section[] } {
   const first = page.sections[0];
   if (first?.atoms.some(isH1)) return { hero: first, rest: page.sections.slice(1) };
   return { rest: page.sections };
+}
+
+/**
+ * The old pages embedded a Google map searching for the business name. Alpha works from home and
+ * has no public address, so that map finds nothing to show; the words beside it stay.
+ */
+function withoutBusinessMap(sections: Section[]): Section[] {
+  return sections.map((s) => (s.atoms.some((a) => a._type === "map" && /Alpha/i.test(a.url)) ? { ...s, atoms: s.atoms.filter((a) => !(a._type === "map" && /Alpha/i.test(a.url))) } : s));
 }
 
 /** Drop the photo already shown in the hero from the sections below it. */
@@ -99,7 +108,7 @@ export function PageView({ page, settings }: Props) {
   const heroImg = heroFor(page.path, page.heroImage);
   // The page photo is only shown at the top when the page opens with its main heading; only then
   // is the same photo left out further down (otherwise it would be missing from the page).
-  const sections = hero ? withoutImage(rest, heroImg) : rest;
+  const sections = withoutBusinessMap(hero ? withoutImage(rest, heroImg) : rest);
   const topic = `${page.title} ${page.path.replace(/[-/]/g, " ")}`;
   const own = [...photosIn(page.sections), ...(heroImg ? [heroImg.src] : [])];
   // A service page's own work: a strip of job photos that show its subject (pool photos on the
@@ -178,7 +187,7 @@ export function PageView({ page, settings }: Props) {
           <HeroVideo src={REEL.src} end={REEL.end} position="object-[50%_42%]" />
         </div>
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-basalt/90 via-basalt/45 to-basalt/10" aria-hidden="true" />
-        <TornEdge className="absolute inset-x-0 bottom-[-1px] text-paper" />
+        <ScratchEdge className="bg-paper" />
         <div className="container-x grid w-full gap-10 pb-24 sm:pb-32 lg:grid-cols-12 lg:items-end">
           <div className="hero-copy lg:col-span-8">
             <Mascot live className="mb-6 h-16 w-auto text-white drop-shadow-[0_8px_24px_rgb(0_0_0/0.45)] sm:h-20" />
@@ -245,8 +254,7 @@ export function HomeView({ page, settings }: Props) {
             </div>
           </div>
         </div>
-        {/* eslint-disable-next-line @next/next/no-img-element -- fixed decorative artwork, served as is */}
-        <img src="/images/site/torn-edge-white.webp" alt="" aria-hidden="true" width={2560} height={521} className="pointer-events-none absolute inset-x-0 bottom-[-1px] z-10 h-[88px] w-full object-cover object-top sm:h-[130px] lg:h-[190px]" />
+        <ScratchEdge className="!bg-[#ffffff]" />
       </section>
       {/* The light opening section (crew reel and the opening words) sits right under the torn edge; the lime word band follows it */}
       {(() => {
