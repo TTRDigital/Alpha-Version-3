@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { Atom, Page, RichText, SiteSettings } from "@/lib/types";
 import { absUrl, plainText, SITE_URL } from "./site.ts";
+import { retiredPages, servicePaths } from "../content/site.ts";
 
 const atomsOf = (p: Page): Atom[] => p.sections.flatMap((s) => s.atoms);
 
@@ -59,6 +60,8 @@ export function businessJsonLd(s: SiteSettings) {
     telephone: s.phoneE164,
     ...(s.email ? { email: s.email } : {}),
     address: { "@type": "PostalAddress", addressLocality: s.locality, addressRegion: s.region, postalCode: s.postalCode, addressCountry: "US" },
+    // Always open: they go to the client (Kia, Dec 8). In the schema only, never shown on the page.
+    openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], opens: "00:00", closes: "23:59" }],
     ...(s.geo ? { geo: { "@type": "GeoCoordinates", latitude: s.geo.latitude, longitude: s.geo.longitude } } : {}),
     areaServed: s.areaServed.map((name) => ({ "@type": /County/.test(name) ? "AdministrativeArea" : "City", name })),
     sameAs: s.socials.map((x) => x.href),
@@ -77,10 +80,10 @@ const WEBSITE_ID = `${SITE_URL}/#website`;
 const BUSINESS_ID = `${SITE_URL}/#business`;
 const personId = (slug: string) => `${SITE_URL}/#/schema/person/${slug}`;
 
-/** Service pages from the menu (each once). */
+/** The service pages (content/site.ts servicePaths), named as in the menu. */
 function services(s: SiteSettings) {
-  const seen = new Set<string>();
-  return s.headerNav.flatMap((n) => n.children || []).filter((c) => c.href.startsWith("/") && !seen.has(c.href) && seen.add(c.href));
+  const navName = new Map(s.headerNav.flatMap((n) => [n, ...(n.children || [])]).map((c) => [c.href, c.label]));
+  return servicePaths.filter((p) => navName.has(p)).map((href) => ({ href, label: navName.get(href)! }));
 }
 
 function imageObject(src: string, extra: { id?: string; alt?: string; width?: number; height?: number } = {}) {
@@ -173,7 +176,8 @@ export function postJsonLd(p: Page, s: SiteSettings) {
     isPartOf: { "@id": WEBSITE_ID },
     datePublished: p.date,
     dateModified: p.modified || p.date,
-    author: p.authorSlug
+    // A post whose author archive is retired (an old WordPress user) is credited to the organization in the schema
+    author: p.authorSlug && !retiredPages.includes(`/author/${p.authorSlug}/`)
       ? { "@type": "Person", "@id": personId(p.authorSlug), name: a?.name || p.author || s.businessName, url: absUrl(`/author/${p.authorSlug}/`), ...(a?.role ? { jobTitle: a.role } : {}) }
       : { "@type": "Organization", "@id": ORG_ID, name: s.businessName },
     publisher: { "@id": ORG_ID },

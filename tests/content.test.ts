@@ -13,9 +13,10 @@ const REQUIRED = `/ /masonry/ /retaining-walls-connecticut/ /walkway-patio-conne
 /pool-builders-south-connecticut/ /masonry/retaining-walls/stone-3/ /masonry/retaining-walls/wall-block-2/ /masonry/walkway-patio-masonry-optin/
 /avon/ /berlin/ /farmington/ /glastonbury/ /southington/ /uncategorized/west-hartford/ /hartford-county-ct/ /new-haven-county-ct/ /fairfield-county-ct/
 /locations/ /service-areas/ /about-us/ /contact/ /gallery/ /reviews/ /frequently-asked-questions/ /blog/ /category/blog/ /category/uncategorized/
-/author/sebastian/ /author/ttrdigital/ /blog/pool-patio-materials-connecticut/ /1000-off/ /20pct-off/ /1000-off-copy/ /20-off-patios-walkways/ /landing-page/ /optin/
+/author/sebastian/ /blog/pool-patio-materials-connecticut/ /1000-off/ /20pct-off/ /1000-off-copy/ /20-off-patios-walkways/ /landing-page/ /optin/
 /thank-you/ /thank-you-lp/ /optin-thank-you/ /privacy-policy/ /terms-and-conditions/`.split(/\s+/).filter(Boolean);
 
+// /author/ttrdigital/ left this list on Dec 8 (Ben): retired with /author/grok/ and /author/kia/, each 301 to /blog/
 test("every live address exists, lowercase with a trailing slash", () => {
   for (const p of REQUIRED) assert.ok(paths.has(p), `missing ${p}`);
   for (const p of paths) assert.match(p, /^\/([a-z0-9-]+\/)*$/, p);

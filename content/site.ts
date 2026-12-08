@@ -10,9 +10,37 @@ import type { Page, SiteSettings } from "@/lib/types";
  * Off-topic old posts that are retired (Dec 8, 2026, build lane): not served, not in the sitemap or the blog lists;
  * each address 301s to the blog (redirects.ts).
  */
-export const retiredPages = ["/uncategorized/how-do-i-automation-my-facebook-ad/", "/uncategorized/n8n-vs-make-com-in-2023/"];
+export const retiredPages = [
+  "/uncategorized/how-do-i-automation-my-facebook-ad/",
+  "/uncategorized/n8n-vs-make-com-in-2023/",
+  // Old WordPress user archives with no Alpha author behind them (Ben, Dec 8): 301 to the blog
+  "/author/grok/",
+  "/author/kia/",
+  "/author/ttrdigital/",
+];
 
-export const fallbackPages = (legacyPages as unknown as Page[]).filter((p) => !retiredPages.includes(p.path));
+/** Old WordPress users whose bylines go to the site's named expert (Kia, Dec 8): no "Grok", "Kia kha" or "ttrdigital" on the site. */
+export const retiredAuthors = ["grok", "kia", "ttrdigital"];
+export const namedExpert = { author: "Sebastian Ullrich", authorSlug: "sebastian" };
+export function withNamedExpert<T extends { authorSlug?: string; author?: string }>(p: T): T {
+  return p.authorSlug && retiredAuthors.includes(p.authorSlug) ? { ...p, ...namedExpert } : p;
+}
+
+/** Served, but kept out of search and the sitemap (Ben, Dec 8): the remaining author archives. */
+export const noindexPages = ["/author/ryan/", "/author/sebastian/"];
+export const NOINDEX = "noindex";
+
+/** Service pages (schema services, llms.txt). Pools included: Kia, Dec 8, overrides the Nov 19 no-pools line. */
+export const servicePaths = [
+  "/masonry/", "/walkway-patio-connecticut/", "/retaining-walls-connecticut/", "/stone-steps-connecticut/", "/thinstone-connecticut/",
+  "/outdoor-kitchens-connecticut/", "/fire-features-connecticut/", "/outdoor-living-packages-connecticut/", "/pool-builders-south-connecticut/", "/deck-builders-connecticut/",
+  "/chimney-installation-and-repair-connecticut/", "/landscaping/", "/repairs-maintenance-connecticut/", "/seasonal-clean-up/",
+];
+
+export const fallbackPages = (legacyPages as unknown as Page[])
+  .filter((p) => !retiredPages.includes(p.path))
+  .map((p) => (noindexPages.includes(p.path) ? { ...p, seo: { ...p.seo, robots: NOINDEX } } : p))
+  .map((p) => (p.kind === "post" ? withNamedExpert(p) : p));
 
 export const fallbackSettings: SiteSettings = {
   businessName: "Alpha Hardscapes",

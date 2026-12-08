@@ -31,9 +31,15 @@ const moved: Row[] = [
   { source: "/comments/feed/", destination: "/feed/" },
   { source: "/blog/feed/", destination: "/feed/" },
   // WordPress archive feeds and later pages of the lists (linked from the live site; the new lists show every post on one page)
-  ...["grok", "kia", "ryan", "sebastian", "ttrdigital"].flatMap((a) => [
+  ...["ryan", "sebastian"].flatMap((a) => [
     { source: `/author/${a}/feed/`, destination: "/feed/" },
     { source: `/author/${a}/page/:n/`, destination: `/author/${a}/` },
+  ]),
+  // Retired author archives (content/site.ts retiredPages): the page, its feed and its later pages go to the blog
+  ...["grok", "kia", "ttrdigital"].flatMap((a) => [
+    { source: `/author/${a}/`, destination: "/blog/" },
+    { source: `/author/${a}/feed/`, destination: "/feed/" },
+    { source: `/author/${a}/page/:n/`, destination: "/blog/" },
   ]),
   ...["blog", "uncategorized"].flatMap((c) => [
     { source: `/category/${c}/feed/`, destination: "/feed/" },
