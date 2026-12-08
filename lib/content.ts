@@ -3,7 +3,7 @@ import { cache } from "react";
 import { sanityFetch } from "@/lib/sanity/client";
 import * as q from "@/lib/sanity/queries";
 import { fallbackPages, fallbackSettings } from "@/content/site";
-import type { BeforeAfterAtom, FormDef, Page, Section, SiteSettings } from "@/lib/types";
+import type { BeforeAfterAtom, FormDef, FormField, Page, Section, SiteSettings } from "@/lib/types";
 
 /**
  * Content API used by every page. Each function asks Sanity first and falls back to the
@@ -20,8 +20,18 @@ function stripNulls<T extends object>(o: T): Partial<T> {
 
 export const getSettings = cache(async (): Promise<SiteSettings> => {
   const s = await sanityFetch<SiteSettings | null>(q.SETTINGS_QUERY);
-  return s && s.businessName && s.phoneE164 ? { ...fallbackSettings, ...stripNulls(s) } : fallbackSettings;
+  const settings = s && s.businessName && s.phoneE164 ? { ...fallbackSettings, ...stripNulls(s) } : fallbackSettings;
+  return { ...settings, forms: settings.forms.map(withProjectBox) };
 });
+
+/** Every quote form gets a "Describe your project" box (before the consent line) unless it has one of its own. */
+function withProjectBox(form: FormDef): FormDef {
+  if (form.fields.some((f) => f.type === "textarea")) return form;
+  const box: FormField = { id: "project_details", type: "textarea", label: "Describe your project", placeholder: "What are you hoping to build, and anything we should know about the site", required: false };
+  const k = form.fields.findIndex((f) => f.type === "acceptance");
+  const fields = k >= 0 ? [...form.fields.slice(0, k), box, ...form.fields.slice(k)] : [...form.fields, box];
+  return { ...form, fields };
+}
 
 export const normalizePath = (p: string) => {
   const x = `/${p}/`.replace(/\/{2,}/g, "/").toLowerCase();

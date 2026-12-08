@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { FormDef } from "@/lib/types";
+import { AddressField } from "./AddressField";
 
 const RECAPTCHA_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || "";
 
@@ -109,7 +110,14 @@ export function LeadForm({ form, dark = false, className = "", compact = false }
           return (
             <div key={f.id} className="sm:col-span-2">
               <label htmlFor={fid} className={labelCls}>{label}</label>
-              <textarea id={fid} name={f.id} required={f.required} placeholder={f.placeholder} rows={3} className={`${input} h-auto py-3`} />
+              <textarea id={fid} name={f.id} required={f.required} placeholder={f.placeholder} rows={compact ? 3 : 4} className={`${input} h-auto py-3`} />
+            </div>
+          );
+        if (/address/i.test(label))
+          return (
+            <div key={f.id} className="sm:col-span-2">
+              <label htmlFor={fid} className={labelCls}>{label}{f.required ? <span aria-hidden="true"> *</span> : null}</label>
+              <AddressField id={fid} name={f.id} required={f.required} placeholder={f.placeholder} className={input} dark={dark} />
             </div>
           );
         const type = f.type === "tel" || f.type === "email" ? f.type : "text";
