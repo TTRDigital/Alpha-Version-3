@@ -16,7 +16,7 @@ A lead counts as delivered when at least one of these accepts it. If none is set
 
 ## The forms
 
-The 15 forms come from the live site's settings. On the new site each one asks the same seven things: Name, Phone, Email, Project Address, Estimated Budget, Describe your project, and SMS consent. The field IDs are kept from the live forms. Each form keeps its own name and thank-you page.
+The 15 forms come from the live site's settings. On the new site each one asks the same seven things: Name, Phone, Email, Project Address (these four required), Estimated Budget, Describe your project, and the **optional** SMS consent box (unticked by default; Ben, Dec 8: consent to texts can never be a condition of a quote request). Its answer goes to GoHighLevel as `sms_consent` ("yes" or "no"), so Alpha only texts people who ticked it. The field IDs are kept from the live forms. Each form keeps its own name and thank-you page.
 
 | Form | Opened from | Thank-you page | Route |
 |---|---|---|---|
@@ -51,7 +51,7 @@ The 15 forms come from the live site's settings. On the new site each one asks t
   "email": "ttr-test@example.com",
   "phone": "+15550100199", "phone_raw": "(555) 010-0199",
   "address": "1 Test St, Avon, CT 06001", "postal_code": "",
-  "service_needed": "", "budget": "Less than $5,000", "message": "TEST - please delete",
+  "service_needed": "", "budget": "Less than $5,000", "sms_consent": "yes", "message": "TEST - please delete",
   "page_url": "https://alphahardscapes.com/thinstone-connecticut/",
   "landing_url": "https://alphahardscapes.com/?utm_source=google&gclid=TEST-GCLID",
   "referrer": "",
@@ -67,15 +67,15 @@ A real lead looks the same, without `ttr-test` in `tags` and with `"test": false
 
 ## What TTR OS receives (form-encoded)
 
-`k` (site key), `p` (page path), `r` (referrer of the visit), `u` (landing address, carrying the UTM codes and gclid), `f_name`, `f_phone`, `f_email`, `f_address`, `f_form`, `f_message` (form name and the other answers; starts with `TEST |` for a test lead), and `f_test=1` for a test lead.
+`k` (site key), `p` (page path), `r` (referrer of the visit), `u` (landing address, carrying the UTM codes and gclid), `f_name`, `f_phone`, `f_email`, `f_address`, `f_form`, `f_sms_consent` (yes/no), `f_message` (form name and the other answers; starts with `TEST |` for a test lead), and `f_test=1` for a test lead.
 
 ## Tests
 
 - Unit tests: `tests/lead.test.ts` (`npm test`). They check the mapping, the test tagging, the attribution cleaning, and that no webhook address is in the code.
 - End to end: `scripts/forms-test/run.mjs` against a local build, with `scripts/forms-test/mock-catcher.mjs` standing in for GoHighLevel and TTR OS (nothing goes to Alpha's real GoHighLevel). The steps are at the top of the script. Result of 2026-12-08: [`form-test-results.json`](form-test-results.json), all pass:
-  - all 15 forms through the API: HTTP 200, the right thank-you page, exactly 1 GoHighLevel and 1 TTR OS request, contact fields, UTM, gclid, test tag;
+  - all 15 forms through the API, each with the SMS consent box ticked and unticked (`sms_consent` yes/no): HTTP 200, the right thank-you page, exactly 1 GoHighLevel and 1 TTR OS request, contact fields, UTM, gclid, test tag;
   - both spam guards send nothing;
-  - three forms in a real browser (home banner popup, header Free Quote popup, /landing-page/), landing first with ad codes;
+  - four forms in a real browser (home banner popup, header Free Quote popup, /landing-page/, and the header popup with consent unticked), landing first with ad codes;
   - the season-end page.
 
 ## How the live site does it (seen from outside)

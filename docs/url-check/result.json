@@ -197,7 +197,7 @@ null
 [
 "/blog/how-do-i-automation-my-facebook-ad/",
 "redirect-200",
-"/uncategorized/how-do-i-automation-my-facebook-ad/"
+"/blog/"
 ],
 [
 "/blog/how-long-does-a-paver-patio-last/",
@@ -1840,6 +1840,11 @@ null
 "/outdoor-kitchens-connecticut/"
 ],
 [
+"/outdoor-living-packages-connecticut/",
+"200",
+null
+],
+[
 "/outdoor-living-packages/",
 "redirect-200",
 "/outdoor-living-packages-connecticut/"
@@ -2981,8 +2986,8 @@ null
 ],
 [
 "/uncategorized/how-do-i-automation-my-facebook-ad/",
-"200",
-null
+"redirect-200",
+"/blog/"
 ],
 [
 "/uncategorized/how-long-does-a-paver-patio-last/",
@@ -3023,6 +3028,11 @@ null
 "/uncategorized/masonry/",
 "redirect-200",
 "/masonry/"
+],
+[
+"/uncategorized/n8n-vs-make-com-in-2023/",
+"redirect-200",
+"/blog/"
 ],
 [
 "/uncategorized/natural-stone-vs-wall-block/",
