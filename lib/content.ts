@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { sanityFetch } from "@/lib/sanity/client";
 import * as q from "@/lib/sanity/queries";
-import { fallbackPages, fallbackSettings, retiredPages } from "@/content/site";
+import { fallbackPages, fallbackSettings, NOINDEX, noindexPages, retiredPages } from "@/content/site";
 import type { Atom, BeforeAfterAtom, FormDef, Page, RichText, Section, SiteSettings } from "@/lib/types";
 import { quoteFields } from "@/lib/forms";
 import type { PortableTextBlock } from "@portabletext/react";
@@ -37,15 +37,20 @@ export const getAllPages = cache(async (): Promise<Light[]> => {
   const remote = (await sanityFetch<Light[]>(q.ALL_PAGES_QUERY)) || [];
   const valid = remote.filter((p) => p.title && /^\/([a-z0-9-]+\/)*$/.test(p.path || "") && !retiredPages.includes(p.path));
   const have = new Set(valid.map((p) => p.path));
-  return [...valid, ...fallbackPages.filter((p) => !have.has(p.path))];
+  return [...valid.map(robotsFor), ...fallbackPages.filter((p) => !have.has(p.path))];
 });
 
 export const getPage = cache(async (path: string): Promise<Page | undefined> => {
   const p = normalizePath(path);
   const remote = await sanityFetch<Page | null>(q.PAGE_QUERY, { path: p });
   const page = remote?.title && remote.sections?.length ? { ...remote, seo: stripNulls(remote.seo || {}) as Page["seo"] } : fallbackPages.find((x) => x.path === p);
-  return page && withoutEmail(page);
+  return page && withoutEmail(robotsFor(page));
 });
+
+/** Pages kept out of search whatever the CMS says (content/site.ts noindexPages). */
+function robotsFor<T extends { path: string; seo: { robots?: string } }>(p: T): T {
+  return noindexPages.includes(p.path) ? { ...p, seo: { ...p.seo, robots: NOINDEX } } : p;
+}
 
 /*
  * The business email is not shown anywhere on the site: the ways to reach Alpha are the quote

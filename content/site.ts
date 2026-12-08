@@ -10,9 +10,29 @@ import type { Page, SiteSettings } from "@/lib/types";
  * Off-topic old posts that are retired (Dec 8, 2026, build lane): not served, not in the sitemap or the blog lists;
  * each address 301s to the blog (redirects.ts).
  */
-export const retiredPages = ["/uncategorized/how-do-i-automation-my-facebook-ad/", "/uncategorized/n8n-vs-make-com-in-2023/"];
+export const retiredPages = [
+  "/uncategorized/how-do-i-automation-my-facebook-ad/",
+  "/uncategorized/n8n-vs-make-com-in-2023/",
+  // Old WordPress user archives with no Alpha author behind them (Ben, Dec 8): 301 to the blog
+  "/author/grok/",
+  "/author/kia/",
+  "/author/ttrdigital/",
+];
 
-export const fallbackPages = (legacyPages as unknown as Page[]).filter((p) => !retiredPages.includes(p.path));
+/** Served, but kept out of search and the sitemap (Ben, Dec 8): the remaining author archives. */
+export const noindexPages = ["/author/ryan/", "/author/sebastian/"];
+export const NOINDEX = "noindex";
+
+/** Service pages (schema services, llms.txt). Alpha does not build or service pools (Kia, Nov 19): no pool page here. */
+export const servicePaths = [
+  "/masonry/", "/walkway-patio-connecticut/", "/retaining-walls-connecticut/", "/stone-steps-connecticut/", "/thinstone-connecticut/",
+  "/outdoor-kitchens-connecticut/", "/fire-features-connecticut/", "/outdoor-living-packages-connecticut/", "/deck-builders-connecticut/",
+  "/chimney-installation-and-repair-connecticut/", "/landscaping/", "/repairs-maintenance-connecticut/", "/seasonal-clean-up/",
+];
+
+export const fallbackPages = (legacyPages as unknown as Page[])
+  .filter((p) => !retiredPages.includes(p.path))
+  .map((p) => (noindexPages.includes(p.path) ? { ...p, seo: { ...p.seo, robots: NOINDEX } } : p));
 
 export const fallbackSettings: SiteSettings = {
   businessName: "Alpha Hardscapes",

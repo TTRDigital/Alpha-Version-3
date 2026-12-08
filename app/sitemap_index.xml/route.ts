@@ -10,7 +10,8 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 export async function GET(req: Request) {
   const base = baseFor(req);
   const url = (path: string) => absUrl(path).replace(SITE_URL, base);
-  const pages = (await getAllPages()).filter((p) => !/noindex/i.test(p.seo?.robots || ""));
+  // Indexable pages only; author archives are never listed (Ben, Dec 8)
+  const pages = (await getAllPages()).filter((p) => !/noindex/i.test(p.seo?.robots || "") && !p.path.startsWith("/author/"));
   const urls = pages
     .sort((a, b) => a.path.localeCompare(b.path))
     .map((p) => `  <url><loc>${esc(url(p.path))}</loc>${p.modified || p.date ? `<lastmod>${new Date(p.modified || p.date!).toISOString()}</lastmod>` : ""}</url>`)

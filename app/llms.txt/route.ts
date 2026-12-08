@@ -1,11 +1,11 @@
 import { getAllPages, getSettings } from "@/lib/content";
 import { absUrl, baseFor, SITE_URL } from "@/lib/site";
+import { servicePaths } from "@/content/site";
 
 /** llms.txt (as on the live site): what the business does and where its main pages are, for AI tools. */
 export const dynamic = "force-dynamic";
 
 const MAIN = ["/", "/about-us/", "/reviews/", "/gallery/", "/frequently-asked-questions/", "/contact/", "/service-areas/"];
-const SERVICES = ["/masonry/", "/walkway-patio-connecticut/", "/retaining-walls-connecticut/", "/stone-steps-connecticut/", "/thinstone-connecticut/", "/outdoor-kitchens-connecticut/", "/fire-features-connecticut/", "/outdoor-living-packages-connecticut/", "/pool-builders-south-connecticut/", "/deck-builders-connecticut/", "/chimney-installation-and-repair-connecticut/", "/landscaping/", "/repairs-maintenance-connecticut/", "/seasonal-clean-up/"];
 const AREAS = ["/hartford-county-ct/", "/new-haven-county-ct/", "/fairfield-county-ct/", "/locations/"];
 
 export async function GET(req: Request) {
@@ -21,13 +21,13 @@ export async function GET(req: Request) {
   const lines = [
     `# ${s.businessName}`,
     "",
-    `> Hardscaping, masonry and landscaping contractor serving New Haven, Hartford and Fairfield counties in Connecticut: patios and walkways, retaining walls, stone steps, outdoor kitchens and fire features, pool and deck building, chimney work, landscaping, repairs and seasonal clean-up. Phone ${s.phoneE164.replace(/^\+1(\d{3})(\d{3})(\d{4})$/, "+1-$1-$2-$3")}.`,
+    `> Hardscaping, masonry and landscaping contractor serving New Haven, Hartford and Fairfield counties in Connecticut: patios and walkways, retaining walls, stone steps, outdoor kitchens and fire features, deck building, chimney work, landscaping, repairs and seasonal clean-up. Phone ${s.phoneE164.replace(/^\+1(\d{3})(\d{3})(\d{4})$/, "+1-$1-$2-$3")}.`,
     "",
     "## Main pages",
     ...MAIN.map((p) => link(p, p === "/" ? "Home" : undefined)),
     "",
     "## Services",
-    ...SERVICES.map((p) => link(p, navName.get(p))),
+    ...servicePaths.map((p) => link(p, navName.get(p))),
     "",
     "## Areas",
     ...AREAS.map((p) => link(p)),
