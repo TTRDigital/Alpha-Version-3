@@ -61,6 +61,63 @@ export function businessJsonLd(s: SiteSettings) {
     address: { "@type": "PostalAddress", addressLocality: s.locality, addressRegion: s.region, postalCode: s.postalCode, addressCountry: "US" },
     areaServed: s.areaServed.map((name) => ({ "@type": /County/.test(name) ? "AdministrativeArea" : "City", name })),
     sameAs: s.socials.map((x) => x.href),
+    parentOrganization: { "@id": ORG_ID },
+    // The services in the menu, as on the live site's schema
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: "Hardscaping, masonry and landscaping services",
+      itemListElement: services(s).map((x) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: x.label, url: absUrl(x.href), provider: { "@id": BUSINESS_ID } } })),
+    },
+  };
+}
+
+const ORG_ID = `${SITE_URL}/#organization`;
+const WEBSITE_ID = `${SITE_URL}/#website`;
+const BUSINESS_ID = `${SITE_URL}/#business`;
+const personId = (slug: string) => `${SITE_URL}/#/schema/person/${slug}`;
+
+/** Service pages from the menu (each once). */
+function services(s: SiteSettings) {
+  const seen = new Set<string>();
+  return s.headerNav.flatMap((n) => n.children || []).filter((c) => c.href.startsWith("/") && !seen.has(c.href) && seen.add(c.href));
+}
+
+function imageObject(src: string, extra: { id?: string; alt?: string; width?: number; height?: number } = {}) {
+  const url = src.startsWith("http") ? src : absUrl(src);
+  return { "@type": "ImageObject", ...(extra.id ? { "@id": extra.id } : {}), url, contentUrl: url, ...(extra.width ? { width: extra.width } : {}), ...(extra.height ? { height: extra.height } : {}), ...(extra.alt ? { caption: extra.alt } : {}) };
+}
+
+/** Sitewide: the organization behind the site (logo, profiles) and the website itself. */
+export function organizationJsonLd(s: SiteSettings) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": ORG_ID,
+    name: s.businessName,
+    url: `${SITE_URL}/`,
+    telephone: s.phoneE164,
+    logo: imageObject("/images/brand/icon-512.png", { id: `${SITE_URL}/#logo`, width: 512, height: 512, alt: s.businessName }),
+    image: { "@id": `${SITE_URL}/#logo` },
+    sameAs: s.socials.map((x) => x.href),
+  };
+}
+
+export function websiteJsonLd(s: SiteSettings) {
+  return { "@context": "https://schema.org", "@type": "WebSite", "@id": WEBSITE_ID, url: `${SITE_URL}/`, name: s.businessName, publisher: { "@id": ORG_ID }, inLanguage: "en-US" };
+}
+
+/** An author's page: ProfilePage about the Person. */
+export function profileJsonLd(p: Page, s: SiteSettings) {
+  const slug = p.authorSlug || p.path.split("/")[2] || "";
+  const a = s.authors.find((x) => x.slug === slug);
+  return {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    "@id": absUrl(p.path),
+    url: absUrl(p.path),
+    name: p.seo.title || p.title,
+    isPartOf: { "@id": WEBSITE_ID },
+    mainEntity: { "@type": "Person", "@id": personId(slug), name: a?.name || p.title, ...(a?.role ? { jobTitle: a.role } : {}), ...(a?.bio ? { description: a.bio } : {}), url: absUrl(p.path), worksFor: { "@id": ORG_ID } },
   };
 }
 
@@ -105,20 +162,40 @@ export function faqJsonLd(faqs: { q: string; a: string }[]) {
 
 export function postJsonLd(p: Page, s: SiteSettings) {
   const img = p.featuredImage || p.heroImage;
+  const a = s.authors.find((x) => x.slug === p.authorSlug);
   return {
     "@context": "https://schema.org",
-    "@type": "BlogPosting",
+    "@type": "Article",
+    "@id": `${absUrl(p.path)}#article`,
     headline: p.title,
-    mainEntityOfPage: absUrl(p.path),
+    mainEntityOfPage: { "@id": absUrl(p.path) },
+    isPartOf: { "@id": WEBSITE_ID },
     datePublished: p.date,
     dateModified: p.modified || p.date,
-    author: { "@type": "Person", name: p.author || s.businessName, ...(p.authorSlug ? { url: absUrl(`/author/${p.authorSlug}/`) } : {}) },
-    publisher: { "@id": `${SITE_URL}/#business` },
-    ...(img ? { image: img.src.startsWith("http") ? img.src : absUrl(img.src) } : {}),
+    author: p.authorSlug
+      ? { "@type": "Person", "@id": personId(p.authorSlug), name: a?.name || p.author || s.businessName, url: absUrl(`/author/${p.authorSlug}/`), ...(a?.role ? { jobTitle: a.role } : {}) }
+      : { "@type": "Organization", "@id": ORG_ID, name: s.businessName },
+    publisher: { "@id": ORG_ID },
+    ...(img ? { image: imageObject(img.src, { id: `${absUrl(p.path)}#primaryimage`, alt: img.alt, width: img.width, height: img.height }) } : {}),
+    ...(p.categories?.length ? { articleSection: p.categories } : {}),
+    inLanguage: "en-US",
     ...(p.seo.description ? { description: p.seo.description } : {}),
   };
 }
 
 export function webPageJsonLd(p: Page, description?: string) {
-  return { "@context": "https://schema.org", "@type": "WebPage", "@id": absUrl(p.path), url: absUrl(p.path), name: p.seo.title || p.title, ...(description ? { description } : {}), isPartOf: { "@type": "WebSite", url: `${SITE_URL}/`, name: "Alpha Hardscapes" }, about: { "@id": `${SITE_URL}/#business` } };
+  const img = p.heroImage || p.featuredImage;
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": absUrl(p.path),
+    url: absUrl(p.path),
+    name: p.seo.title || p.title,
+    ...(description ? { description } : {}),
+    isPartOf: { "@id": WEBSITE_ID },
+    about: { "@id": BUSINESS_ID },
+    ...(img ? { primaryImageOfPage: imageObject(img.src, { id: `${absUrl(p.path)}#primaryimage`, alt: img.alt, width: img.width, height: img.height }) } : {}),
+    inLanguage: "en-US",
+    potentialAction: [{ "@type": "ReadAction", target: [absUrl(p.path)] }],
+  };
 }

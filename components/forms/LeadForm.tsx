@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { FormDef } from "@/lib/types";
 import { AddressField } from "./AddressField";
 import { readAttribution } from "@/lib/attribution";
+import { ga4Event } from "@/lib/ga4";
 
 const RECAPTCHA_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || "";
 
@@ -69,6 +70,7 @@ export function LeadForm({ form, dark = false, className = "", compact = false }
       const json = (await res.json().catch(() => ({}))) as { ok?: boolean; redirect?: string; message?: string };
       if (!res.ok || !json.ok) throw new Error(json.message || "Something went wrong. Please call us at (475) 227-6896.");
       window.dataLayer?.push({ event: "form_submit_success", form_name: form.name, form_key: form.formKey });
+      ga4Event("generate_lead", { form_name: form.name, page_path: window.location.pathname }); // as the live site sends it
       window.location.assign(json.redirect || form.redirect || "/thank-you/");
     } catch (err) {
       setStatus("error");
