@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "seed": "node --experimental-strip-types --no-warnings scripts/seed.ts",
     "seed:dry": "node --experimental-strip-types --no-warnings scripts/seed.ts --dry-run",
-    "test": "node --experimental-strip-types --no-warnings --test tests/*.test.ts"
+    "test": "node --experimental-strip-types --no-warnings --test tests/*.test.ts",
+    "check:hero": "node scripts/check-hero-cta.mjs"
   },
   "dependencies": {
     "@portabletext/react": "^8.0.1",

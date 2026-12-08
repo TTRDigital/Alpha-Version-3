@@ -5,7 +5,6 @@ import { Img } from "@/components/ui/Img";
 import { ClampText } from "@/components/ui/ClampText";
 import { HeroVideo } from "@/components/blocks/HeroVideo";
 import { TornEdge } from "@/components/ui/TornEdge";
-import { ScratchEdge } from "@/components/ui/ScratchEdge";
 import { QuoteButton } from "@/components/forms/QuoteDialog";
 import { Icon } from "@/components/ui/Icon";
 import { formatDate, plainText, readingTime } from "@/lib/site";
@@ -187,9 +186,8 @@ export function PageView({ page, settings }: Props) {
           <HeroVideo src={REEL.src} end={REEL.end} position="object-[50%_42%]" />
         </div>
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-basalt/90 via-basalt/45 to-basalt/10" aria-hidden="true" />
-        <ScratchEdge className="bg-paper hero-edge" />
-        {/* hero-pad keeps the buttons above the torn edge at every screen size (see globals.css) */}
-        <div className="hero-pad container-x grid w-full gap-10 lg:grid-cols-12 lg:items-end">
+        {/* The banner ends on a straight edge; the words and buttons keep clear space under them */}
+        <div className="container-x grid w-full gap-10 pb-16 sm:pb-20 lg:grid-cols-12 lg:items-end lg:pb-24">
           <div className="hero-copy lg:col-span-8">
             <Mascot className="hero-mascot mb-6 h-16 w-auto text-white drop-shadow-[0_8px_24px_rgb(0_0_0/0.45)] sm:h-20" />
             <HeroHeadings heads={heads} dark />
@@ -234,8 +232,8 @@ export function HomeView({ page, settings }: Props) {
   const body = closing ? sections.slice(0, -1) : sections;
   return (
     <>
-      {/* Banner after the live site's: the video behind the headline, and the live site's scratchy white
-          paper edge (the same artwork) along the bottom, with the light opening section right under it */}
+      {/* Banner after the live site's: the video behind the headline. It ends on a straight edge,
+          with the light opening section right under it */}
       <section data-hero="dark" className="relative isolate flex min-h-[min(92svh,860px)] items-center overflow-hidden bg-coal pt-20 text-white">
         <ScrollVar name="--hp" mode="leave" />
         <div className="hero-media absolute inset-0 -z-10">
@@ -244,7 +242,7 @@ export function HomeView({ page, settings }: Props) {
         </div>
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(16_20_24/0.8)_0%,rgb(16_20_24/0.5)_50%,rgb(16_20_24/0.15)_100%)]" aria-hidden="true" />
         <div className="absolute inset-x-0 top-0 -z-10 h-40 bg-gradient-to-b from-coal/60 to-transparent" aria-hidden="true" />
-        <div className="container-x w-full pb-32 pt-12 sm:pb-40 lg:pb-48">
+        <div className="container-x w-full pb-20 pt-12 sm:pb-24 lg:pb-28">
           <div className="hero-copy max-w-3xl text-center lg:text-left">
             <span className="hero-fade mx-auto mb-7 block h-1 w-14 rounded-full bg-lime lg:mx-0" aria-hidden="true" />
             {heads.map((h) => (h.level === 1 ? <SplitHeading key={h._key} a={h} onLoad accent={false} className="mx-auto max-w-[15ch] font-display text-[clamp(2.4rem,1.5rem+3.2vw,4.6rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-white [text-shadow:0_2px_24px_rgb(0_0_0/0.3)] lg:mx-0" /> : <HeroHeadings key={h._key} heads={[h]} dark display />))}
@@ -255,9 +253,8 @@ export function HomeView({ page, settings }: Props) {
             </div>
           </div>
         </div>
-        <ScratchEdge className="!bg-[#ffffff]" />
       </section>
-      {/* The light opening section (crew reel and the opening words) sits right under the torn edge; the lime word band follows it */}
+      {/* The light opening section (crew reel and the opening words) sits right under the banner; the lime word band follows it */}
       {(() => {
         const pick = createPicker([...photosIn(page.sections), ...(settings.heroPoster ? [settings.heroPoster.src] : [])]);
         const band = <GiantBand words={settings.headerNav.flatMap((n) => (n.children?.length ? n.children.map((c) => c.label) : []))} />;
