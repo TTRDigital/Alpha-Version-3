@@ -14,10 +14,11 @@ import { Mascot } from "@/components/site/Mascot";
 /** The crew reel, filling every service banner; it loops before its closing logo card */
 const REEL = { src: "/images/brand/reel-vertical.mp4", end: 17.4 };
 import { Sections, layoutOf, photosIn, splitSections } from "./Sections";
-import { createPicker, heroFor, overridePhoto, photoTagFor, projectPhotosFor, textMentions, type Picker } from "@/lib/photos";
+import { createPicker, heroFor, labelsOf, overridePhoto, photoTagFor, projectPhotosFor, textMentions, type Picker } from "@/lib/photos";
 import { beforeAfterPairs, homeReviewsSection } from "@/lib/content";
 import { HomeSections, MotionSections, SplitHeading, isIntroReel, plainWords } from "@/components/home/HomeSections";
 import { ScrollVar } from "@/components/motion/ScrollVar";
+import { ProcessSteps } from "@/components/home/ProcessSteps";
 
 type Props = { page: Page; settings: SiteSettings };
 
@@ -424,5 +425,104 @@ function GiantBand({ words }: { words: string[] }) {
         ))}
       </div>
     </div>
+  );
+}
+
+/* ---------- thank-you pages (after a quote form) ---------- */
+
+/** The site's own thank-you pages (each quote form's); not the ad landing pages' thank-yous, which keep their own layout. */
+export const isThankYou = (path: string) => /^\/thank-you(-[a-z-]+)?\/$/.test(path) && path !== "/thank-you-lp/";
+
+/** Popular reading for someone waiting for the call (real posts on the site). */
+const THANK_YOU_POSTS = ["/blog/patio-installation-cost-connecticut-cost-guide/", "/blog/best-patio-materials-connecticut/", "/blog/leaning-retaining-wall-repair-or-rebuild-connecticut/"];
+
+const THANK_YOU_STEPS = [
+  { key: "read", title: "We read your request", text: "We look over what you told us about your project." },
+  { key: "call", title: "We call you", text: "Someone from Alpha Hardscapes calls you to talk through the details." },
+  { key: "plan", title: "We plan the next step together", text: "We agree on what happens next for your project." },
+];
+
+/**
+ * After a quote request: one thank-you heading on a real project photo, what happens next, a call button for
+ * anyone in a hurry, recent work, the reviews the home page shows and a few things to read. Built only from the
+ * site's own pieces (banner, process steps, call band, photo tiles, review strip, post cards). Noindex as before.
+ */
+export function ThankYouView({ page, settings, posts }: Props & { posts: PostLite[] }) {
+  const heads = page.sections.flatMap((s) => s.atoms).filter(isH1);
+  // Alpha's own project photos: a patio for the banner, then a mix of their work for the strip
+  // (never a pool photo: Alpha does not build or service pools)
+  const noPool = (img: ImgT) => !labelsOf(img.src).includes("pool");
+  const hero = projectPhotosFor("Patios", [], 6).filter(noPool)[0];
+  const used = hero ? [hero.src] : [];
+  const strip = ["Patios", "Retaining Walls", "Outdoor Kitchens", "Fire Pits", "Stone Steps", "Walkways"]
+    .flatMap((t) => projectPhotosFor(t, used, 6).filter(noPool).slice(0, 2))
+    .filter((img, i, all) => all.findIndex((x) => x.src === img.src) === i)
+    .slice(0, 8);
+  const reading = THANK_YOU_POSTS.map((p) => posts.find((x) => x.path === p)).filter((p): p is PostLite => Boolean(p));
+  const reviews = homeReviewsSection();
+  return (
+    <>
+      <section data-hero="dark" className="relative isolate flex min-h-[max(520px,min(72svh,760px))] items-end overflow-hidden bg-basalt pt-20 text-white">
+        {hero && (
+          <div className="absolute inset-0 -z-10">
+            <Img image={hero} fill preload fetchPriority="high" quality={65} sizes="100vw" className="object-cover" />
+          </div>
+        )}
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-basalt/90 via-basalt/50 to-basalt/20" aria-hidden="true" />
+        <div className="container-x grid w-full gap-10 pb-16 sm:pb-20 lg:grid-cols-12 lg:items-end lg:pb-24">
+          <div className="lg:col-span-8">
+            <Mascot className="hero-mascot mb-6 h-16 w-auto text-white drop-shadow-[0_8px_24px_rgb(0_0_0/0.45)] sm:h-20" />
+            <HeroHeadings heads={heads.length ? heads : [{ _type: "hdg", _key: "h1", level: 1, text: page.title }]} dark />
+            <span className="hero-fade mt-7 block h-px w-16 bg-white/50" aria-hidden="true" />
+            <p className="hero-fade mt-7 max-w-xl text-[1.0625rem] leading-[1.8] text-white/85">We have your request and will reach out to talk through your project.</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="theme-light bg-mist">
+        <ProcessSteps head={<h2 className="h-xl text-ink">What happens next</h2>} steps={THANK_YOU_STEPS} />
+      </section>
+
+      {/* The call band (as the closing section): the tel: link fires phone_call_click */}
+      <section className="relative isolate overflow-hidden bg-lime text-coal">
+        <div className="container-x py-20 text-center sm:py-28">
+          <h2 className="h-display mx-auto max-w-[18ch] text-coal">Need us sooner?</h2>
+          <div className="mt-10 flex justify-center">
+            <a href={`tel:${settings.phoneE164}`} className="btn bg-coal !h-16 !gap-3 !px-9 !text-[15px] text-white hover:bg-ink-700 sm:!h-[4.5rem] sm:!px-12 sm:!text-[17px]">
+              <Icon name="phone" className="h-5 w-5" />Call {settings.phone}
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {strip.length >= 6 && (
+        <section className="bg-surface py-24 sm:py-32">
+          <div className="container-x">
+            <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
+              <h2 className="h-xl text-ink">Recent projects</h2>
+              <Link href="/gallery/" className="link-arrow">See the gallery <Icon name="arrow" className="h-3.5 w-3.5" /></Link>
+            </div>
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+              {strip.map((img) => (
+                <Link key={img.src} href="/gallery/" className="group relative block aspect-[4/3] overflow-hidden rounded-[18px] bg-mist">
+                  <Img image={img} fill loading="lazy" sizes="(min-width: 1024px) 300px, 50vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {reviews && <MotionSections sections={[{ ...reviews, _key: "ty-reviews", anchor: undefined }]} settings={settings} pick={createPicker([])} />}
+
+      {reading.length > 0 && (
+        <section className="bg-paper py-24 sm:py-32">
+          <div className="container-x">
+            <h2 className="h-xl mb-12 text-ink">While you wait</h2>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{reading.map((p) => <PostCard key={p.path} post={p} level={3} />)}</div>
+          </div>
+        </section>
+      )}
+    </>
   );
 }
