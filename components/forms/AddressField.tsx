@@ -109,10 +109,10 @@ export function AddressField({ id, name, required, placeholder, className, dark 
         className={className}
       />
       {open && items.length > 0 && (
-        <ul id={listId} role="listbox" className={`absolute left-0 right-0 top-full z-20 mt-1 overflow-hidden rounded-xl py-1 shadow-[0_18px_40px_-18px_rgb(0_0_0/0.45)] ring-1 ${dark ? "bg-[#1b211d] text-white ring-white/15" : "bg-[#ffffff] text-ink ring-line"}`}>
+        <ul id={listId} role="listbox" className={`absolute left-0 right-0 top-full z-20 mt-1 overflow-hidden rounded-xl py-1 shadow-[0_18px_40px_-18px_rgb(0_0_0/0.45)] ring-1 ${dark ? "!bg-[#1b211d] !text-[#ffffff] ring-white/15" : "!bg-[#ffffff] !text-[#1a1f1c] ring-black/10"}`}>
           {items.map((s, i) => (
             <li key={s.id} id={`${listId}-${i}`} role="option" aria-selected={i === active}>
-              <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => choose(s)} onMouseEnter={() => setActive(i)} className={`flex w-full items-start gap-3 px-4 py-2.5 text-left text-[14.5px] leading-snug ${i === active ? (dark ? "bg-white/10" : "bg-mist") : ""}`}>
+              <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => choose(s)} onMouseEnter={() => setActive(i)} className={`flex w-full items-start gap-3 px-4 py-2.5 text-left text-[14.5px] leading-snug ${i === active ? (dark ? "!bg-[#ffffff]/10" : "!bg-[#eef1ec]") : ""}`}>
                 <svg viewBox="0 0 24 24" className="mt-0.5 h-4 w-4 shrink-0 text-lime-ink" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>
                 <span>{s.text}</span>
               </button>
