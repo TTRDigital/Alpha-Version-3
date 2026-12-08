@@ -6,8 +6,12 @@ import { ga4Event } from "@/lib/ga4";
 
 const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID?.trim() || "GTM-PNTJLP8M";
 const TTR_SITE_KEY = process.env.NEXT_PUBLIC_TTR_SITE_KEY?.trim() || "";
-/** The TTR OS tracker script's own ID (its address), which is not the site key: the key goes in data-site. From TTR. */
-const TTR_SCRIPT_ID = process.env.NEXT_PUBLIC_TTR_SCRIPT_ID?.trim() || "";
+/**
+ * The TTR OS tracker script's version (its address, /api/site/script/<version>: the first 12 hex of the script's
+ * sha256; an older version still gets today's script). Not secret and the same for every site; the per-site value is
+ * the site key, which goes in data-site. NEXT_PUBLIC_TTR_SCRIPT_ID only overrides it.
+ */
+const TTR_SCRIPT_ID = process.env.NEXT_PUBLIC_TTR_SCRIPT_ID?.trim() || "5a23a7758595";
 const TTR_OS_URL = (process.env.NEXT_PUBLIC_TTR_OS_URL?.trim() || "https://portal.ttrdigitalmarketing.com").replace(/\/$/, "");
 /** Staging and previews do not send analytics unless this is set to 1 (so test visits do not count). */
 const ON_STAGING = process.env.NEXT_PUBLIC_TRACKING_ON_STAGING === "1";
