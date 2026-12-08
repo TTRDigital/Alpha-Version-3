@@ -20,7 +20,15 @@ export function Header({ settings, navPhotos = {} }: Props) {
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
   const [lastPath, setLastPath] = useState(pathname);
-  if (pathname !== lastPath) { setLastPath(pathname); setOpen(false); }
+  // The desktop dropdowns open on hover and keyboard focus. After a click (and on a page change) they
+  // close at once and stay closed until the pointer leaves the menu, so a chosen page is not hidden by it.
+  const [dismissed, setDismissed] = useState(false);
+  if (pathname !== lastPath) { setLastPath(pathname); setOpen(false); setDismissed(true); }
+  const choose = (e: React.MouseEvent) => {
+    if (!(e.target as HTMLElement).closest("a")) return;
+    setDismissed(true);
+    (document.activeElement as HTMLElement | null)?.blur?.();
+  };
 
   const [heroDark, setHeroDark] = useState(false);
   useEffect(() => {
@@ -57,14 +65,14 @@ export function Header({ settings, navPhotos = {} }: Props) {
 
           <nav className="hidden items-center gap-6 xl:flex" aria-label="Main">
             {settings.headerNav.map((item) => (
-              <div key={item.label} className="group relative">
+              <div key={item.label} className="group relative" onMouseEnter={() => setDismissed(false)} onMouseLeave={() => setDismissed(false)}>
                 {item.href === "#" ? (
                   <button type="button" className={navCls(isActive(item, pathname), over)} aria-haspopup="true">{item.label}<Chevron /></button>
                 ) : (
                   <Link href={item.href} className={navCls(isActive(item, pathname), over)}>{item.label}{item.children?.length ? <Chevron /> : null}</Link>
                 )}
                 {!!item.children?.length && (
-                  <div className="invisible absolute left-1/2 top-full z-50 -translate-x-1/2 pt-4 opacity-0 transition-opacity duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                  <div onClick={choose} className={`invisible absolute left-1/2 top-full z-50 -translate-x-1/2 pt-4 opacity-0 transition-opacity duration-200 ${dismissed ? "" : "group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100"}`}>
                     {item.children.some((c) => navPhotos[c.href]) ? (
                       /* Services: a white panel of photo tiles, one per service */
                       <div className={`grid gap-1 rounded-[22px] bg-white p-3 shadow-[0_30px_60px_-20px_rgb(0_0_0/0.45)] ring-1 ring-black/10 ${item.children.length > 4 ? "w-[760px] grid-cols-3" : "w-[520px] grid-cols-2"}`}>

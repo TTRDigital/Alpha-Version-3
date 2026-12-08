@@ -3,7 +3,6 @@ import { Footer } from "@/components/site/Footer";
 import { MobileBar } from "@/components/site/MobileBar";
 import { Tracking } from "@/components/site/Tracking";
 import { MotionRoot } from "@/components/motion/MotionRoot";
-import { Cursor } from "@/components/motion/Cursor";
 import { QuoteProvider } from "@/components/forms/QuoteDialog";
 import { JsonLd } from "@/components/blocks/JsonLd";
 import { getSettings } from "@/lib/content";
@@ -28,7 +27,6 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <JsonLd data={businessJsonLd(settings)} />
       <Tracking />
       <MotionRoot />
-      <Cursor />
     </QuoteProvider>
   );
 }

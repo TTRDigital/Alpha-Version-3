@@ -3,13 +3,7 @@ import Image from "next/image";
 import type { SiteSettings } from "@/lib/types";
 import { Icon } from "@/components/ui/Icon";
 
-const DAY = (d: string) => d.slice(0, 3);
-const time = (t: string) => {
-  const [h, m] = t.split(":").map(Number);
-  return `${((h + 11) % 12) + 1}${m ? `:${String(m).padStart(2, "0")}` : ""} ${h < 12 ? "AM" : "PM"}`;
-};
-
-/** Footer: the live footer menu, contact details (town and ZIP only), hours and legal links. */
+/** Footer: the live footer menu, contact details (town and ZIP only) and legal links. */
 export function Footer({ settings }: { settings: SiteSettings }) {
   const logo = settings.logoLight ?? { src: "/images/brand/logo-light.webp", alt: settings.businessName, width: 420, height: 56 };
   return (
@@ -39,16 +33,6 @@ export function Footer({ settings }: { settings: SiteSettings }) {
               <li><Link href="/blog/" className="hover:text-white">Blog</Link></li>
             </ul>
           </nav>
-          <div className="text-[15px] text-white/70 lg:col-span-3">
-            <ul className="grid gap-3">
-              {settings.hours.map((h) => (
-                <li key={h.days.join()} className="flex justify-between gap-6 border-b border-white/10 pb-3">
-                  <span>{h.days.length > 2 ? `${DAY(h.days[0])}–${DAY(h.days[h.days.length - 1])}` : h.days.map(DAY).join(", ")}</span>
-                  <span className="text-white">{time(h.opens)} – {time(h.closes)}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
         </div>
       </div>
       {/* Giant wordmark */}

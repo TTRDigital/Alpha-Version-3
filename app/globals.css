@@ -220,13 +220,7 @@ html.lenis, html.lenis body { height: auto; }
 @media (min-height: 560px) { .stack-item { position: sticky; top: calc(var(--top) + var(--i) * var(--step)); } }
 @media (max-height: 559px) { .stack-card { height: auto; min-height: 320px; } }
 
-/* ---------- Second Version: cursor, grain, photo unveil ---------- */
-.cursor-dot, .cursor-ring { position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none; opacity: 0; transition: opacity 0.3s; }
-.cursor-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 9999px; background: var(--color-lime); }
-.cursor-ring { width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 9999px; border: 1px solid rgb(239 234 223 / 0.45); transition: opacity 0.3s, width 0.35s, height 0.35s, margin 0.35s, background-color 0.35s, border-color 0.35s; }
-.cursor-ring[data-state="link"] { width: 56px; height: 56px; margin: -28px 0 0 -28px; border: 1.5px solid var(--color-lime); background: rgb(50 205 50 / 0.12); }
-.cursor-ring[data-state="photo"] { width: 96px; height: 96px; margin: -48px 0 0 -48px; border-color: var(--color-lime); }
-.has-cursor .btn-primary, .has-cursor .btn-outline, .has-cursor .btn-outline-light, .has-cursor .btn-light { transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.2s, color 0.2s, box-shadow 0.2s; }
+/* ---------- Second Version: grain, photo unveil ---------- */
 
 /* Film grain over the whole site (light) */
 body::after { content: ""; position: fixed; inset: -50%; z-index: 90; pointer-events: none; opacity: 0.06; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); animation: grain 1.2s steps(6) infinite; }

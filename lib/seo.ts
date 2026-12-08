@@ -59,7 +59,6 @@ export function businessJsonLd(s: SiteSettings) {
     telephone: s.phoneE164,
     ...(s.email ? { email: s.email } : {}),
     address: { "@type": "PostalAddress", addressLocality: s.locality, addressRegion: s.region, postalCode: s.postalCode, addressCountry: "US" },
-    openingHoursSpecification: s.hours.map((h) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: h.days, opens: h.opens, closes: h.closes })),
     areaServed: s.areaServed.map((name) => ({ "@type": /County/.test(name) ? "AdministrativeArea" : "City", name })),
     sameAs: s.socials.map((x) => x.href),
   };
