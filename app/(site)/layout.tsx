@@ -8,6 +8,7 @@ import { JsonLd } from "@/components/blocks/JsonLd";
 import { getSettings } from "@/lib/content";
 import { businessJsonLd, organizationJsonLd, websiteJsonLd } from "@/lib/seo";
 import { createPicker } from "@/lib/photos";
+import { EARLY_QUOTE_SCRIPT } from "@/lib/early-quote";
 import type { Img } from "@/lib/types";
 
 /** Public site chrome: header, footer, quote pop-up, sticky mobile bar, tracking, the TTR edit bar and business schema. */
@@ -19,6 +20,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   for (const item of settings.headerNav) for (const c of item.children || []) { const img = pick(c.label); if (img) navPhotos[c.href] = img; }
   return (
     <QuoteProvider forms={settings.forms} heading={settings.popupHeading}>
+      {/* Remembers a "Free Quote" tap made before the scripts load; the pop-up opens it when ready */}
+      <script dangerouslySetInnerHTML={{ __html: EARLY_QUOTE_SCRIPT }} />
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-lime focus:px-4 focus:py-2 focus:font-medium">Skip to content</a>
       <Header settings={{ businessName: settings.businessName, phone: settings.phone, phoneE164: settings.phoneE164, headerNav: settings.headerNav, headerCta: settings.headerCta, logo: settings.logo, logoLight: settings.logoLight }} navPhotos={navPhotos} />
       <main id="main">{children}</main>
