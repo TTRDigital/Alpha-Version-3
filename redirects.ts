@@ -1,4 +1,5 @@
 import wordpress from "./content/redirects.json" with { type: "json" };
+import uploads from "./content/upload-redirects.json" with { type: "json" };
 
 /**
  * 301 redirects carried over from WordPress: the redirects the live site
@@ -29,12 +30,27 @@ const moved: Row[] = [
   { source: "/testimonials/", destination: "/reviews/" },
   { source: "/comments/feed/", destination: "/feed/" },
   { source: "/blog/feed/", destination: "/feed/" },
+  // WordPress archive feeds and later pages of the lists (linked from the live site; the new lists show every post on one page)
+  ...["grok", "kia", "ryan", "sebastian", "ttrdigital"].flatMap((a) => [
+    { source: `/author/${a}/feed/`, destination: "/feed/" },
+    { source: `/author/${a}/page/:n/`, destination: `/author/${a}/` },
+  ]),
+  ...["blog", "uncategorized"].flatMap((c) => [
+    { source: `/category/${c}/feed/`, destination: "/feed/" },
+    { source: `/category/${c}/page/:n/`, destination: `/category/${c}/` },
+  ]),
+  { source: "/blog/page/:n/", destination: "/blog/" },
   // The old CMS address
   { source: "/cms/", destination: "/studio/" },
   { source: "/cms/:path*", destination: "/studio/" },
 ];
 
-export const redirectRows: Row[] = [...moved, ...(wordpress as Row[])];
+/**
+ * Old WordPress image addresses (/wp-content/uploads/…, including the optimised .webp copies) sent to the same
+ * photo on the new site, so image search results and links to the photos keep working. Built from
+ * docs/media-inventory.json and a crawl of the live site (Dec 8, 2026).
+ */
+export const redirectRows: Row[] = [...moved, ...(wordpress as Row[]), ...(uploads as Row[])];
 
 export const redirects = redirectRows.map((r) => ({
   source: r.source,

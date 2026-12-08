@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { fallbackPages, fallbackSettings } from "../content/site.ts";
 import { redirects } from "../redirects.ts";
 
@@ -41,7 +42,8 @@ test("redirects: one hop, never away from a live page, always to a live page", (
   for (const r of redirects) {
     if (!r.has) assert.ok(!paths.has(r.source), `live page redirected: ${r.source}`);
     const dest = r.destination.split("?")[0];
-    assert.ok(paths.has(dest) || extra.has(dest), `${r.source} -> ${dest} is not a live page`);
+    const file = /^\/(images|og)\//.test(dest) && existsSync(new URL(`../public${dest}`, import.meta.url));
+    assert.ok(paths.has(dest) || extra.has(dest) || file, `${r.source} -> ${dest} is not a live page or file`);
     if (!r.has) assert.ok(!redirects.some((x) => x.source === dest && !x.has), `chain at ${r.source}`);
   }
 });

@@ -10,7 +10,7 @@ import { businessJsonLd } from "@/lib/seo";
 import { createPicker } from "@/lib/photos";
 import type { Img } from "@/lib/types";
 
-/** Public site chrome: header, footer, quote pop-up, sticky mobile bar, tracking and business schema. */
+/** Public site chrome: header, footer, quote pop-up, sticky mobile bar, tracking, the TTR edit bar and business schema. */
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const settings = await getSettings();
   // A small job photo for a menu item only when its name says what the photo shows
@@ -26,6 +26,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <MobileBar phoneE164={settings.phoneE164} ctaLabel={settings.headerCta.label} formKey={settings.headerCta.formKey} />
       <JsonLd data={businessJsonLd(settings)} />
       <Tracking />
+      {/* TTR edit bar (SOP site-move): does nothing without the client's private edit link. Public pages only, not /studio. */}
+      <script src="https://portal.ttrdigitalmarketing.com/api/site/edit/bar" async />
       <MotionRoot />
     </QuoteProvider>
   );
