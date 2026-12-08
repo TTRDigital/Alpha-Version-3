@@ -155,15 +155,15 @@ function Services({ list, settings, pick, grid = false }: { list: Section[]; set
   );
 }
 
-/* ---------- 3. process: the step in view lights up, a pinned card shows where you are ---------- */
-function ProcessRail({ s, settings, pick }: { s: Section; settings: SiteSettings; pick: Picker }) {
+/* ---------- 3. process: the step in view lights up, a pinned card with the wolf shows where you are ---------- */
+function ProcessRail({ s, settings }: { s: Section; settings: SiteSettings }) {
   const { heads } = leadingHeads(s.atoms);
   const steps = s.atoms.filter((a): a is BoxAtom => a._type === "box" && !isPhoneBox(a));
   const rest = s.atoms.filter((a) => !heads.includes(a as HeadingAtom) && !steps.includes(a as BoxAtom) && a._type !== "img");
   const head = <><Heads heads={heads} className="h-xl text-ink" />{rest.length > 0 && <div className="mx-auto mt-6 max-w-2xl text-muted"><Extras atoms={rest} settings={settings} /></div>}</>;
   return (
     <section id={s.anchor} className="theme-light bg-mist">
-      <ProcessSteps head={head} steps={steps.map((b) => ({ key: b._key, title: b.title || "", text: b.text, body: b.body?.length ? <RichText value={b.body} plain /> : undefined, img: pick(b.title || "") || overridePhoto(b.title || "") }))} />
+      <ProcessSteps head={head} steps={steps.map((b) => ({ key: b._key, title: b.title || "", text: b.text, body: b.body?.length ? <RichText value={b.body} plain /> : undefined }))} />
     </section>
   );
 }
@@ -409,7 +409,7 @@ export function MotionSections({ sections: input, settings, pick, topic = "", cl
       const list = [s];
       while (i + 1 < sections.length && layouts[i + 1] === layout) list.push(sections[++i]);
       out.push(<Services key={s._key} list={list} settings={settings} pick={pick} grid={!home} />);
-    } else if (layout === "stack") out.push(<ProcessRail key={s._key} s={s} settings={settings} pick={pick} />);
+    } else if (layout === "stack") out.push(<ProcessRail key={s._key} s={s} settings={settings} />);
     else if (layout === "tiles") {
       const turn = whyTurn++;
       if (!hasCards && turn === 0) out.push(<Services key={s._key} list={[s]} settings={settings} pick={pick} grid={!home} />);
