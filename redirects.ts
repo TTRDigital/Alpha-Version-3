@@ -40,6 +40,18 @@ const moved: Row[] = [
     { source: `/category/${c}/page/:n/`, destination: `/category/${c}/` },
   ]),
   { source: "/blog/page/:n/", destination: "/blog/" },
+  // Nested WordPress addresses found by the TTR OS site-move check (Dec 8; Search Console and crawl), one hop each
+  { source: "/masonry/pool-builders-south-connecticut/", destination: "/pool-builders-south-connecticut/" },
+  { source: "/masonry/retaining-walls-connecticut/", destination: "/retaining-walls-connecticut/" },
+  { source: "/masonry/retaining-walls-connecticut/stone/", destination: "/stone/" },
+  { source: "/masonry/retaining-walls-connecticut/wall-block/", destination: "/wall-block/" },
+  { source: "/masonry/deck-builders/", destination: "/deck-builders-connecticut/" },
+  { source: "/masonry/deck-builders-connecticut/", destination: "/deck-builders-connecticut/" },
+  { source: "/masonry/repairs-maintenance-connecticut/", destination: "/repairs-maintenance-connecticut/" },
+  { source: "/masonry/walkway-patio-connecticut/", destination: "/walkway-patio-connecticut/" },
+  { source: "/chimney-installation-and-repair/", destination: "/chimney-installation-and-repair-connecticut/" },
+  // An old stock photo of a stone wall (not carried over): Alpha's own stone retaining wall photo instead
+  { source: "/wp-content/uploads/2025/06/stone-walls-image-3.jpg", destination: "/images/site/2026-07-retaining-wall-0282.webp" },
   // Retired off-topic posts (content/site.ts retiredPages)
   { source: "/uncategorized/how-do-i-automation-my-facebook-ad/", destination: "/blog/" },
   { source: "/uncategorized/n8n-vs-make-com-in-2023/", destination: "/blog/" },
