@@ -18,7 +18,8 @@ export function HorizontalGallery({ images, head }: { images: ImgT[]; head: Reac
             <Carousel label="Project photos" dark slideClass="w-[86%] sm:w-[64%] lg:w-[56%]">
               {images.map((im, i) => (
                 <figure key={`${im.src}-${i}`} className="relative aspect-[16/10] overflow-hidden rounded-[24px] bg-surface">
-                  <PhotoButton image={im} index={i} eager={i < 2} sizes="(min-width: 1024px) 60vw, 86vw" />
+                  {/* Lazy: the strip is far down the page (eager photos were preloaded in the head, ahead of the banner) */}
+                  <PhotoButton image={im} index={i} sizes="(min-width: 1024px) 60vw, 86vw" />
                 </figure>
               ))}
             </Carousel>
