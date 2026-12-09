@@ -7,6 +7,11 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Every address keeps the live site's trailing slash.
   trailingSlash: true,
+  experimental: {
+    // The site's CSS (~20 KB compressed) goes in the page itself instead of separate files the browser must fetch
+    // before it can paint anything (PageSpeed: "render-blocking resources").
+    inlineCss: true,
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     qualities: [65, 75, 85, 90],
