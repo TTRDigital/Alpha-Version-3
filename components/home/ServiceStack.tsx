@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Img as ImgT } from "@/lib/types";
 import { Img } from "@/components/ui/Img";
+import { EagerAfterLoad } from "@/components/ui/EagerAfterLoad";
 
 export type StackItem = { key: string; title: string; text?: string; body?: React.ReactNode; href?: string; img?: ImgT | null };
 export type StackGroup = { key: string; heading: React.ReactNode; intro?: React.ReactNode; buttons?: React.ReactNode; items: StackItem[]; photo?: ImgT | null };
@@ -14,6 +15,7 @@ export type StackGroup = { key: string; heading: React.ReactNode; intro?: React.
 export function ServiceStack({ groups }: { groups: StackGroup[] }) {
   return (
     <div className="grid gap-24 py-24 sm:py-32">
+      <EagerAfterLoad />
       {groups.map((g) => (
         <div key={g.key} className="container-x">
           <div className="grid gap-6 lg:grid-cols-12 lg:items-start lg:gap-12">
@@ -30,8 +32,9 @@ export function ServiceStack({ groups }: { groups: StackGroup[] }) {
                 <li key={it.key} className="stack-item" style={{ "--i": i } as React.CSSProperties}>
                   {it.img ? (
                     <article className="stack-card relative isolate flex flex-col justify-start overflow-hidden rounded-[26px] bg-basalt text-white shadow-[0_-20px_50px_-30px_rgb(16_20_24/0.55),0_30px_60px_-34px_rgb(16_20_24/0.6)] ring-1 ring-white/10">
-                      {/* Not lazy: Safari does not lazy-load reliably inside pinned cards */}
-                      <Img image={it.img} fill loading="eager" fetchPriority="low" sizes="(min-width: 1280px) 1200px, 100vw" className="-z-20 object-cover" />
+                      {/* Fetched as soon as the page has loaded (Safari does not lazy-load reliably inside pinned cards),
+                          but not before, so they never slow down the banner */}
+                      <Img image={it.img} fill loading="lazy" data-eager-after-load="" fetchPriority="low" sizes="(min-width: 1280px) 1200px, 100vw" className="-z-20 object-cover" />
                       <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#121619]/95 via-[#121619]/55 to-transparent lg:bg-gradient-to-r lg:from-[#121619]/92 lg:via-[#121619]/55 lg:to-[#121619]/10" aria-hidden="true" />
                       <CardBody it={it} dark />
                     </article>
