@@ -37,7 +37,8 @@ export function GalleryFilter({ images }: { images: ImgT[] }) {
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5">
         {images.map((im, i) => (
           <figure key={`${im.src}-${i}`} className={`media relative aspect-[4/3] ${tab === "All" || tabOf(im) === tab ? "" : "hidden"}`}>
-            <PhotoButton image={im} index={shown.indexOf(im)} open={open} sizes="(min-width: 1280px) 400px, (min-width: 768px) 33vw, 50vw" />
+            {/* The top row is the first thing in view: those photos load first, not lazily */}
+            <PhotoButton image={im} index={shown.indexOf(im)} open={open} high={i < 2} eager={i < 6} sizes="(min-width: 1280px) 400px, (min-width: 768px) 33vw, 50vw" />
           </figure>
         ))}
       </div>
