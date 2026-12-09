@@ -16,12 +16,12 @@ export function Openable({ images, children }: { images: ImgT[]; children: React
   return <OpenCtx.Provider value={open}>{children}{box}</OpenCtx.Provider>;
 }
 
-export function PhotoButton({ image, index, open: given, sizes, className = "", eager = false }: { image: ImgT; index: number; open?: (i: number) => void; sizes: string; className?: string; eager?: boolean }) {
+export function PhotoButton({ image, index, open: given, sizes, className = "", eager = false, high = false }: { image: ImgT; index: number; open?: (i: number) => void; sizes: string; className?: string; eager?: boolean; /** The page's main picture (first in view): fetched first */ high?: boolean }) {
   const ctx = useContext(OpenCtx);
   const open = given ?? ctx;
   return (
     <button type="button" onClick={() => open?.(index)} className={`group block h-full w-full cursor-zoom-in text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime ${className}`} aria-label={`Open photo: ${image.alt || "project photo"}`}>
-      <Img image={image} fill loading={eager ? "eager" : "lazy"} fetchPriority={eager ? undefined : "low"} sizes={sizes} className="object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.04]" />
+      <Img image={image} fill loading={eager || high ? "eager" : "lazy"} fetchPriority={high ? "high" : eager ? undefined : "low"} sizes={sizes} className="object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.04]" />
     </button>
   );
 }

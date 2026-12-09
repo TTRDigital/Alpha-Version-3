@@ -10,7 +10,8 @@ type Props = Omit<ImageProps, "src" | "alt" | "width" | "height"> & {
 };
 
 /** next/image wrapper that accepts a local or Sanity image. */
-export function Img({ image: given, fill, className, style, sizes, quality = 85, ...rest }: Props) {
+/** Default quality 75 (Next.js default): PageSpeed flags 85 as under-compressed; the banners use 65 and say so. */
+export function Img({ image: given, fill, className, style, sizes, quality = 75, ...rest }: Props) {
   const c = cropped(given.src);
   const image = c ? { ...given, ...c } : given;
   const pos = objectPosition(image);

@@ -10,6 +10,7 @@ import { businessJsonLd, organizationJsonLd, websiteJsonLd } from "@/lib/seo";
 import { createPicker } from "@/lib/photos";
 import { EARLY_QUOTE_SCRIPT } from "@/lib/early-quote";
 import type { Img } from "@/lib/types";
+import Script from "next/script";
 
 /** Public site chrome: header, footer, quote pop-up, sticky mobile bar, tracking, the TTR edit bar and business schema. */
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
@@ -31,8 +32,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <JsonLd data={websiteJsonLd(settings)} />
       <JsonLd data={businessJsonLd(settings)} />
       <Tracking />
-      {/* TTR edit bar (SOP site-move): does nothing without the client's private edit link. Public pages only, not /studio. */}
-      <script src="https://portal.ttrdigitalmarketing.com/api/site/edit/bar" async />
+      {/* TTR edit bar (SOP site-move): does nothing without the client's private edit link. Public pages only, not /studio.
+          Loaded once the page has loaded and the browser is idle, so it never competes with the first view. */}
+      <Script src="https://portal.ttrdigitalmarketing.com/api/site/edit/bar" strategy="lazyOnload" />
       <MotionRoot />
     </QuoteProvider>
   );
