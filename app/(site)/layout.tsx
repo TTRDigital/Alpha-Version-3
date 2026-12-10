@@ -11,6 +11,8 @@ import { createPicker } from "@/lib/photos";
 import { EARLY_QUOTE_SCRIPT } from "@/lib/early-quote";
 import type { Img } from "@/lib/types";
 import Script from "next/script";
+import { PreviewBanner } from "@/components/preview/PreviewBanner";
+import { ReviewBar } from "@/components/preview/ReviewBar";
 
 /** Public site chrome: header, footer, quote pop-up, sticky mobile bar, tracking, the TTR edit bar and business schema. */
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
@@ -36,6 +38,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           Loaded once the page has loaded and the browser is idle, so it never competes with the first view. */}
       <Script src="https://portal.ttrdigitalmarketing.com/api/site/edit/bar" strategy="lazyOnload" />
       <MotionRoot />
+      <PreviewBanner />
+      <ReviewBar />
     </QuoteProvider>
   );
 }
