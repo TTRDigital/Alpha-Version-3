@@ -58,6 +58,12 @@ export async function deliverLead(lead: Lead) {
   const address = pick(f, /address/i);
   const zip = pick(f, /zip|postal/i);
   const service = pick(f, /service/i);
+  const details = pick(f, /describe|details|message|comments?$/i);
+  const consent = pick(f, /consent|field_cbc4188/i) || f.field_cbc4188 || "";
+  const budget = pick(f, /budget/i);
+  // Every answer also goes out under a plain key (describe_your_project, estimated_budget), so a
+  // webhook mapping can pick any of them without reading inside the nested labels object
+  const flat = Object.fromEntries(Object.entries(f).map(([k, v]) => [k.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, ""), v]));
   const [first, ...rest] = name.trim().split(/\s+/);
   const tasks: Promise<void>[] = [];
 
@@ -68,6 +74,7 @@ export async function deliverLead(lead: Lead) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          ...flat,
           source: "Website form",
           form: lead.form,
           tags: ["website-lead", ...(lead.tag ? [lead.tag] : [])],
@@ -81,6 +88,9 @@ export async function deliverLead(lead: Lead) {
           address,
           postal_code: zip,
           service_needed: service,
+          project_details: details,
+          budget,
+          sms_consent: consent ? "yes" : "no",
           page_url: lead.page,
           fields: f,
         }),
