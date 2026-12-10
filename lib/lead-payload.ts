@@ -38,7 +38,12 @@ export function ghlPayload(lead: Lead, now = new Date()) {
   const [first, ...rest] = name.trim().split(/\s+/);
   const a = lead.attribution || {};
   const test = isTestLead(name);
+  const message = pick(f, /message|details|describe/i);
+  // Every answer also goes out under a plain key made from its label (describe_your_project,
+  // estimated_budget, project_address), so a webhook mapping can pick any answer by name
+  const flat = Object.fromEntries(Object.entries(f).filter(([k]) => k.trim()).map(([k, v]) => [k.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, ""), v]));
   return {
+    ...flat,
     source: "Website form",
     form: lead.form,
     tags: ["website-lead", ...(lead.tag ? [lead.tag] : []), ...(test ? ["ttr-test"] : [])],
@@ -55,7 +60,9 @@ export function ghlPayload(lead: Lead, now = new Date()) {
     service_needed: pick(f, /service/i),
     budget: pick(f, /budget/i),
     sms_consent: lead.smsConsent ? "yes" : "no",
-    message: pick(f, /message|details|describe/i),
+    message,
+    project_details: message,
+    description: message,
     page_url: lead.page,
     landing_url: a.landing_url || "",
     referrer: a.referrer || "",
