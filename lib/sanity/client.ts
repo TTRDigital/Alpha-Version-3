@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient, type QueryParams } from "next-sanity";
 import { apiVersion, dataset, projectId, sanityConfigured } from "@/sanity/env";
+import { isPreview } from "@/lib/preview";
 
 /** Cache tag every CMS read carries; the publish webhook revalidates it. */
 export const CONTENT_TAG = "content";
@@ -21,6 +22,12 @@ export const client = sanityConfigured
     })
   : null;
 
+/** Reads drafts too, for a TTR OS draft preview only (lib/preview.ts). Needs the Viewer token. Never cached. */
+const previewClient =
+  sanityConfigured && token
+    ? createClient({ projectId, dataset, apiVersion, useCdn: false, token, perspective: "drafts", stega: false })
+    : null;
+
 /** Hard limit on how long a page build waits for Sanity before using the built-in copy. */
 const TIMEOUT_MS = 8000;
 
@@ -31,10 +38,14 @@ const TIMEOUT_MS = 8000;
 export async function sanityFetch<T>(query: string, params: QueryParams = {}): Promise<T | undefined> {
   if (!client) return undefined;
   try {
-    const result = await client.fetch<T>(query, params, {
-      next: { revalidate: CONTENT_REVALIDATE, tags: [CONTENT_TAG] },
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
+    // A signed TTR OS preview link turns on draft mode: read the drafts, fresh. Everyone else gets published content.
+    const draft = previewClient && (await isPreview());
+    const result = draft
+      ? await previewClient.fetch<T>(query, params, { cache: "no-store", signal: AbortSignal.timeout(TIMEOUT_MS) })
+      : await client.fetch<T>(query, params, {
+          next: { revalidate: CONTENT_REVALIDATE, tags: [CONTENT_TAG] },
+          signal: AbortSignal.timeout(TIMEOUT_MS),
+        });
     return result ?? undefined;
   } catch (err) {
     console.warn(`[sanity] query failed, using built-in content: ${(err as Error).message}`);

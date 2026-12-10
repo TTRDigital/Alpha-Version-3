@@ -40,6 +40,12 @@ const nextConfig: NextConfig = {
         missing: [{ type: "host", value: PRODUCTION_HOST }],
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
+      // A draft preview (TTR OS signed link, Next.js draft mode cookie) is never indexed, even on the real domain.
+      {
+        source: "/:path*",
+        has: [{ type: "cookie", key: "__prerender_bypass" }],
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
     ];
   },
   // The season-end ad page is one static file in public/patios-walkways/. Serve it at the folder address.
