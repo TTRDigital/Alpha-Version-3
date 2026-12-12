@@ -5,6 +5,8 @@ import * as q from "@/lib/sanity/queries";
 import { fallbackPages, fallbackSettings, NOINDEX, noindexPages, retiredPages, withNamedExpert } from "@/content/site";
 import type { Atom, BeforeAfterAtom, FormDef, Page, RichText, Section, SiteSettings } from "@/lib/types";
 import { quoteFields } from "@/lib/forms";
+import { contentPageToPage, isRenderable, type ContentPageDoc } from "@/lib/content-page";
+import { projectPhotosFor } from "@/lib/photos";
 import type { PortableTextBlock } from "@portabletext/react";
 
 /**
@@ -35,13 +37,21 @@ export const normalizePath = (p: string) => {
 /** Every page address: Sanity documents plus any built-in page Sanity does not have yet. */
 export const getAllPages = cache(async (): Promise<Light[]> => {
   const remote = (await sanityFetch<Light[]>(q.ALL_PAGES_QUERY)) || [];
-  const valid = remote.filter((p) => p.title && /^\/([a-z0-9-]+\/)*$/.test(p.path || "") && !retiredPages.includes(p.path));
+  const seen = new Set<string>();
+  // One entry per address (an engine page can share an address with an older Sanity page)
+  const valid = remote.filter((p) => p.title && /^\/([a-z0-9-]+\/)*$/.test(p.path || "") && !retiredPages.includes(p.path) && !seen.has(p.path) && seen.add(p.path));
   const have = new Set(valid.map((p) => p.path));
   return [...valid.map(robotsFor), ...fallbackPages.filter((p) => !have.has(p.path))];
 });
 
 export const getPage = cache(async (path: string): Promise<Page | undefined> => {
   const p = normalizePath(path);
+  // A page the TTR OS content engine wrote (in a signed preview: its draft) comes first, in the new design
+  const engine = await sanityFetch<ContentPageDoc | null>(q.CONTENT_PAGE_QUERY, { path: p });
+  if (isRenderable(engine) && !retiredPages.includes(p)) {
+    const page = contentPageToPage(engine, fallbackSettings.headerCta, projectPhotosFor(engine.h1, [], 1)[0] || projectPhotosFor("Patios", [], 1)[0]);
+    return withoutEmail(robotsFor(page));
+  }
   const remote = await sanityFetch<Page | null>(q.PAGE_QUERY, { path: p });
   const page = remote?.title && remote.sections?.length ? { ...remote, seo: stripNulls(remote.seo || {}) as Page["seo"] } : fallbackPages.find((x) => x.path === p);
   return page && withoutEmail(robotsFor(page));
