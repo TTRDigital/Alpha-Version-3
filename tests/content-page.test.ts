@@ -140,7 +140,7 @@ test("page addition on a blog post: the new H1 is the title, sections join the p
   assert.ok(at > 0);
   assert.deepEqual(body.slice(at + 2, at + 4).map((b) => b.listItem), ["bullet", "bullet"]);
   const next = body.slice(at + 4).find((b) => b.style === "h2");
-  assert.match(next?.children?.map((c) => c.text).join("") || "", /^Ready to find out/, "placed before the post's closing call to action");
+  assert.match(next?.children?.map((c) => c.text).join("") || "", /^Frequently asked questions/, "placed before the post's questions and closing call to action");
   const withText = body.filter((b) => (b.children || []).some((c) => (c.text || "").trim()));
   assert.match(withText[0].children?.map((c) => c.text).join("") || "", /^By Sebastian/, "the byline stays first");
   assert.equal(withText[1].children?.[0].text, "Lead. ", "the lead sentence opens the article's first paragraph");
@@ -189,4 +189,21 @@ test("firstSentence matches across bold and link spans (small backyard post), ke
   const keptMarks = out.filter((c) => c.text && tail.includes(c.text)).flatMap((c) => c.marks || []);
   assert.ok(keptMarks.length > 0, "links/bold after the sentence keep their marks");
   assert.equal(out.find((c) => c.text === "NEW APPROVED SENTENCE.")?.marks?.length, 0, "new words are plain text");
+});
+
+test("on a post, added sections go before its FAQ (patio installation cost: before 'Frequently Asked Questions', not before 'Conclusion')", async () => {
+  const { applyAddition } = await import("../lib/content-page.ts");
+  const { fallbackPages } = await import("../content/site.ts");
+  type B = { style?: string; children?: { text?: string }[] };
+  const h2s = (pg: { sections: { atoms: { _type: string }[] }[] }) => (pg.sections.flatMap((s) => s.atoms).filter((a) => a._type === "rt") as unknown as { body: B[] }[]).flatMap((a) => a.body).filter((b) => b.style === "h2").map((b) => (b.children || []).map((c) => c.text || "").join(""));
+  const base = fallbackPages.find((x) => x.path === "/blog/patio-installation-cost-connecticut-cost-guide/")!;
+  const heading = "What affects paver patios cost in Connecticut?";
+  const list = h2s(applyAddition(base, { _id: "a", sections: [{ _key: "d198e453", heading, body: p("Base depth, access and material.") }] }));
+  const at = list.indexOf(heading);
+  assert.equal(list[at + 1], "Frequently Asked Questions");
+  assert.equal(list[list.length - 1], "Conclusion");
+  // a post with a "Common questions …" section, and one with no questions section (closing call to action rule)
+  const fall = fallbackPages.find((x) => x.path === "/uncategorized/hardscape-upgrades-before-fall/")!;
+  const l2 = h2s(applyAddition(fall, { _id: "a", sections: [{ _key: "x", heading: "NEW", body: p("x") }] }));
+  assert.match(l2[l2.indexOf("NEW") + 1], /^Common questions/);
 });
