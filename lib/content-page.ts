@@ -132,7 +132,9 @@ export function applyAddition(page: Page, add: PageAdditionDoc): Page {
         body = body.map((b) => (done || !b.children ? b : { ...b, children: b.children.map((c) => (!done && typeof c.text === "string" && c.text.includes(from) ? ((done = true), { ...c, text: c.text.replace(from, to) }) : c)) }));
       }
       if (lead) {
-        const bi = body.findIndex((b) => b._type === "block" && b.children?.some((c) => (c.text || "").trim()));
+        // The first paragraph with words, past a post's italic byline ("By Sebastian Ullrich… Updated…")
+        const byline = (b: Block) => (b.children || []).every((c) => !(c.text || "").trim() || (c.marks || []).includes("em")) && /^\s*By\s/.test((b.children || []).map((c) => c.text || "").join(""));
+        const bi = body.findIndex((b) => b._type === "block" && b.children?.some((c) => (c.text || "").trim()) && !byline(b));
         if (bi >= 0) body = body.map((b, i) => (i === bi ? { ...b, children: [{ _type: "span", _key: "addition-lead", text: `${lead} `, marks: [] }, ...(b.children || [])] } : b));
       }
       sections[si].atoms[ai] = { ...atom, body: body as unknown as RichText };
