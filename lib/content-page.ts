@@ -192,13 +192,15 @@ export function applyAddition(page: Page, add: PageAdditionDoc): Page {
     const atoms = [...out.sections[last].atoms];
     const rt = atoms[rtAt];
     if (rt._type === "rt") {
-      // Before the post's closing call to action (its last H2 when that part is a few lines asking for a quote or call)
+      // Before the post's closing call to action (its last H2 when that part is a few lines asking for a quote or call)…
       const body = rt.body as unknown as { style?: string; listItem?: string; children?: { text?: string }[] }[];
       const lastH2 = body.map((b) => b.style).lastIndexOf("h2");
       const tail = lastH2 >= 0 ? body.slice(lastH2 + 1) : [];
       const tailText = tail.flatMap((b) => b.children || []).map((c) => c.text || "").join(" ");
       const closing = lastH2 > 0 && tail.length <= 3 && !tail.some((b) => b.listItem) && /quote|call|contact|estimate/i.test(tailText);
-      const at = closing ? lastH2 : body.length;
+      // …and before its questions section ("Frequently Asked Questions", "FAQs", "Common questions …"), as on pages
+      const faqAt = body.map((b, i) => (/^h[23]$/.test(b.style || "") && /^\s*(frequently asked questions|faqs?\b|common questions)/i.test((b.children || []).map((c) => c.text || "").join("")) ? i : -1)).filter((i) => i > 0).pop();
+      const at = faqAt ?? (closing ? lastH2 : body.length);
       atoms[rtAt] = { ...rt, body: [...body.slice(0, at), ...blocks, ...body.slice(at)] as unknown as RichText };
     }
     return { ...out, sections: out.sections.map((s, i) => (i === last ? { ...s, atoms } : s)) };
