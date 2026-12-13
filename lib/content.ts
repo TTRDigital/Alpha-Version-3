@@ -5,7 +5,7 @@ import * as q from "@/lib/sanity/queries";
 import { fallbackPages, fallbackSettings, NOINDEX, noindexPages, retiredPages, withNamedExpert } from "@/content/site";
 import type { Atom, BeforeAfterAtom, FormDef, Page, RichText, Section, SiteSettings } from "@/lib/types";
 import { quoteFields } from "@/lib/forms";
-import { contentPageToPage, isRenderable, type ContentPageDoc } from "@/lib/content-page";
+import { applyAddition, contentPageToPage, hasAddition, isRenderable, type ContentPageDoc, type PageAdditionDoc } from "@/lib/content-page";
 import { projectPhotosFor } from "@/lib/photos";
 import type { PortableTextBlock } from "@portabletext/react";
 
@@ -52,8 +52,10 @@ export const getPage = cache(async (path: string): Promise<Page | undefined> => 
     const page = contentPageToPage(engine, fallbackSettings.headerCta, projectPhotosFor(engine.h1, [], 1)[0] || projectPhotosFor("Patios", [], 1)[0]);
     return withoutEmail(robotsFor(page));
   }
-  const remote = await sanityFetch<Page | null>(q.PAGE_QUERY, { path: p });
-  const page = remote?.title && remote.sections?.length ? { ...remote, seo: stripNulls(remote.seo || {}) as Page["seo"] } : fallbackPages.find((x) => x.path === p);
+  const [remote, addition] = await Promise.all([sanityFetch<Page | null>(q.PAGE_QUERY, { path: p }), sanityFetch<PageAdditionDoc | null>(q.PAGE_ADDITION_QUERY, { path: p })]);
+  const own = remote?.title && remote.sections?.length ? { ...remote, seo: stripNulls(remote.seo || {}) as Page["seo"] } : fallbackPages.find((x) => x.path === p);
+  // An approved TTR OS change to this page (in a signed preview: its draft), on top of the page's own copy
+  const page = own && hasAddition(addition) ? applyAddition(own, addition) : own;
   return page && withoutEmail(robotsFor(page));
 });
 

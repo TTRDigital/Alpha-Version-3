@@ -42,6 +42,73 @@ export function isRenderable(doc: ContentPageDoc | null | undefined): doc is Con
   return hasText(doc.intro) || (doc.sections || []).some((s) => s?.heading?.trim() && (hasText(s.body) || (s.cards || []).length > 0));
 }
 
+type SectionDoc = NonNullable<ContentPageDoc["sections"]>[number];
+
+/** Engine sections (heading, text, bullets, photo, cards) → site sections. Sections without a heading are left out. */
+export function mapSections(list: SectionDoc[] | null | undefined, prefix = ""): Section[] {
+  const out: Section[] = [];
+  (list || []).forEach((s, i) => {
+    if (!s?.heading?.trim()) return;
+    const k = `${prefix}${s._key || `s${i}`}`;
+    const atoms: Atom[] = [{ _type: "hdg", _key: `${k}-h`, level: 2, text: s.heading.trim() }];
+    if (hasText(s.body)) atoms.push({ _type: "rt", _key: `${k}-t`, body: s.body });
+    const bullets = (s.bullets || []).map((b) => (b || "").trim()).filter(Boolean);
+    if (bullets.length) atoms.push({ _type: "list", _key: `${k}-l`, items: bullets.map((b, j) => ({ _key: `${k}-l${j}`, body: para(`${k}-l${j}b`, b) })) });
+    const photo = realPhoto(s.image);
+    if (photo) atoms.push({ _type: "img", _key: `${k}-i`, image: photo });
+    (s.cards || []).forEach((c, j) => {
+      if (!c?.title?.trim()) return;
+      atoms.push({ _type: "box", _key: `${prefix}${c._key || `${k}-c${j}`}`, title: c.title.trim(), text: c.text?.trim() || undefined, href: c.href?.trim() || undefined, image: realPhoto(c.image) });
+    });
+    if (atoms.length > 1) out.push({ _key: k, atoms });
+  });
+  return out;
+}
+
+/** An addition to a built-in page (Sanity type "pageAddition", sanity/schemas/pageAddition.ts). */
+export type PageAdditionDoc = { _id: string; path?: string | null; h1?: string | null; intro?: RichText | null; sections?: SectionDoc[] | null };
+
+/** Does this addition change anything? */
+export function hasAddition(doc: PageAdditionDoc | null | undefined): doc is PageAdditionDoc {
+  return Boolean(doc && (doc.h1?.trim() || hasText(doc.intro) || mapSections(doc.sections).length));
+}
+
+/** Index where the page's closing questions and call to action start (additions go before them). */
+function closingStart(sections: Section[]): number {
+  let i = sections.length;
+  const isFaq = (s: Section) => s.atoms.some((a) => a._type === "faq");
+  const isCta = (s: Section) => s.atoms.some((a) => a._type === "btn") && s.atoms.length <= 5 && s.atoms.every((a) => ["hdg", "rt", "btn"].includes(a._type));
+  while (i > 0 && (isFaq(sections[i - 1]) || (i === sections.length && isCta(sections[i - 1])))) i--;
+  return i;
+}
+
+/**
+ * Built-in page + its addition: the H1 text and the opening words under the banner replaced when given, the new
+ * sections placed before the page's closing questions and call to action. Everything else stays as it is.
+ */
+export function applyAddition(page: Page, add: PageAdditionDoc): Page {
+  let sections = page.sections.map((s) => ({ ...s, atoms: [...s.atoms] }));
+  const heroIdx = sections.findIndex((s) => s.atoms.some((a) => a._type === "hdg" && a.level === 1));
+  const h1 = add.h1?.trim();
+  if (h1 && heroIdx >= 0) sections[heroIdx].atoms = sections[heroIdx].atoms.map((a) => (a._type === "hdg" && a.level === 1 ? { ...a, text: h1 } : a));
+  if (hasText(add.intro) && heroIdx >= 0) {
+    const hero = sections[heroIdx];
+    const first = hero.atoms.findIndex((a) => a._type === "rt");
+    const intro: Atom = { _type: "rt", _key: "addition-intro", body: add.intro };
+    if (first >= 0) hero.atoms = [...hero.atoms.slice(0, first), intro, ...hero.atoms.slice(first).filter((a) => a._type !== "rt")];
+    else {
+      const at = hero.atoms.findIndex((a) => a._type === "hdg" && a.level === 1) + 1;
+      hero.atoms = [...hero.atoms.slice(0, at), intro, ...hero.atoms.slice(at)];
+    }
+  }
+  const extra = mapSections(add.sections, "add-");
+  if (extra.length) {
+    const at = Math.max(closingStart(sections), heroIdx + 1);
+    sections = [...sections.slice(0, at), ...extra, ...sections.slice(at)];
+  }
+  return { ...page, sections };
+}
+
 /** Engine page → site page. `quote` is the site's quote button; `hero` fills in when the engine sent no banner photo. */
 export function contentPageToPage(doc: ContentPageDoc & { path: string; h1: string }, quote: QuoteCta, hero?: Img | null): Page {
   const btn = (key: string, label?: string | null): Atom => ({ _type: "btn", _key: key, label: label?.trim() || quote.label, formKey: quote.formKey });
@@ -53,21 +120,7 @@ export function contentPageToPage(doc: ContentPageDoc & { path: string; h1: stri
   if (hasText(doc.intro)) top.push({ _type: "rt", _key: "intro", body: doc.intro });
   sections.push({ _key: "hero", atoms: top });
 
-  (doc.sections || []).forEach((s, i) => {
-    if (!s?.heading?.trim()) return;
-    const k = s._key || `s${i}`;
-    const atoms: Atom[] = [{ _type: "hdg", _key: `${k}-h`, level: 2, text: s.heading.trim() }];
-    if (hasText(s.body)) atoms.push({ _type: "rt", _key: `${k}-t`, body: s.body });
-    const bullets = (s.bullets || []).map((b) => (b || "").trim()).filter(Boolean);
-    if (bullets.length) atoms.push({ _type: "list", _key: `${k}-l`, items: bullets.map((b, j) => ({ _key: `${k}-l${j}`, body: para(`${k}-l${j}b`, b) })) });
-    const photo = realPhoto(s.image);
-    if (photo) atoms.push({ _type: "img", _key: `${k}-i`, image: photo });
-    (s.cards || []).forEach((c, j) => {
-      if (!c?.title?.trim()) return;
-      atoms.push({ _type: "box", _key: c._key || `${k}-c${j}`, title: c.title.trim(), text: c.text?.trim() || undefined, href: c.href?.trim() || undefined, image: realPhoto(c.image) });
-    });
-    if (atoms.length > 1) sections.push({ _key: k, atoms });
-  });
+  sections.push(...mapSections(doc.sections));
 
   const faqs = (doc.faqs || []).filter((f) => f?.question?.trim());
   if (faqs.length) {

@@ -16,6 +16,11 @@ export const CONTENT_PAGE_QUERY = `*[_type == "contentPage" && path == $path] | 
   faqs[]{_key, question, answer}, cta{heading, text, buttonLabel}, ${SEO}
 }`;
 
+/** The addition to a built-in page (sanity/schemas/pageAddition.ts), newest first. lib/content-page.ts applies it. */
+export const PAGE_ADDITION_QUERY = `*[_type == "pageAddition" && path == $path] | order(_updatedAt desc)[0]{
+  _id, path, h1, intro, sections[]{_key, heading, body, bullets, "image": image${IMG}, cards[]{_key, title, text, href, "image": image${IMG}}}
+}`;
+
 /**
  * Light list of every page (for routing, the sitemap and blog lists). Engine pages count as pages. Only documents
  * the site can render: the dataset still holds the old Elementor tree (no sections), which must never reach the
