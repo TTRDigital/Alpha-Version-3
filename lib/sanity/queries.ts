@@ -9,8 +9,15 @@ export const PAGE_FIELDS = `_id, "kind": select(_type == "archive" => "archive",
 
 export const PAGE_QUERY = `*[_type in ["page", "post", "archive"] && path == $path] | order(_updatedAt desc)[0]{${PAGE_FIELDS}}`;
 
-/** Light list of every page (for routing, the sitemap and blog lists). */
-export const ALL_PAGES_QUERY = `*[_type in ["page", "post", "archive"] && defined(path)]{_id, "kind": select(_type == "archive" => "archive", _type), title, path, "seo": {"robots": seo.robots}, date, modified, author, authorSlug, categories, excerpt, "featuredImage": featuredImage${IMG}, "heroImage": heroImage${IMG}}`;
+/** A page the TTR OS content engine wrote (sanity/schemas/contentPage.ts), newest first. lib/content-page.ts maps it. */
+export const CONTENT_PAGE_QUERY = `*[_type == "contentPage" && path == $path] | order(_updatedAt desc)[0]{
+  _id, title, path, h1, intro, "heroImage": heroImage${IMG},
+  sections[]{_key, heading, body, bullets, "image": image${IMG}, cards[]{_key, title, text, href, "image": image${IMG}}},
+  faqs[]{_key, question, answer}, cta{heading, text, buttonLabel}, ${SEO}
+}`;
+
+/** Light list of every page (for routing, the sitemap and blog lists). Engine pages count as pages. */
+export const ALL_PAGES_QUERY = `*[_type in ["page", "contentPage", "post", "archive"] && defined(path)]{_id, "kind": select(_type == "archive" => "archive", _type == "contentPage" => "page", _type), title, path, "seo": {"robots": seo.robots}, date, modified, author, authorSlug, categories, excerpt, "featuredImage": featuredImage${IMG}, "heroImage": heroImage${IMG}}`;
 
 export const SETTINGS_QUERY = `*[_type == "siteSettings"][0]{
   businessName, phone, phoneE164, email, locality, region, postalCode, hours[]{days, opens, closes}, areaServed, socials[]{label, href},
