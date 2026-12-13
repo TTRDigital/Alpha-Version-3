@@ -127,14 +127,16 @@ export function applyAddition(page: Page, add: PageAdditionDoc): Page {
       const atom = sections[si].atoms[ai];
       if (atom._type !== "rt") break;
       let body = atom.body as unknown as Block[];
-      if (from && to) {
+      // The opening words start at the first paragraph with words: not a heading or list item, past a post's italic
+      // byline ("By Sebastian Ullrich… Updated…")
+      const byline = (b: Block) => (b.children || []).every((c) => !(c.text || "").trim() || (c.marks || []).includes("em")) && /^\s*By\s/.test((b.children || []).map((c) => c.text || "").join(""));
+      const para = (b: Block & { style?: string; listItem?: string }) => b._type === "block" && (!b.style || b.style === "normal") && !b.listItem;
+      const bi = body.findIndex((b) => para(b) && b.children?.some((c) => (c.text || "").trim()) && !byline(b));
+      if (from && to && bi >= 0) {
         let done = false;
-        body = body.map((b) => (done || !b.children ? b : { ...b, children: b.children.map((c) => (!done && typeof c.text === "string" && c.text.includes(from) ? ((done = true), { ...c, text: c.text.replace(from, to) }) : c)) }));
+        body = body.map((b, i) => (done || i < bi || !b.children ? b : { ...b, children: b.children.map((c) => (!done && typeof c.text === "string" && c.text.includes(from) ? ((done = true), { ...c, text: c.text.replace(from, to) }) : c)) }));
       }
       if (lead) {
-        // The first paragraph with words, past a post's italic byline ("By Sebastian Ullrich… Updated…")
-        const byline = (b: Block) => (b.children || []).every((c) => !(c.text || "").trim() || (c.marks || []).includes("em")) && /^\s*By\s/.test((b.children || []).map((c) => c.text || "").join(""));
-        const bi = body.findIndex((b) => b._type === "block" && b.children?.some((c) => (c.text || "").trim()) && !byline(b));
         if (bi >= 0) body = body.map((b, i) => (i === bi ? { ...b, children: [{ _type: "span", _key: "addition-lead", text: `${lead} `, marks: [] }, ...(b.children || [])] } : b));
       }
       sections[si].atoms[ai] = { ...atom, body: body as unknown as RichText };

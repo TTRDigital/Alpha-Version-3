@@ -147,3 +147,25 @@ test("page addition on a blog post: the new H1 is the title, sections join the p
   assert.equal(JSON.stringify(base), before, "the built-in post itself is untouched");
   assert.equal(JSON.stringify(applyAddition(base, { _id: "a", firstSentence: { from: "not on this page at all", to: "x" } })), JSON.stringify({ ...base, title: base.title }), "stale from: unchanged");
 });
+
+test("on a post, firstSentence and leadSentence act on the article's first paragraph, never the byline or a heading", async () => {
+  const { applyAddition } = await import("../lib/content-page.ts");
+  const { fallbackPages } = await import("../content/site.ts");
+  type B = { style?: string; listItem?: string; children?: { text?: string; marks?: string[] }[] };
+  const rt = (pg: { sections: { atoms: { _type: string }[] }[] }) => (pg.sections.flatMap((s) => s.atoms).find((a) => a._type === "rt") as unknown as { body: B[] }).body;
+  const textOf = (b: B) => (b.children || []).map((c) => c.text || "").join("");
+  const isByline = (b: B) => /^By /.test(textOf(b)) && (b.children || []).every((c) => (c.marks || []).includes("em"));
+  for (const path of ["/blog/small-backyard-patio-ideas-connecticut/", "/blog/leaning-retaining-wall-repair-or-rebuild-connecticut/", "/blog/patio-installation-cost-connecticut-cost-guide/"]) {
+    const base = fallbackPages.find((x) => x.path === path)!;
+    const body = rt(base);
+    const fi = body.findIndex((b) => (b.style || "normal") === "normal" && !b.listItem && textOf(b).trim() && !isByline(b));
+    const from = body[fi].children![0].text!.trim().slice(0, 18);
+    const after = rt(applyAddition(base, { _id: "a", firstSentence: { from, to: "NEW WORDS" } }));
+    assert.ok(textOf(after[fi]).includes("NEW WORDS"), `${path}: first paragraph changed`);
+    after.forEach((b, i) => { if (i !== fi) assert.equal(textOf(b), textOf(body[i]), `${path}: block ${i} untouched`); });
+    const led = rt(applyAddition(base, { _id: "a", leadSentence: "Lead." }));
+    assert.ok(textOf(led[fi]).startsWith("Lead. "), `${path}: lead opens the first paragraph`);
+    const by = body.find(isByline);
+    if (by) assert.equal(JSON.stringify(rt(applyAddition(base, { _id: "a", firstSentence: { from: textOf(by).slice(0, 15), to: "X" } }))), JSON.stringify(body), `${path}: byline-only match changes nothing`);
+  }
+});
