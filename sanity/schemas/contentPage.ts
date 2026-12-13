@@ -1,5 +1,38 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
 
+/** One section of an engine page or a page addition: H2, text, optional bullets, photo and cards. */
+export const contentSection = defineType({
+  name: "contentSection",
+  title: "Section",
+  type: "object",
+  fields: [
+    defineField({ name: "heading", title: "Heading (H2)", type: "string", validation: (r) => r.required() }),
+    defineField({ name: "body", title: "Text", type: "richText" }),
+    defineField({ name: "bullets", title: "Bullet points (optional)", type: "array", of: [defineArrayMember({ type: "string" })] }),
+    defineField({ name: "image", title: "Photo (optional)", type: "photo" }),
+    defineField({
+      name: "cards",
+      title: "Cards (optional, 2 to 6)",
+      type: "array",
+      of: [
+        defineArrayMember({
+          type: "object",
+          name: "contentCard",
+          title: "Card",
+          fields: [
+            defineField({ name: "title", type: "string", validation: (r) => r.required() }),
+            defineField({ name: "text", type: "text", rows: 3 }),
+            defineField({ name: "image", title: "Photo (optional)", type: "photo", description: "Leave empty and the site picks a fitting job photo." }),
+            defineField({ name: "href", title: "Link (optional)", type: "string", description: "A page on this site, e.g. /wall-block/" }),
+          ],
+          preview: { select: { title: "title", subtitle: "text", media: "image" } },
+        }),
+      ],
+    }),
+  ],
+  preview: { select: { title: "heading" } },
+});
+
 /**
  * A page written by the TTR OS content engine (service, cost, city and guide pages), in the site's new design.
  * Deliberately flat so the engine can write it in one go: a main heading, opening words, a real project photo,
@@ -30,37 +63,7 @@ export const contentPage = defineType({
       type: "array",
       group: "content",
       of: [
-        defineArrayMember({
-          type: "object",
-          name: "contentSection",
-          title: "Section",
-          fields: [
-            defineField({ name: "heading", title: "Heading (H2)", type: "string", validation: (r) => r.required() }),
-            defineField({ name: "body", title: "Text", type: "richText" }),
-            defineField({ name: "bullets", title: "Bullet points (optional)", type: "array", of: [defineArrayMember({ type: "string" })] }),
-            defineField({ name: "image", title: "Photo (optional)", type: "photo" }),
-            defineField({
-              name: "cards",
-              title: "Cards (optional, 2 to 6)",
-              type: "array",
-              of: [
-                defineArrayMember({
-                  type: "object",
-                  name: "contentCard",
-                  title: "Card",
-                  fields: [
-                    defineField({ name: "title", type: "string", validation: (r) => r.required() }),
-                    defineField({ name: "text", type: "text", rows: 3 }),
-                    defineField({ name: "image", title: "Photo (optional)", type: "photo", description: "Leave empty and the site picks a fitting job photo." }),
-                    defineField({ name: "href", title: "Link (optional)", type: "string", description: "A page on this site, e.g. /wall-block/" }),
-                  ],
-                  preview: { select: { title: "title", subtitle: "text", media: "image" } },
-                }),
-              ],
-            }),
-          ],
-          preview: { select: { title: "heading" } },
-        }),
+        defineArrayMember({ type: "contentSection" }),
       ],
     }),
     defineField({

@@ -9,6 +9,7 @@ export const structure: StructureResolver = (S) =>
       S.divider(),
       S.documentTypeListItem("page").title("Pages"),
       S.documentTypeListItem("contentPage").title("Pages (new design, TTR OS)"),
+      S.documentTypeListItem("pageAddition").title("Page additions (TTR OS)"),
       S.documentTypeListItem("post").title("Blog posts"),
       S.documentTypeListItem("archive").title("Blog list pages"),
     ]);
