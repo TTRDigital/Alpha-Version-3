@@ -141,7 +141,9 @@ test("page addition on a blog post: the new H1 is the title, sections join the p
   assert.deepEqual(body.slice(at + 2, at + 4).map((b) => b.listItem), ["bullet", "bullet"]);
   const next = body.slice(at + 4).find((b) => b.style === "h2");
   assert.match(next?.children?.map((c) => c.text).join("") || "", /^Ready to find out/, "placed before the post's closing call to action");
-  assert.equal(body.find((b) => (b.children || []).some((c) => (c.text || "").trim()))?.children?.[0].text, "Lead. ");
+  const withText = body.filter((b) => (b.children || []).some((c) => (c.text || "").trim()));
+  assert.match(withText[0].children?.map((c) => c.text).join("") || "", /^By Sebastian/, "the byline stays first");
+  assert.equal(withText[1].children?.[0].text, "Lead. ", "the lead sentence opens the article's first paragraph");
   assert.equal(JSON.stringify(base), before, "the built-in post itself is untouched");
   assert.equal(JSON.stringify(applyAddition(base, { _id: "a", firstSentence: { from: "not on this page at all", to: "x" } })), JSON.stringify({ ...base, title: base.title }), "stale from: unchanged");
 });
