@@ -21,16 +21,19 @@ function clean(v: string | undefined) {
   return v?.trim().replace(/^["']|["']$/g, "").trim() || "";
 }
 
+/** Where a request went, for the logs: host and path only (a webhook address can hold a secret; never the visitor's data). */
+const where = (url: string) => { try { const u = new URL(url); return `${u.host}${u.pathname.replace(/\/hooks\/.*$/, "/hooks/…")}`; } catch { return "?"; } };
+
 async function post(url: string, init: RequestInit) {
   let last: unknown;
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const res = await fetch(url, { ...init, signal: AbortSignal.timeout(8000), cache: "no-store" });
       if (res.ok) return;
-      last = new Error(`${url} answered ${res.status}: ${(await res.text().catch(() => "")).slice(0, 300)}`);
+      last = new Error(`${where(url)} answered ${res.status}`);
       if (res.status !== 429 && res.status < 500) break;
     } catch (err) {
-      last = err;
+      last = new Error(`${where(url)} unreachable (${(err as Error)?.name || "error"})`);
     }
     await new Promise((r) => setTimeout(r, 600));
   }

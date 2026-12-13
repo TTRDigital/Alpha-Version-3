@@ -1,11 +1,26 @@
 // Lead form of the season-end ad page (/patios-walkways/, a static page in public/). Sends each request to the
 // GoHighLevel inbound webhook (GHL_SEASON_WEBHOOK_URL, set in the hosting settings) and to TTR OS (NEXT_PUBLIC_TTR_SITE_KEY,
-// from TTR), so a lead is never lost to one side being down. Unchanged in behaviour from the live site.
+// from TTR), so a lead is never lost to one side being down. Only a 2xx answer counts as delivered.
 // Read by name at run time (a NEXT_PUBLIC_ value would otherwise be fixed at build time)
 const env = (k: string) => process.env[k]?.trim() || "";
 /** https only; plain http only for a local test catcher */
 const okUrl = (u: string) => /^https:\/\//.test(u) || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(u);
 const ORIGIN = "https://alphahardscapes.com";
+/**
+ * A destination counts as delivered only on a 2xx answer (a 403, 404 or 422 from TTR OS used to count as sent, so the
+ * lead silently went missing there). Anything else is logged with the destination and status, never the visitor's data.
+ */
+async function sent(dest: string, req: Promise<Response>): Promise<boolean> {
+  try {
+    const r = await req;
+    if (r.status >= 200 && r.status < 300) return true;
+    console.error(`[season-lead] ${dest} answered ${r.status}: lead NOT delivered there`);
+    return false;
+  } catch (err) {
+    console.error(`[season-lead] ${dest} unreachable (${(err as Error)?.name || "error"}): lead NOT delivered there`);
+    return false;
+  }
+}
 const clean = (v: FormDataEntryValue | null, n: number) => String(v ?? "").replace(/[\u0000-\u001F\u007F]/g, " ").trim().slice(0, n);
 
 export async function POST(req: Request) {
@@ -24,11 +39,11 @@ export async function POST(req: Request) {
   const tasks: Promise<boolean>[] = [];
   const hook = env("GHL_SEASON_WEBHOOK_URL"), SITE_KEY = env("NEXT_PUBLIC_TTR_SITE_KEY"), OS_URL = (env("NEXT_PUBLIC_TTR_OS_URL") || "https://portal.ttrdigitalmarketing.com").replace(/\/$/, "");
   if (hook && okUrl(hook)) {
-    tasks.push(fetch(hook, { method: "POST", headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(5000), body: JSON.stringify({ fullName: name, email, phone, projectAddress: address, source, page_url: referer.slice(0, 500), ...codes }) }).then((r) => r.ok).catch(() => false));
+    tasks.push(sent("GoHighLevel webhook", fetch(hook, { method: "POST", headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(5000), body: JSON.stringify({ fullName: name, email, phone, projectAddress: address, source, page_url: referer.slice(0, 500), ...codes }) })));
   }
   if (SITE_KEY) {
     const os = new URLSearchParams({ k: SITE_KEY, p: "/patios-walkways/", r: "", u: codes.gclid || codes.utm_source ? `${ORIGIN}/patios-walkways/?${new URLSearchParams(codes)}` : `${ORIGIN}/patios-walkways/?utm_source=google&utm_medium=cpc&utm_campaign=season-end-2026`, f_name: name, f_phone: phone, f_email: email, f_message: `${address ? `Project address: ${address}. ` : ""}${source}` });
-    tasks.push(fetch(`${OS_URL}/api/site/form`, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded", "user-agent": ua || "Mozilla/5.0 (alphahardscapes.com form)", "x-forwarded-for": ip, origin: ORIGIN }, body: os, signal: AbortSignal.timeout(5000) }).then((r) => r.status < 500).catch(() => false));
+    tasks.push(sent("TTR OS /api/site/form", fetch(`${OS_URL}/api/site/form`, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded", "user-agent": ua || "Mozilla/5.0 (alphahardscapes.com form)", "x-forwarded-for": ip, origin: ORIGIN }, body: os, signal: AbortSignal.timeout(5000) })));
   }
   const done = await Promise.all(tasks);
   if (!done.some(Boolean)) return Response.json({ ok: false, error: "We could not send that. Please call (472) 203-3284." }, { status: 502 });
