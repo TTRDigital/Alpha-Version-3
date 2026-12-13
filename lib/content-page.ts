@@ -140,6 +140,24 @@ export function applyAddition(page: Page, add: PageAdditionDoc): Page {
     }
   }
   const extra = mapSections(add.sections, "add-");
+  // A blog post is one text (its H2s inside it) under its title: the new H1 is the title, the new sections join the text
+  if (page.kind === "post" && heroIdx < 0) {
+    const out = { ...page, sections, title: h1 || page.title };
+    if (!extra.length) return out;
+    const blocks = extra.flatMap((sec) => sec.atoms.flatMap((a): unknown[] => {
+      if (a._type === "hdg") return [{ _type: "block", _key: `${a._key}b`, style: "h2", markDefs: [], children: [{ _type: "span", _key: `${a._key}s`, text: a.text, marks: [] }] }];
+      if (a._type === "rt") return a.body as unknown[];
+      if (a._type === "list") return a.items.flatMap((it) => (it.body as unknown as Record<string, unknown>[]).map((b) => ({ ...b, listItem: "bullet", level: 1 })));
+      return [];
+    }));
+    const last = out.sections.length - 1;
+    const rtAt = last >= 0 ? out.sections[last].atoms.map((a) => a._type).lastIndexOf("rt") : -1;
+    if (rtAt < 0) return { ...out, sections: [...out.sections, { _key: "add-post", atoms: [{ _type: "rt", _key: "add-post-t", body: blocks as unknown as RichText }] }] };
+    const atoms = [...out.sections[last].atoms];
+    const rt = atoms[rtAt];
+    if (rt._type === "rt") atoms[rtAt] = { ...rt, body: [...(rt.body as unknown[]), ...blocks] as unknown as RichText };
+    return { ...out, sections: out.sections.map((s, i) => (i === last ? { ...s, atoms } : s)) };
+  }
   if (extra.length) {
     const at = Math.max(closingStart(sections), heroIdx + 1);
     sections = [...sections.slice(0, at), ...extra, ...sections.slice(at)];

@@ -121,3 +121,25 @@ test("page addition: one sentence changed in the opening words, a new sentence i
   assert.equal(firstText(led), `A new first sentence. ${original}`);
   assert.equal(firstText(base), original, "the built-in page itself is untouched");
 });
+
+test("page addition on a blog post: the new H1 is the title, sections join the post's text, sentences change in place", async () => {
+  const { applyAddition } = await import("../lib/content-page.ts");
+  const { fallbackPages } = await import("../content/site.ts");
+  const base = fallbackPages.find((x) => x.path === "/blog/leaning-retaining-wall-repair-or-rebuild-connecticut/")!;
+  assert.equal(base.kind, "post");
+  const before = JSON.stringify(base);
+  type B = { style?: string; listItem?: string; children?: { text?: string }[] };
+  const bodyOf = (pg: typeof base) => pg.sections.flatMap((s) => s.atoms).filter((a) => a._type === "rt").flatMap((a) => (a._type === "rt" ? (a.body as unknown as B[]) : []));
+  const n = bodyOf(base).length;
+  const page = applyAddition(base, { _id: "a", h1: "Is Your Retaining Wall Leaning?", leadSentence: "Lead.", sections: [{ _key: "p1", heading: "When to Call", body: p("Call when it moves."), bullets: ["Cracks", "Bulges"] }] });
+  assert.equal(page.title, "Is Your Retaining Wall Leaning?");
+  assert.equal(page.sections.length, base.sections.length, "no loose sections under the post");
+  const body = bodyOf(page);
+  assert.equal(body.length, n + 4, "H2, paragraph and two bullets appended to the text");
+  assert.equal(body[n].style, "h2");
+  assert.equal(body[n].children?.[0].text, "When to Call");
+  assert.deepEqual(body.slice(n + 2).map((b) => b.listItem), ["bullet", "bullet"]);
+  assert.equal(body.find((b) => (b.children || []).some((c) => (c.text || "").trim()))?.children?.[0].text, "Lead. ");
+  assert.equal(JSON.stringify(base), before, "the built-in post itself is untouched");
+  assert.equal(JSON.stringify(applyAddition(base, { _id: "a", firstSentence: { from: "not on this page at all", to: "x" } })), JSON.stringify({ ...base, title: base.title }), "stale from: unchanged");
+});
