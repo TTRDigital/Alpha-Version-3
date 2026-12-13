@@ -33,14 +33,14 @@ test("an engine page needs an address, an H1 and words", () => {
   assert.equal(isRenderable({ _id: "x", path: "/x/", h1: "X", intro: p("Words.") }), true);
 });
 
-test("maps to the site's page shape: banner with H1 and quote, sections, cards, FAQ, closing call to action", () => {
+test("maps to the site's page shape: banner with H1 (site quote button and phone), sections, cards, FAQ, closing call to action", () => {
   assert.ok(isRenderable(doc));
   const page = contentPageToPage(doc, quote);
   assert.equal(page.kind, "page");
   assert.equal(page.path, "/patio-installation-cheshire-ct/");
   assert.equal(page.heroImage?.src, photo.src);
   const types = page.sections.map((s) => s.atoms.map((a) => (a._type === "hdg" ? `h${a.level}` : a._type)).join(","));
-  assert.deepEqual(types, ["h1,rt,btn", "h2,rt,box,box,box", "h2,rt,list", "h2,faq", "h2,rt,btn"]);
+  assert.deepEqual(types, ["h1,rt", "h2,rt,box,box,box", "h2,rt,list", "h2,faq", "h2,rt,btn"]);
   // exactly one H1, first
   assert.equal(page.sections.flatMap((s) => s.atoms).filter((a) => a._type === "hdg" && a.level === 1).length, 1);
   // buttons open the site's quote form
