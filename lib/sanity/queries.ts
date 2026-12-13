@@ -18,7 +18,7 @@ export const CONTENT_PAGE_QUERY = `*[_type == "contentPage" && path == $path] | 
 
 /** The addition to a built-in page (sanity/schemas/pageAddition.ts), newest first. lib/content-page.ts applies it. */
 export const PAGE_ADDITION_QUERY = `*[_type == "pageAddition" && path == $path] | order(_updatedAt desc)[0]{
-  _id, path, h1, intro, sections[]{_key, heading, body, bullets, "image": image${IMG}, cards[]{_key, title, text, href, "image": image${IMG}}}
+  _id, path, h1, intro, firstSentence{from, to}, leadSentence, sections[]{_key, heading, body, bullets, "image": image${IMG}, cards[]{_key, title, text, href, "image": image${IMG}}}
 }`;
 
 /**
