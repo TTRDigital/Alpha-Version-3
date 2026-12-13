@@ -99,3 +99,25 @@ test("page addition: H1, opening words and new sections on top of a built-in pag
   const keys = page.sections.flatMap((s) => [s._key, ...s.atoms.map((a) => a._key)]);
   assert.equal(new Set(keys).size, keys.length, "unique keys");
 });
+
+test("page addition: one sentence changed in the opening words, a new sentence in front; a stale 'from' changes nothing", async () => {
+  const { applyAddition, hasAddition } = await import("../lib/content-page.ts");
+  const { fallbackPages } = await import("../content/site.ts");
+  const base = fallbackPages.find((x) => x.path === "/fire-features-connecticut/")!;
+  type Span = { text?: string };
+  const firstText = (pg: typeof base) => {
+    for (const s of pg.sections) for (const a of s.atoms) if (a._type === "rt") { const t = (a.body as unknown as { children?: Span[] }[]).flatMap((b) => b.children || []).map((c) => c.text || "").join(""); if (t.trim()) return t; }
+    return "";
+  };
+  const original = firstText(base);
+  const span = (base.sections.flatMap((s) => s.atoms).find((a) => a._type === "rt" && firstText({ ...base, sections: [{ _key: "x", atoms: [a] }] }).trim()) as { body: { children?: Span[] }[] }).body.flatMap((b) => b.children || []).find((c) => (c.text || "").length > 20)!.text!;
+  const from = span.slice(0, 20);
+  const changed = applyAddition(base, { _id: "a", firstSentence: { from, to: "REPLACED WORDS" } });
+  assert.equal(firstText(changed), original.replace(from, "REPLACED WORDS"));
+  const stale = { _id: "a", firstSentence: { from: "text that is not on the page", to: "x" } };
+  assert.ok(hasAddition(stale));
+  assert.equal(JSON.stringify(applyAddition(base, stale).sections), JSON.stringify(base.sections), "not found: page unchanged");
+  const led = applyAddition(base, { _id: "a", leadSentence: "A new first sentence." });
+  assert.equal(firstText(led), `A new first sentence. ${original}`);
+  assert.equal(firstText(base), original, "the built-in page itself is untouched");
+});
