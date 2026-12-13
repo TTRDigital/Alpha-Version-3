@@ -16,8 +16,12 @@ export const CONTENT_PAGE_QUERY = `*[_type == "contentPage" && path == $path] | 
   faqs[]{_key, question, answer}, cta{heading, text, buttonLabel}, ${SEO}
 }`;
 
-/** Light list of every page (for routing, the sitemap and blog lists). Engine pages count as pages. */
-export const ALL_PAGES_QUERY = `*[_type in ["page", "contentPage", "post", "archive"] && defined(path)]{_id, "kind": select(_type == "archive" => "archive", _type == "contentPage" => "page", _type), title, path, "seo": {"robots": seo.robots}, date, modified, author, authorSlug, categories, excerpt, "featuredImage": featuredImage${IMG}, "heroImage": heroImage${IMG}}`;
+/**
+ * Light list of every page (for routing, the sitemap and blog lists). Engine pages count as pages. Only documents
+ * the site can render: the dataset still holds the old Elementor tree (no sections), which must never reach the
+ * sitemap or the blog lists as empty pages.
+ */
+export const ALL_PAGES_QUERY = `*[_type in ["page", "contentPage", "post", "archive"] && defined(path) && (_type == "contentPage" || count(sections) > 0)]{_id, "kind": select(_type == "archive" => "archive", _type == "contentPage" => "page", _type), title, path, "seo": {"robots": seo.robots}, date, modified, author, authorSlug, categories, excerpt, "featuredImage": featuredImage${IMG}, "heroImage": heroImage${IMG}}`;
 
 export const SETTINGS_QUERY = `*[_type == "siteSettings"][0]{
   businessName, phone, phoneE164, email, locality, region, postalCode, hours[]{days, opens, closes}, areaServed, socials[]{label, href},

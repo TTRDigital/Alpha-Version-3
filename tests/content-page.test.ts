@@ -65,3 +65,9 @@ test("no banner photo from the engine: the site's pick is used; no CTA given: a 
   assert.deepEqual(last.atoms.map((a) => a._type), ["hdg", "btn"]);
   assert.equal(last.atoms[1]._type === "btn" && last.atoms[1].label, "Free Quote");
 });
+
+test("the page list only takes Sanity documents the site can render (never the old Elementor tree)", async () => {
+  const { ALL_PAGES_QUERY, CONTENT_PAGE_QUERY } = await import("../lib/sanity/queries.ts");
+  assert.match(ALL_PAGES_QUERY, /\(_type == "contentPage" \|\| count\(sections\) > 0\)/);
+  assert.match(CONTENT_PAGE_QUERY, /_type == "contentPage" && path == \$path/);
+});

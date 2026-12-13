@@ -7,7 +7,7 @@ Set these in the hosting project (Vercel → Project → Settings → Environmen
 | Variable | Where | Secret? | Purpose |
 |---|---|---|---|
 | `NEXT_PUBLIC_SITE_URL` | Vercel | no | `https://alphahardscapes.com` (canonical URLs, sitemap, Open Graph) |
-| `NEXT_PUBLIC_ALPHA_SANITY_PROJECT_ID` | Vercel + GitHub | no | The Alpha Hardscapes Sanity project ID. Without it the site builds from the built-in content. |
+| `NEXT_PUBLIC_ALPHA_SANITY_PROJECT_ID` | Vercel + GitHub | no | Overrides the Alpha Hardscapes Sanity project ID (defaults to `7ysj6im9` in `sanity/env.ts`). Sanity pages show only in the new shape (`contentPage`, or a page with sections); everything else uses the built-in content. |
 | `NEXT_PUBLIC_ALPHA_SANITY_DATASET` | Vercel + GitHub | no | Usually `production` |
 | `SANITY_READ_TOKEN` | Vercel | yes | Optional. Only needed if the dataset is private. A **Viewer** token. |
 | `SANITY_API_TOKEN` | GitHub secret (or local shell) | **yes** | **Seed only.** An **Editor** token used by `npm run seed`. Never set it in Vercel. |
