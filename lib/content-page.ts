@@ -66,11 +66,22 @@ export function mapSections(list: SectionDoc[] | null | undefined, prefix = ""):
 }
 
 /** An addition to a built-in page (Sanity type "pageAddition", sanity/schemas/pageAddition.ts). */
-export type PageAdditionDoc = { _id: string; path?: string | null; h1?: string | null; intro?: RichText | null; sections?: SectionDoc[] | null };
+export type PageAdditionDoc = {
+  _id: string;
+  path?: string | null;
+  h1?: string | null;
+  /** Replaces the opening words under the banner (whole text). */
+  intro?: RichText | null;
+  /** In the page's opening words, the exact text `from` becomes `to`. Not found: nothing changes (a stale draft never garbles the page). */
+  firstSentence?: { from?: string | null; to?: string | null } | null;
+  /** A new sentence shown in front of the page's opening words, which stay. */
+  leadSentence?: string | null;
+  sections?: SectionDoc[] | null;
+};
 
 /** Does this addition change anything? */
 export function hasAddition(doc: PageAdditionDoc | null | undefined): doc is PageAdditionDoc {
-  return Boolean(doc && (doc.h1?.trim() || hasText(doc.intro) || mapSections(doc.sections).length));
+  return Boolean(doc && (doc.h1?.trim() || hasText(doc.intro) || doc.leadSentence?.trim() || (doc.firstSentence?.from?.trim() && doc.firstSentence.to?.trim()) || mapSections(doc.sections).length));
 }
 
 /** Index where the page's closing questions and call to action start (additions go before them). */
@@ -83,7 +94,8 @@ function closingStart(sections: Section[]): number {
 }
 
 /**
- * Built-in page + its addition: the H1 text and the opening words under the banner replaced when given, the new
+ * Built-in page + its addition: the H1 text and the opening words under the banner replaced when given (or one
+ * sentence in them changed, or a sentence put in front of them), the new
  * sections placed before the page's closing questions and call to action. Everything else stays as it is.
  */
 export function applyAddition(page: Page, add: PageAdditionDoc): Page {
@@ -101,7 +113,60 @@ export function applyAddition(page: Page, add: PageAdditionDoc): Page {
       hero.atoms = [...hero.atoms.slice(0, at), intro, ...hero.atoms.slice(at)];
     }
   }
+  // The page's opening words: its first text block after the H1 (in the banner section or the one after it)
+  const from = add.firstSentence?.from?.trim();
+  const to = add.firstSentence?.to?.trim();
+  const lead = add.leadSentence?.trim();
+  if (!hasText(add.intro) && ((from && to) || lead)) {
+    type Span = { _type: string; _key?: string; text?: string; marks?: string[] };
+    type Block = { _type: string; _key?: string; children?: Span[] };
+    const start = Math.max(heroIdx, 0);
+    for (let si = start; si < sections.length; si++) {
+      const ai = sections[si].atoms.findIndex((a) => a._type === "rt" && hasText(a.body));
+      if (ai < 0) continue;
+      const atom = sections[si].atoms[ai];
+      if (atom._type !== "rt") break;
+      let body = atom.body as unknown as Block[];
+      if (from && to) {
+        let done = false;
+        body = body.map((b) => (done || !b.children ? b : { ...b, children: b.children.map((c) => (!done && typeof c.text === "string" && c.text.includes(from) ? ((done = true), { ...c, text: c.text.replace(from, to) }) : c)) }));
+      }
+      if (lead) {
+        const bi = body.findIndex((b) => b._type === "block" && b.children?.some((c) => (c.text || "").trim()));
+        if (bi >= 0) body = body.map((b, i) => (i === bi ? { ...b, children: [{ _type: "span", _key: "addition-lead", text: `${lead} `, marks: [] }, ...(b.children || [])] } : b));
+      }
+      sections[si].atoms[ai] = { ...atom, body: body as unknown as RichText };
+      break;
+    }
+  }
   const extra = mapSections(add.sections, "add-");
+  // A blog post is one text (its H2s inside it) under its title: the new H1 is the title, the new sections join the text
+  if (page.kind === "post" && heroIdx < 0) {
+    const out = { ...page, sections, title: h1 || page.title };
+    if (!extra.length) return out;
+    const blocks = extra.flatMap((sec) => sec.atoms.flatMap((a): unknown[] => {
+      if (a._type === "hdg") return [{ _type: "block", _key: `${a._key}b`, style: "h2", markDefs: [], children: [{ _type: "span", _key: `${a._key}s`, text: a.text, marks: [] }] }];
+      if (a._type === "rt") return a.body as unknown[];
+      if (a._type === "list") return a.items.flatMap((it) => (it.body as unknown as Record<string, unknown>[]).map((b) => ({ ...b, listItem: "bullet", level: 1 })));
+      return [];
+    }));
+    const last = out.sections.length - 1;
+    const rtAt = last >= 0 ? out.sections[last].atoms.map((a) => a._type).lastIndexOf("rt") : -1;
+    if (rtAt < 0) return { ...out, sections: [...out.sections, { _key: "add-post", atoms: [{ _type: "rt", _key: "add-post-t", body: blocks as unknown as RichText }] }] };
+    const atoms = [...out.sections[last].atoms];
+    const rt = atoms[rtAt];
+    if (rt._type === "rt") {
+      // Before the post's closing call to action (its last H2 when that part is a few lines asking for a quote or call)
+      const body = rt.body as unknown as { style?: string; listItem?: string; children?: { text?: string }[] }[];
+      const lastH2 = body.map((b) => b.style).lastIndexOf("h2");
+      const tail = lastH2 >= 0 ? body.slice(lastH2 + 1) : [];
+      const tailText = tail.flatMap((b) => b.children || []).map((c) => c.text || "").join(" ");
+      const closing = lastH2 > 0 && tail.length <= 3 && !tail.some((b) => b.listItem) && /quote|call|contact|estimate/i.test(tailText);
+      const at = closing ? lastH2 : body.length;
+      atoms[rtAt] = { ...rt, body: [...body.slice(0, at), ...blocks, ...body.slice(at)] as unknown as RichText };
+    }
+    return { ...out, sections: out.sections.map((s, i) => (i === last ? { ...s, atoms } : s)) };
+  }
   if (extra.length) {
     const at = Math.max(closingStart(sections), heroIdx + 1);
     sections = [...sections.slice(0, at), ...extra, ...sections.slice(at)];

@@ -99,3 +99,49 @@ test("page addition: H1, opening words and new sections on top of a built-in pag
   const keys = page.sections.flatMap((s) => [s._key, ...s.atoms.map((a) => a._key)]);
   assert.equal(new Set(keys).size, keys.length, "unique keys");
 });
+
+test("page addition: one sentence changed in the opening words, a new sentence in front; a stale 'from' changes nothing", async () => {
+  const { applyAddition, hasAddition } = await import("../lib/content-page.ts");
+  const { fallbackPages } = await import("../content/site.ts");
+  const base = fallbackPages.find((x) => x.path === "/fire-features-connecticut/")!;
+  type Span = { text?: string };
+  const firstText = (pg: typeof base) => {
+    for (const s of pg.sections) for (const a of s.atoms) if (a._type === "rt") { const t = (a.body as unknown as { children?: Span[] }[]).flatMap((b) => b.children || []).map((c) => c.text || "").join(""); if (t.trim()) return t; }
+    return "";
+  };
+  const original = firstText(base);
+  const span = (base.sections.flatMap((s) => s.atoms).find((a) => a._type === "rt" && firstText({ ...base, sections: [{ _key: "x", atoms: [a] }] }).trim()) as { body: { children?: Span[] }[] }).body.flatMap((b) => b.children || []).find((c) => (c.text || "").length > 20)!.text!;
+  const from = span.slice(0, 20);
+  const changed = applyAddition(base, { _id: "a", firstSentence: { from, to: "REPLACED WORDS" } });
+  assert.equal(firstText(changed), original.replace(from, "REPLACED WORDS"));
+  const stale = { _id: "a", firstSentence: { from: "text that is not on the page", to: "x" } };
+  assert.ok(hasAddition(stale));
+  assert.equal(JSON.stringify(applyAddition(base, stale).sections), JSON.stringify(base.sections), "not found: page unchanged");
+  const led = applyAddition(base, { _id: "a", leadSentence: "A new first sentence." });
+  assert.equal(firstText(led), `A new first sentence. ${original}`);
+  assert.equal(firstText(base), original, "the built-in page itself is untouched");
+});
+
+test("page addition on a blog post: the new H1 is the title, sections join the post's text, sentences change in place", async () => {
+  const { applyAddition } = await import("../lib/content-page.ts");
+  const { fallbackPages } = await import("../content/site.ts");
+  const base = fallbackPages.find((x) => x.path === "/blog/leaning-retaining-wall-repair-or-rebuild-connecticut/")!;
+  assert.equal(base.kind, "post");
+  const before = JSON.stringify(base);
+  type B = { style?: string; listItem?: string; children?: { text?: string }[] };
+  const bodyOf = (pg: typeof base) => pg.sections.flatMap((s) => s.atoms).filter((a) => a._type === "rt").flatMap((a) => (a._type === "rt" ? (a.body as unknown as B[]) : []));
+  const n = bodyOf(base).length;
+  const page = applyAddition(base, { _id: "a", h1: "Is Your Retaining Wall Leaning?", leadSentence: "Lead.", sections: [{ _key: "p1", heading: "When to Call", body: p("Call when it moves."), bullets: ["Cracks", "Bulges"] }] });
+  assert.equal(page.title, "Is Your Retaining Wall Leaning?");
+  assert.equal(page.sections.length, base.sections.length, "no loose sections under the post");
+  const body = bodyOf(page);
+  assert.equal(body.length, n + 4, "H2, paragraph and two bullets added to the text");
+  const at = body.findIndex((b) => b.style === "h2" && b.children?.[0].text === "When to Call");
+  assert.ok(at > 0);
+  assert.deepEqual(body.slice(at + 2, at + 4).map((b) => b.listItem), ["bullet", "bullet"]);
+  const next = body.slice(at + 4).find((b) => b.style === "h2");
+  assert.match(next?.children?.map((c) => c.text).join("") || "", /^Ready to find out/, "placed before the post's closing call to action");
+  assert.equal(body.find((b) => (b.children || []).some((c) => (c.text || "").trim()))?.children?.[0].text, "Lead. ");
+  assert.equal(JSON.stringify(base), before, "the built-in post itself is untouched");
+  assert.equal(JSON.stringify(applyAddition(base, { _id: "a", firstSentence: { from: "not on this page at all", to: "x" } })), JSON.stringify({ ...base, title: base.title }), "stale from: unchanged");
+});
