@@ -2,7 +2,7 @@
  * Pages the TTR OS content engine writes (Sanity type "contentPage", sanity/schemas/contentPage.ts) are flat:
  * H1, opening words, banner photo, sections (heading, text, bullets, photo, cards), questions and a closing call
  * to action. This turns one into the site's own page shape, so it renders through the same PageView as the
- * hand-built service pages: photo banner with the H1 and quote button, the opening words, each section in the
+ * hand-built service pages: photo banner with the H1, quote button and phone link, the opening words, each section in the
  * layout its content calls for (cards, story, split), recent projects and reviews, questions, closing call to action.
  * Pure (no imports at run time) so the tests can load it directly.
  */
@@ -47,10 +47,10 @@ export function contentPageToPage(doc: ContentPageDoc & { path: string; h1: stri
   const btn = (key: string, label?: string | null): Atom => ({ _type: "btn", _key: key, label: label?.trim() || quote.label, formKey: quote.formKey });
   const sections: Section[] = [];
 
-  // Banner: the H1 and the quote button; the opening words show right under it
+  // Banner: the H1 (the opening words show right under it). No button of its own, so the banner gets the site's
+  // quote button and the phone link, as the service pages do.
   const top: Atom[] = [{ _type: "hdg", _key: "h1", level: 1, text: doc.h1.trim() }];
   if (hasText(doc.intro)) top.push({ _type: "rt", _key: "intro", body: doc.intro });
-  top.push(btn("hero-quote"));
   sections.push({ _key: "hero", atoms: top });
 
   (doc.sections || []).forEach((s, i) => {
