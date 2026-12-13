@@ -135,10 +135,12 @@ test("page addition on a blog post: the new H1 is the title, sections join the p
   assert.equal(page.title, "Is Your Retaining Wall Leaning?");
   assert.equal(page.sections.length, base.sections.length, "no loose sections under the post");
   const body = bodyOf(page);
-  assert.equal(body.length, n + 4, "H2, paragraph and two bullets appended to the text");
-  assert.equal(body[n].style, "h2");
-  assert.equal(body[n].children?.[0].text, "When to Call");
-  assert.deepEqual(body.slice(n + 2).map((b) => b.listItem), ["bullet", "bullet"]);
+  assert.equal(body.length, n + 4, "H2, paragraph and two bullets added to the text");
+  const at = body.findIndex((b) => b.style === "h2" && b.children?.[0].text === "When to Call");
+  assert.ok(at > 0);
+  assert.deepEqual(body.slice(at + 2, at + 4).map((b) => b.listItem), ["bullet", "bullet"]);
+  const next = body.slice(at + 4).find((b) => b.style === "h2");
+  assert.match(next?.children?.map((c) => c.text).join("") || "", /^Ready to find out/, "placed before the post's closing call to action");
   assert.equal(body.find((b) => (b.children || []).some((c) => (c.text || "").trim()))?.children?.[0].text, "Lead. ");
   assert.equal(JSON.stringify(base), before, "the built-in post itself is untouched");
   assert.equal(JSON.stringify(applyAddition(base, { _id: "a", firstSentence: { from: "not on this page at all", to: "x" } })), JSON.stringify({ ...base, title: base.title }), "stale from: unchanged");
