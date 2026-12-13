@@ -84,6 +84,32 @@ export function hasAddition(doc: PageAdditionDoc | null | undefined): doc is Pag
   return Boolean(doc && (doc.h1?.trim() || hasText(doc.intro) || doc.leadSentence?.trim() || (doc.firstSentence?.from?.trim() && doc.firstSentence.to?.trim()) || mapSections(doc.sections).length));
 }
 
+/**
+ * Replaces the first `from` in a paragraph's text, also when it crosses bold or link spans. Inside one span: replaced
+ * in place, keeping that span's marks. Across spans: the text before and after keeps its marks and the new words go
+ * between them as plain text. Returns null when `from` is not in the paragraph.
+ */
+function replaceAcrossSpans<S extends { _type: string; _key?: string; text?: string; marks?: string[] }>(kids: S[], from: string, to: string): S[] | null {
+  const texts = kids.map((c) => (typeof c.text === "string" ? c.text : ""));
+  const joined = texts.join("");
+  const at = joined.indexOf(from);
+  if (at < 0) return null;
+  const end = at + from.length;
+  const starts: number[] = [];
+  texts.reduce((n, t) => (starts.push(n), n + t.length), 0);
+  const si = starts.findIndex((st, k) => at >= st && at < st + texts[k].length);
+  const ei = starts.findIndex((st, k) => end > st && end <= st + texts[k].length);
+  if (si < 0 || ei < 0) return null;
+  if (si === ei) return kids.map((c, k) => (k === si ? { ...c, text: texts[k].slice(0, at - starts[k]) + to + texts[k].slice(end - starts[k]) } : c));
+  const before = texts[si].slice(0, at - starts[si]);
+  const after = texts[ei].slice(end - starts[ei]);
+  const out: S[] = [...kids.slice(0, si)];
+  if (before) out.push({ ...kids[si], text: before });
+  out.push({ _type: "span", _key: `${kids[si]._key || "s"}-new`, text: to, marks: [] } as unknown as S);
+  if (after) out.push({ ...kids[ei], text: after });
+  return [...out, ...kids.slice(ei + 1)];
+}
+
 /** Index where the page's closing questions and call to action start (additions go before them). */
 function closingStart(sections: Section[]): number {
   let i = sections.length;
@@ -127,12 +153,22 @@ export function applyAddition(page: Page, add: PageAdditionDoc): Page {
       const atom = sections[si].atoms[ai];
       if (atom._type !== "rt") break;
       let body = atom.body as unknown as Block[];
-      if (from && to) {
+      // The opening words start at the first paragraph with words: not a heading or list item, past a post's italic
+      // byline ("By Sebastian Ullrich… Updated…")
+      const byline = (b: Block) => (b.children || []).every((c) => !(c.text || "").trim() || (c.marks || []).includes("em")) && /^\s*By\s/.test((b.children || []).map((c) => c.text || "").join(""));
+      const para = (b: Block & { style?: string; listItem?: string }) => b._type === "block" && (!b.style || b.style === "normal") && !b.listItem;
+      const bi = body.findIndex((b) => para(b) && b.children?.some((c) => (c.text || "").trim()) && !byline(b));
+      if (from && to && bi >= 0) {
         let done = false;
-        body = body.map((b) => (done || !b.children ? b : { ...b, children: b.children.map((c) => (!done && typeof c.text === "string" && c.text.includes(from) ? ((done = true), { ...c, text: c.text.replace(from, to) }) : c)) }));
+        body = body.map((b, i) => {
+          if (done || i < bi || !b.children) return b;
+          const kids = replaceAcrossSpans(b.children, from, to);
+          if (!kids) return b;
+          done = true;
+          return { ...b, children: kids };
+        });
       }
       if (lead) {
-        const bi = body.findIndex((b) => b._type === "block" && b.children?.some((c) => (c.text || "").trim()));
         if (bi >= 0) body = body.map((b, i) => (i === bi ? { ...b, children: [{ _type: "span", _key: "addition-lead", text: `${lead} `, marks: [] }, ...(b.children || [])] } : b));
       }
       sections[si].atoms[ai] = { ...atom, body: body as unknown as RichText };

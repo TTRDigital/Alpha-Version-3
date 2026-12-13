@@ -141,7 +141,52 @@ test("page addition on a blog post: the new H1 is the title, sections join the p
   assert.deepEqual(body.slice(at + 2, at + 4).map((b) => b.listItem), ["bullet", "bullet"]);
   const next = body.slice(at + 4).find((b) => b.style === "h2");
   assert.match(next?.children?.map((c) => c.text).join("") || "", /^Ready to find out/, "placed before the post's closing call to action");
-  assert.equal(body.find((b) => (b.children || []).some((c) => (c.text || "").trim()))?.children?.[0].text, "Lead. ");
+  const withText = body.filter((b) => (b.children || []).some((c) => (c.text || "").trim()));
+  assert.match(withText[0].children?.map((c) => c.text).join("") || "", /^By Sebastian/, "the byline stays first");
+  assert.equal(withText[1].children?.[0].text, "Lead. ", "the lead sentence opens the article's first paragraph");
   assert.equal(JSON.stringify(base), before, "the built-in post itself is untouched");
   assert.equal(JSON.stringify(applyAddition(base, { _id: "a", firstSentence: { from: "not on this page at all", to: "x" } })), JSON.stringify({ ...base, title: base.title }), "stale from: unchanged");
+});
+
+test("on a post, firstSentence and leadSentence act on the article's first paragraph, never the byline or a heading", async () => {
+  const { applyAddition } = await import("../lib/content-page.ts");
+  const { fallbackPages } = await import("../content/site.ts");
+  type B = { style?: string; listItem?: string; children?: { text?: string; marks?: string[] }[] };
+  const rt = (pg: { sections: { atoms: { _type: string }[] }[] }) => (pg.sections.flatMap((s) => s.atoms).find((a) => a._type === "rt") as unknown as { body: B[] }).body;
+  const textOf = (b: B) => (b.children || []).map((c) => c.text || "").join("");
+  const isByline = (b: B) => /^By /.test(textOf(b)) && (b.children || []).every((c) => (c.marks || []).includes("em"));
+  for (const path of ["/blog/small-backyard-patio-ideas-connecticut/", "/blog/leaning-retaining-wall-repair-or-rebuild-connecticut/", "/blog/patio-installation-cost-connecticut-cost-guide/"]) {
+    const base = fallbackPages.find((x) => x.path === path)!;
+    const body = rt(base);
+    const fi = body.findIndex((b) => (b.style || "normal") === "normal" && !b.listItem && textOf(b).trim() && !isByline(b));
+    const from = body[fi].children![0].text!.trim().slice(0, 18);
+    const after = rt(applyAddition(base, { _id: "a", firstSentence: { from, to: "NEW WORDS" } }));
+    assert.ok(textOf(after[fi]).includes("NEW WORDS"), `${path}: first paragraph changed`);
+    after.forEach((b, i) => { if (i !== fi) assert.equal(textOf(b), textOf(body[i]), `${path}: block ${i} untouched`); });
+    const led = rt(applyAddition(base, { _id: "a", leadSentence: "Lead." }));
+    assert.ok(textOf(led[fi]).startsWith("Lead. "), `${path}: lead opens the first paragraph`);
+    const by = body.find(isByline);
+    if (by) assert.equal(JSON.stringify(rt(applyAddition(base, { _id: "a", firstSentence: { from: textOf(by).slice(0, 15), to: "X" } }))), JSON.stringify(body), `${path}: byline-only match changes nothing`);
+  }
+});
+
+test("firstSentence matches across bold and link spans (small backyard post), keeping the marks around it", async () => {
+  const { applyAddition } = await import("../lib/content-page.ts");
+  const { fallbackPages } = await import("../content/site.ts");
+  type S = { _type: string; text?: string; marks?: string[] };
+  type B = { style?: string; children?: S[] };
+  const base = fallbackPages.find((x) => x.path === "/blog/small-backyard-patio-ideas-connecticut/")!;
+  const body = (pg: typeof base) => (pg.sections[0].atoms.find((a) => a._type === "rt") as unknown as { body: B[] }).body;
+  const fi = body(base).findIndex((b) => (b.style || "normal") === "normal" && (b.children || []).some((c) => (c.text || "").trim()));
+  const kids = body(base)[fi].children!;
+  const joined = kids.map((c) => c.text || "").join("");
+  const sentence = joined.slice(0, joined.indexOf(". ") + 1);
+  assert.ok(kids.length > 1 && !kids.some((c) => (c.text || "").includes(sentence)), "the sentence really crosses spans");
+  const out = body(applyAddition(base, { _id: "a", firstSentence: { from: sentence, to: "NEW APPROVED SENTENCE." } }))[fi].children!;
+  const text = out.map((c) => c.text || "").join("");
+  assert.equal(text, "NEW APPROVED SENTENCE." + joined.slice(sentence.length), "approved words show, the rest of the paragraph is unchanged");
+  const tail = joined.slice(sentence.length);
+  const keptMarks = out.filter((c) => c.text && tail.includes(c.text)).flatMap((c) => c.marks || []);
+  assert.ok(keptMarks.length > 0, "links/bold after the sentence keep their marks");
+  assert.equal(out.find((c) => c.text === "NEW APPROVED SENTENCE.")?.marks?.length, 0, "new words are plain text");
 });
