@@ -169,3 +169,24 @@ test("on a post, firstSentence and leadSentence act on the article's first parag
     if (by) assert.equal(JSON.stringify(rt(applyAddition(base, { _id: "a", firstSentence: { from: textOf(by).slice(0, 15), to: "X" } }))), JSON.stringify(body), `${path}: byline-only match changes nothing`);
   }
 });
+
+test("firstSentence matches across bold and link spans (small backyard post), keeping the marks around it", async () => {
+  const { applyAddition } = await import("../lib/content-page.ts");
+  const { fallbackPages } = await import("../content/site.ts");
+  type S = { _type: string; text?: string; marks?: string[] };
+  type B = { style?: string; children?: S[] };
+  const base = fallbackPages.find((x) => x.path === "/blog/small-backyard-patio-ideas-connecticut/")!;
+  const body = (pg: typeof base) => (pg.sections[0].atoms.find((a) => a._type === "rt") as unknown as { body: B[] }).body;
+  const fi = body(base).findIndex((b) => (b.style || "normal") === "normal" && (b.children || []).some((c) => (c.text || "").trim()));
+  const kids = body(base)[fi].children!;
+  const joined = kids.map((c) => c.text || "").join("");
+  const sentence = joined.slice(0, joined.indexOf(". ") + 1);
+  assert.ok(kids.length > 1 && !kids.some((c) => (c.text || "").includes(sentence)), "the sentence really crosses spans");
+  const out = body(applyAddition(base, { _id: "a", firstSentence: { from: sentence, to: "NEW APPROVED SENTENCE." } }))[fi].children!;
+  const text = out.map((c) => c.text || "").join("");
+  assert.equal(text, "NEW APPROVED SENTENCE." + joined.slice(sentence.length), "approved words show, the rest of the paragraph is unchanged");
+  const tail = joined.slice(sentence.length);
+  const keptMarks = out.filter((c) => c.text && tail.includes(c.text)).flatMap((c) => c.marks || []);
+  assert.ok(keptMarks.length > 0, "links/bold after the sentence keep their marks");
+  assert.equal(out.find((c) => c.text === "NEW APPROVED SENTENCE.")?.marks?.length, 0, "new words are plain text");
+});
