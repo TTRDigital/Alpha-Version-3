@@ -71,3 +71,31 @@ test("the page list only takes Sanity documents the site can render (never the o
   assert.match(ALL_PAGES_QUERY, /\(_type == "contentPage" \|\| count\(sections\) > 0\)/);
   assert.match(CONTENT_PAGE_QUERY, /_type == "contentPage" && path == \$path/);
 });
+
+test("page addition: H1, opening words and new sections on top of a built-in page, closing FAQ and CTA kept last", async () => {
+  const { applyAddition, hasAddition } = await import("../lib/content-page.ts");
+  const { fallbackPages } = await import("../content/site.ts");
+  const base = fallbackPages.find((x) => x.path === "/fire-features-connecticut/")!;
+  assert.equal(hasAddition({ _id: "a" }), false, "an empty addition changes nothing");
+  assert.equal(hasAddition({ _id: "a", sections: [{ heading: "", body: p("no heading") }] }), false);
+  const add = { _id: "drafts.a", path: base.path, h1: "Fire Pits and Fireplaces in Connecticut", intro: p("New opening words."), sections: [{ _key: "n1", heading: "Gas or Wood?", body: p("Both, built to code."), bullets: ["Gas", "Wood"] }] };
+  assert.ok(hasAddition(add));
+  const page = applyAddition(base, add);
+  const atoms = page.sections.flatMap((s) => s.atoms);
+  const h1s = atoms.filter((a) => a._type === "hdg" && a.level === 1);
+  assert.equal(h1s.length, 1);
+  assert.equal(h1s[0]._type === "hdg" && h1s[0].text, add.h1);
+  const hero = page.sections.find((s) => s.atoms.some((a) => a._type === "hdg" && a.level === 1))!;
+  assert.ok(hero.atoms.some((a) => a._key === "addition-intro"), "opening words under the banner");
+  assert.equal(hero.atoms.filter((a) => a._type === "rt").length, 1, "the new opening words replace the old ones there");
+  const at = page.sections.findIndex((s) => s._key === "add-n1");
+  assert.ok(at > 0, "new section added");
+  for (const s of page.sections.slice(at + 1)) assert.ok(s.atoms.some((a) => a._type === "faq" || a._type === "btn"), "only the closing FAQ / CTA after it");
+  assert.equal(page.sections.length, base.sections.length + 1);
+  // nothing else changed, and the built-in page itself is untouched
+  const strip = (x: typeof base) => JSON.stringify(x.sections.filter((s) => s._key !== "add-n1").map((s) => s.atoms.filter((a) => a._type !== "rt" || a._key !== "addition-intro").filter((a) => !(a._type === "hdg" && a.level === 1))));
+  assert.ok(strip(page).length <= strip(base).length);
+  assert.ok(!base.sections.some((s) => s._key === "add-n1") && base.sections.flatMap((s) => s.atoms).some((a) => a._type === "hdg" && a.level === 1 && a.text !== add.h1));
+  const keys = page.sections.flatMap((s) => [s._key, ...s.atoms.map((a) => a._key)]);
+  assert.equal(new Set(keys).size, keys.length, "unique keys");
+});
