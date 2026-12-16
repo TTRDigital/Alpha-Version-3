@@ -42,7 +42,9 @@ export async function POST(req: Request) {
     tasks.push(sent("GoHighLevel webhook", fetch(hook, { method: "POST", headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(5000), body: JSON.stringify({ fullName: name, email, phone, projectAddress: address, source, page_url: referer.slice(0, 500), ...codes }) })));
   }
   if (SITE_KEY) {
-    const os = new URLSearchParams({ k: SITE_KEY, p: "/patios-walkways/", r: "", u: codes.gclid || codes.utm_source ? `${ORIGIN}/patios-walkways/?${new URLSearchParams(codes)}` : `${ORIGIN}/patios-walkways/?utm_source=google&utm_medium=cpc&utm_campaign=season-end-2026`, f_name: name, f_phone: phone, f_email: email, f_message: `${address ? `Project address: ${address}. ` : ""}${source}` });
+    // Only the codes the visit really carried: with none, TTR OS gets the bare page address, never made-up Google Ads codes
+    // (a made-up utm_medium=cpc made TTR OS count every such lead as a Google Ads lead).
+    const os = new URLSearchParams({ k: SITE_KEY, p: "/patios-walkways/", r: "", u: Object.keys(codes).length ? `${ORIGIN}/patios-walkways/?${new URLSearchParams(codes)}` : `${ORIGIN}/patios-walkways/`, f_name: name, f_phone: phone, f_email: email, f_message: `${address ? `Project address: ${address}. ` : ""}${source}` });
     tasks.push(sent("TTR OS /api/site/form", fetch(`${OS_URL}/api/site/form`, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded", "user-agent": ua || "Mozilla/5.0 (alphahardscapes.com form)", "x-forwarded-for": ip, origin: ORIGIN }, body: os, signal: AbortSignal.timeout(5000) })));
   }
   const done = await Promise.all(tasks);

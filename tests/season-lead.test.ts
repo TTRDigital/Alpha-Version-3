@@ -58,3 +58,41 @@ test("before this fix a 4xx from TTR OS alone counted as sent; now it does not",
   const r = await submit(null, 422);
   assert.equal(r.status, 502);
 });
+
+/** Sends the season form from the given page address; returns the landing address TTR OS was given (its "u"). */
+async function landingSent(referer: string | null): Promise<string | null> {
+  const env = { ...process.env };
+  delete process.env.GHL_SEASON_WEBHOOK_URL;
+  process.env.NEXT_PUBLIC_TTR_SITE_KEY = "site-key";
+  process.env.NEXT_PUBLIC_TTR_OS_URL = "https://portal.example.com";
+  const realFetch = globalThis.fetch;
+  let u: string | null = null;
+  globalThis.fetch = (async (_url: string, init?: RequestInit) => {
+    u = new URLSearchParams(String(init?.body ?? "")).get("u");
+    return new Response("{}", { status: 204 });
+  }) as typeof fetch;
+  try {
+    const fd = new FormData();
+    for (const [k, v] of Object.entries(VISITOR)) fd.set(k, v);
+    await POST(new Request("https://alphahardscapes.com/api/season-lead", { method: "POST", body: fd, headers: referer ? { referer } : {} }));
+    return u;
+  } finally {
+    globalThis.fetch = realFetch; process.env = env;
+  }
+}
+
+test("no ad codes on the page: TTR OS gets the bare page address, never made-up Google Ads codes", async () => {
+  for (const ref of ["https://alphahardscapes.com/patios-walkways/", null]) {
+    const u = await landingSent(ref);
+    assert.equal(u, "https://alphahardscapes.com/patios-walkways/");
+    assert.ok(!/utm_medium=cpc|utm_source=google/.test(u!), "no invented Google Ads codes");
+  }
+});
+
+test("real codes are passed on as they came: a gclid, or an iPhone click's gbraid alone", async () => {
+  assert.equal(await landingSent("https://alphahardscapes.com/patios-walkways/?utm_source=google&utm_medium=cpc&gclid=abc"),
+    "https://alphahardscapes.com/patios-walkways/?utm_source=google&utm_medium=cpc&gclid=abc");
+  assert.equal(await landingSent("https://alphahardscapes.com/patios-walkways/?gbraid=xyz"), "https://alphahardscapes.com/patios-walkways/?gbraid=xyz");
+  assert.equal(await landingSent("https://alphahardscapes.com/patios-walkways/?utm_source=newsletter&utm_medium=email"),
+    "https://alphahardscapes.com/patios-walkways/?utm_source=newsletter&utm_medium=email");
+});
