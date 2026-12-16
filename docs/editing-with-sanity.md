@@ -76,6 +76,8 @@ To undo, open the **⋮** menu next to Publish and choose **Discard changes** (b
 
 Open a **Photo** or **Photo gallery** block and drag photos in (or click **Select**). Fill in **Alt text**: one sentence that says what the photo shows, for example *"Bluestone walkway with granite edging to a front porch"*.
 
+On the **Gallery** page, each photo has a **Gallery filter** field: pick the filter button it should show under (Patios, Retaining Walls, Paths...). Left empty, the photo is sorted by its file name, and shows under **All** only if the name says nothing. To change the order, drag a photo by its handle. To take one out, open its **⋮** menu and choose **Remove**.
+
 Use only your own photos of real jobs (patios, walls, walkways, steps, pools). Please no stock photos, AI images or small odd jobs. Avoid house numbers and faces unless the customer agreed. Phone photos are fine; the site resizes them.
 
 ## How to change the phone number, hours or email
@@ -104,6 +106,6 @@ Every page has an **SEO** tab with the **Title tag** (what Google shows as the b
 - **Publishing takes a minute or two** to show on the live site. Refresh the page.
 - **Do not change a page's Address.** Old links and Google rankings point to it.
 - **Red warnings** under a field mean something is missing or too long. You can still publish, but it is better to fix them.
-- **Do not delete** Site settings or a page. Edit it instead, or ask TTR.
+- **Do not delete** Site settings or a page. Edit it instead, or ask TTR. (Only TTR's Administrator login can delete a page.)
 - **If something looks wrong**, use Restore in the **⋮** menu to go back to the last published version, then contact TTR Digital.
 - **If the website ever cannot reach the editor**, it keeps showing its built-in copy of the content, so visitors never see an empty page.

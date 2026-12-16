@@ -20,9 +20,11 @@ export default defineConfig({
     templates: (templates) => templates.filter(({ schemaType }) => !singletonTypes.has(schemaType)),
   },
   document: {
-    actions: (input, context) =>
-      singletonTypes.has(context.schemaType)
-        ? input.filter(({ action }) => action && ["publish", "discardChanges", "restore"].includes(action))
-        : input,
+    actions: (input, context) => {
+      if (singletonTypes.has(context.schemaType)) return input.filter(({ action }) => action && ["publish", "discardChanges", "restore"].includes(action));
+      // Only an Administrator (TTR) can delete a page or post: a deleted page breaks its address and its Google ranking.
+      const isAdmin = context.currentUser?.roles?.some((r) => r.name === "administrator");
+      return isAdmin ? input : input.filter(({ action }) => action !== "delete");
+    },
   },
 });
