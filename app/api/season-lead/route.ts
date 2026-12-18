@@ -23,11 +23,26 @@ async function sent(dest: string, req: Promise<Response>): Promise<boolean> {
 }
 const clean = (v: FormDataEntryValue | null, n: number) => String(v ?? "").replace(/[\u0000-\u001F\u007F]/g, " ").trim().slice(0, n);
 
+/** Spam guard (Kia, Dec 18; TTR-4668). Bots get a normal answer and nothing is sent. */
+const MIN_MS = 2500;
+const SELLER = /\b(seo|backlink|guest post|web ?design|website (design|redesign)|rank(ing)? (your|on)|google (ranking|first page)|first page of google|lead generation|marketing (services|agency|proposal)|we (can|will) (help|improve|boost)|increase your (traffic|sales|leads)|cheap|crypto|bitcoin|casino|viagra|loan|click here|offer for you|partnership|white ?label|outsourc)/i;
+const hits = new Map<string, number[]>();
+function tooMany(ip: string): boolean {
+  const now = Date.now(), recent = (hits.get(ip) ?? []).filter((t) => now - t < 600_000);
+  recent.push(now); hits.set(ip, recent);
+  if (hits.size > 5000) for (const [k, v] of hits) if (!v.some((t) => now - t < 600_000)) hits.delete(k);
+  return recent.length > 4;
+}
+const spammy = (name: string, address: string) => /https?:|www\.|\.(com|net|org|ru|xyz|info|biz)\b|[<>]/i.test(`${name} ${address}`) || SELLER.test(`${name} ${address}`) || /^\d+$/.test(name);
+
 export async function POST(req: Request) {
   let form: FormData;
   try { form = await req.formData(); } catch { return Response.json({ ok: false, error: "Bad request." }, { status: 400 }); }
   if (clean(form.get("website"), 50)) return Response.json({ ok: true }); // honeypot: a person never fills this
+  const ms = Number(clean(form.get("ttr_ms"), 12)), ipGuard = (req.headers.get("x-real-ip") || (req.headers.get("x-forwarded-for") || "").split(",")[0] || "unknown").trim();
+  if (!Number.isFinite(ms) || ms < MIN_MS || tooMany(ipGuard)) return Response.json({ ok: true }); // too fast or too many: bots get a normal answer, nothing is sent
   const name = clean(form.get("fullName"), 120), email = clean(form.get("email"), 160), phone = clean(form.get("phone"), 40), address = clean(form.get("projectAddress"), 240);
+  if (spammy(name, address)) return Response.json({ ok: true });
   const source = clean(form.get("source"), 80) || "Google Ads - Season End 2026";
   const digits = phone.replace(/\D/g, "");
   if (name.length < 2 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || digits.length < 10) return Response.json({ ok: false, error: "Please check your name, email and phone." }, { status: 400 });
