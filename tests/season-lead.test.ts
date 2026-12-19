@@ -4,6 +4,13 @@ import { POST } from "../app/api/season-lead/route.ts";
 
 const VISITOR = { fullName: "Jane Testerson", email: "jane.t@example.com", phone: "(203) 555-0147", projectAddress: "12 Elm St, Cheshire" };
 
+// The route's bot guard (TTR-4668) answers "ok" and sends nothing when the form was sent under 2.5 s after the first touch
+// (ttr_ms, added by the page) or more than 4 times in 10 minutes from one address. Its counts live in the module, so they
+// carry across tests: each send here is a person who took a few seconds, from an address of their own (documentation range).
+const PERSON_MS = "6000";
+let lastOctet = 0;
+const nextAddress = () => `198.51.100.${++lastOctet}`;
+
 /** Sends the season form with GHL and TTR OS answering the given statuses; returns the visitor's answer and the error log. */
 async function submit(ghl: number | "down" | null, ttr: number | "down") {
   const env = { ...process.env };
@@ -22,7 +29,8 @@ async function submit(ghl: number | "down" | null, ttr: number | "down") {
   try {
     const fd = new FormData();
     for (const [k, v] of Object.entries(VISITOR)) fd.set(k, v);
-    const res = await POST(new Request("https://alphahardscapes.com/api/season-lead", { method: "POST", body: fd, headers: { referer: "https://alphahardscapes.com/patios-walkways/?gclid=x" } }));
+    fd.set("ttr_ms", PERSON_MS);
+    const res = await POST(new Request("https://alphahardscapes.com/api/season-lead", { method: "POST", body: fd, headers: { referer: "https://alphahardscapes.com/patios-walkways/?gclid=x", "x-forwarded-for": nextAddress() } }));
     return { status: res.status, body: (await res.json()) as { ok: boolean }, logs };
   } finally {
     globalThis.fetch = realFetch; console.error = realError; process.env = env;
@@ -57,4 +65,61 @@ test("TTR OS 2xx alone counts as delivered; nothing logged", async () => {
 test("before this fix a 4xx from TTR OS alone counted as sent; now it does not", async () => {
   const r = await submit(null, 422);
   assert.equal(r.status, 502);
+});
+
+// The bot guard still refuses what it is meant to: the answer is a normal "ok", nothing reaches GHL or TTR OS, nothing is logged.
+async function guarded(fields: Record<string, string | null>, address = nextAddress()) {
+  const env = { ...process.env };
+  process.env.GHL_SEASON_WEBHOOK_URL = "https://services.leadconnectorhq.com/hooks/SECRET123/webhook-trigger/abc";
+  process.env.NEXT_PUBLIC_TTR_SITE_KEY = "site-key";
+  process.env.NEXT_PUBLIC_TTR_OS_URL = "https://portal.example.com";
+  const realFetch = globalThis.fetch, realError = console.error;
+  const logs: string[] = [], sentTo: string[] = [];
+  console.error = (...a: unknown[]) => { logs.push(a.map(String).join(" ")); };
+  globalThis.fetch = (async (url: string) => { sentTo.push(String(url)); return new Response("{}", { status: 200 }); }) as typeof fetch;
+  try {
+    const fd = new FormData();
+    for (const [k, v] of Object.entries({ ...VISITOR, ttr_ms: PERSON_MS, ...fields })) if (v !== null) fd.set(k, v);
+    const res = await POST(new Request("https://alphahardscapes.com/api/season-lead", { method: "POST", body: fd, headers: { referer: "https://alphahardscapes.com/patios-walkways/", "x-forwarded-for": address } }));
+    return { status: res.status, body: (await res.json()) as { ok: boolean }, sentTo, logs };
+  } finally {
+    globalThis.fetch = realFetch; console.error = realError; process.env = env;
+  }
+}
+const refused = (r: Awaited<ReturnType<typeof guarded>>) => {
+  assert.equal(r.status, 200);
+  assert.equal(r.body.ok, true, "a bot gets a normal answer");
+  assert.deepEqual(r.sentTo, [], "nothing is sent to GHL or TTR OS");
+  assert.equal(r.logs.length, 0);
+};
+
+test("guard: a person's send (over 2.5 s, own address) reaches GHL and TTR OS", async () => {
+  const r = await guarded({});
+  assert.equal(r.body.ok, true);
+  assert.equal(r.sentTo.length, 2);
+  assert.equal((await guarded({ ttr_ms: "2500" })).sentTo.length, 2, "2.5 s exactly is not too fast");
+});
+
+test("guard: sent under 2.5 s after the first touch, or with no fill time at all, is refused", async () => {
+  refused(await guarded({ ttr_ms: "2499" }));
+  refused(await guarded({ ttr_ms: "300" }));
+  refused(await guarded({ ttr_ms: "0" }));
+  refused(await guarded({ ttr_ms: null }));
+  refused(await guarded({ ttr_ms: "soon" }));
+});
+
+test("guard: the fifth send in 10 minutes from one address is refused; another address still gets through", async () => {
+  const address = nextAddress();
+  for (let i = 0; i < 4; i++) assert.equal((await guarded({}, address)).sentTo.length, 2, `send ${i + 1} from the address goes through`);
+  refused(await guarded({}, address));
+  refused(await guarded({}, address));
+  assert.equal((await guarded({})).sentTo.length, 2);
+});
+
+test("guard: the hidden website field, links and seller pitches are refused", async () => {
+  refused(await guarded({ website: "http://spam.example" }));
+  refused(await guarded({ projectAddress: "see https://spam.example" }));
+  refused(await guarded({ fullName: "SEO Services Team" }));
+  refused(await guarded({ projectAddress: "We can help you rank on Google" }));
+  refused(await guarded({ fullName: "12345" }));
 });
