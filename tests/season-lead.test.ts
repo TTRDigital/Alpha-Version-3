@@ -84,8 +84,10 @@ async function submitSigned(ttr: number, json: Record<string, unknown> | null) {
   try {
     const fd = new FormData();
     for (const [k, v] of Object.entries(VISITOR)) fd.set(k, v);
-    const res = await POST(new Request("https://alphahardscapes.com/api/season-lead", { method: "POST", body: fd, headers: { referer: "https://alphahardscapes.com/patios-walkways/", "x-forwarded-for": "198.51.100.4" } }));
-    return { status: res.status, logs, calls };
+    fd.set("ttr_ms", PERSON_MS);
+    const address = nextAddress();
+    const res = await POST(new Request("https://alphahardscapes.com/api/season-lead", { method: "POST", body: fd, headers: { referer: "https://alphahardscapes.com/patios-walkways/", "x-forwarded-for": address } }));
+    return { status: res.status, logs, calls, address };
   } finally {
     globalThis.fetch = realFetch; console.error = realError; process.env = env;
   }
@@ -97,7 +99,9 @@ test("signed: the send carries the signature and the visitor's address; ok=true 
   assert.equal(r.status, 200);
   const raw = String(r.calls[0].body);
   assert.equal((r.calls[0].headers as Record<string, string>)["x-ttr-signature"], createHmac("sha256", "f".repeat(64)).update(raw, "utf8").digest("hex"));
-  assert.equal(new URLSearchParams(raw).get("ttr_ip"), "198.51.100.4");
+  assert.equal(new URLSearchParams(raw).get("ttr_ip"), r.address);
+  // The site judges the fill time itself; TTR OS's own floor is 3 s, so passing ttr_ms on would refuse sends of 2.5 to 3 s.
+  assert.equal(new URLSearchParams(raw).get("ttr_ms"), null, "the fill time is not passed on to TTR OS");
 });
 
 test("signed: a lead TTR OS refused, or an empty 204, is not sent when TTR OS is the only destination", async () => {
