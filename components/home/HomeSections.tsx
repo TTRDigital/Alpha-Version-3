@@ -7,7 +7,7 @@ import { ScrollVar } from "@/components/motion/ScrollVar";
 import { Buttons, GoogleG, Heading, PhoneLink, SmartLink, Video, featureItems, hasLink, isPhoneBox } from "@/components/page/atoms";
 import { Sections, Stack, layoutOf, splitSections } from "@/components/page/Sections";
 import { PanelList, subGroups } from "@/components/page/stories";
-import { ALL_LABELS, isAbstract, labelsOf, overridePhoto, photoTagFor, textMentions, type Picker } from "@/lib/photos";
+import { ALL_LABELS, isAbstract, labelsOf, overridePhoto, photoKey, photoTagFor, textMentions, type Picker } from "@/lib/photos";
 import { ServiceGrid, ServiceRows } from "./ServiceGrid";
 import { ServiceStack, type StackGroup as PanelGroup } from "./ServiceStack";
 import { ProcessSteps } from "./ProcessSteps";
@@ -136,7 +136,7 @@ function Services({ list, settings, pick, grid = false }: { list: Section[]; set
   // name says; 3. a job photo showing what the name says; 4. for a quality ("Built with Pride"),
   // one of its own section's photos that shows nothing its words contradict. Never a random photo.
   // (pick registers the chosen photo so nothing else on the page repeats it)
-  for (const it of all) if (!it.img) { const o = overridePhoto(it.title); if (o) { it.img = pick(it.title) || o; const k = free.findIndex((im) => im.src === o.src); if (k >= 0) free.splice(k, 1); } }
+  for (const it of all) if (!it.img) { const o = overridePhoto(it.title); if (o) { it.img = pick(it.title) || o; const k = free.findIndex((im) => photoKey(im.src) === o.src); if (k >= 0) free.splice(k, 1); } }
   for (const it of all) { const tag = photoTagFor(it.title); if (!it.img && tag) it.img = take((im) => labelsOf(im.src).includes(tag)); }
   for (const it of all) if (!it.img) it.img = pick(it.title);
   const names = (t: string) => ALL_LABELS.filter((l) => textMentions(t, l));
