@@ -16,9 +16,15 @@ const TABS: [string, RegExp][] = [
   ["Fire Pits", /fire-pit|fireplace/i],
   ["Fences", /fence/i],
 ];
-const tabOf = (im: ImgT) => TABS.find(([, re]) => re.test(im.src))?.[0];
+const tabFor = (address: string) => TABS.find(([, re]) => re.test(address))?.[0];
 
-export function GalleryFilter({ images }: { images: ImgT[] }) {
+/**
+ * `keys`: the address each photo is sorted by, in the same order as `images`. A built-in photo moved into Sanity keeps its old
+ * file name there (lib/photos.ts photoKey, worked out on the server), so it stays under the same tab.
+ */
+export function GalleryFilter({ images, keys }: { images: ImgT[]; keys?: string[] }) {
+  const byImage = new Map(images.map((im, i) => [im, tabFor(keys?.[i] ?? im.src)]));
+  const tabOf = (im: ImgT) => byImage.get(im);
   const [tab, setTab] = useState("All");
   const tabs = ["All", ...TABS.map(([t]) => t).filter((t) => images.some((im) => tabOf(im) === t))];
   // The viewer steps through the photos of the chosen tab only

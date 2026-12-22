@@ -11,7 +11,7 @@ import { Words } from "@/components/ui/Words";
 import { BeforeAfter } from "@/components/ui/BeforeAfter";
 import { GalleryFilter } from "@/components/ui/GalleryFilter";
 import { Openable, PhotoButton } from "@/components/ui/PhotoGrid";
-import type { Picker } from "@/lib/photos";
+import { photoKey, type Picker } from "@/lib/photos";
 import { LeadForm } from "@/components/forms/LeadForm";
 import { QuoteButton } from "@/components/forms/QuoteDialog";
 
@@ -182,7 +182,7 @@ export function Reviews({ a, dark }: { a: ReviewsAtom; dark?: boolean }) {
 /* ---------- media ---------- */
 /** Project photos: a calm carousel of large photos on pages, a tidy grid on the gallery page. */
 export function Gallery({ a }: { a: GalleryAtom }) {
-  if (a.large) return <GalleryFilter images={a.images} />;
+  if (a.large) return <GalleryFilter images={a.images} keys={a.images.map((im) => photoKey(im.src, im.alt))} />;
   return (
     <Openable images={a.images}>
       <Carousel label="Project photos" slideClass="w-[86%] sm:w-[66%] lg:w-[58%]">
