@@ -116,10 +116,30 @@ test("guard: the fifth send in 10 minutes from one address is refused; another a
   assert.equal((await guarded({})).sentTo.length, 2);
 });
 
-test("guard: the hidden website field, links and seller pitches are refused", async () => {
+test("guard: the hidden website field is refused, whatever else was typed", async () => {
   refused(await guarded({ website: "http://spam.example" }));
-  refused(await guarded({ projectAddress: "see https://spam.example" }));
-  refused(await guarded({ fullName: "SEO Services Team" }));
-  refused(await guarded({ projectAddress: "We can help you rank on Google" }));
-  refused(await guarded({ fullName: "12345" }));
+  refused(await guarded({ website: "x", fullName: "Loan Nguyen" }));
+});
+
+// Seller words in the name or address used to drop these people while telling them "Thanks" (Dec 18 to this fix).
+const REAL_NAMES = ["Seo-yeon Park", "Min Seo", "Seong Kim", "Loan Nguyen", "Ridge Partnership LLC"];
+const REAL_ADDRESSES = ["9 Casino Rd, Cheshire", "40 Cheapside Rd", "5 Loantaka Way, Madison", "12 Elm St, email me at jane@example.com", "https://maps.app.goo.gl/abc123", "Unit 4 <rear>, 12 Elm St"];
+for (const [field, values] of [["fullName", REAL_NAMES], ["projectAddress", REAL_ADDRESSES]] as const) {
+  for (const value of values) {
+    test(`a person is never dropped for what they typed: ${field} "${value}" reaches GHL and TTR OS`, async () => {
+      const r = await guarded({ [field]: value });
+      assert.equal(r.status, 200);
+      assert.equal(r.body.ok, true);
+      assert.equal(r.sentTo.length, 2);
+    });
+  }
+}
+
+test("a name that is only digits, a link or HTML is not sent, and the visitor is told (no quiet ok)", async () => {
+  for (const fullName of ["12345", "https://spam.example", "www.spam.example", "<a href=x>hi</a>"]) {
+    const r = await guarded({ fullName });
+    assert.equal(r.status, 400, fullName);
+    assert.equal(r.body.ok, false, "the page asks the visitor to call");
+    assert.deepEqual(r.sentTo, []);
+  }
 });

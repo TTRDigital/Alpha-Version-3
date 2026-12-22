@@ -23,9 +23,12 @@ async function sent(dest: string, req: Promise<Response>): Promise<boolean> {
 }
 const clean = (v: FormDataEntryValue | null, n: number) => String(v ?? "").replace(/[\u0000-\u001F\u007F]/g, " ").trim().slice(0, n);
 
-/** Spam guard (Kia, Dec 18; TTR-4668). Bots get a normal answer and nothing is sent. */
+/**
+ * Spam guard (Kia, Dec 18; TTR-4668): a filled hidden field, a send under 2.5 s after the first touch, or a 5th send in 10 minutes
+ * from one address is a bot. Bots get a normal answer and nothing is sent. What a person typed is never a reason to drop them:
+ * seller words also match real names and streets (Seo-yeon Park, Loan Nguyen, 9 Casino Rd), so pitches are left to TTR OS's own screen.
+ */
 const MIN_MS = 2500;
-const SELLER = /\b(seo|backlink|guest post|web ?design|website (design|redesign)|rank(ing)? (your|on)|google (ranking|first page)|first page of google|lead generation|marketing (services|agency|proposal)|we (can|will) (help|improve|boost)|increase your (traffic|sales|leads)|cheap|crypto|bitcoin|casino|viagra|loan|click here|offer for you|partnership|white ?label|outsourc)/i;
 const hits = new Map<string, number[]>();
 function tooMany(ip: string): boolean {
   const now = Date.now(), recent = (hits.get(ip) ?? []).filter((t) => now - t < 600_000);
@@ -33,7 +36,8 @@ function tooMany(ip: string): boolean {
   if (hits.size > 5000) for (const [k, v] of hits) if (!v.some((t) => now - t < 600_000)) hits.delete(k);
   return recent.length > 4;
 }
-const spammy = (name: string, address: string) => /https?:|www\.|\.(com|net|org|ru|xyz|info|biz)\b|[<>]/i.test(`${name} ${address}`) || SELLER.test(`${name} ${address}`) || /^\d+$/.test(name);
+/** A name nobody has: only digits, or a link or HTML in it. Answered as an error, so the page asks the visitor to call (never a quiet "ok"). */
+const notAName = (name: string) => name.length < 2 || /^\d+$/.test(name) || /https?:|www\.|[<>]/i.test(name);
 
 export async function POST(req: Request) {
   let form: FormData;
@@ -42,10 +46,9 @@ export async function POST(req: Request) {
   const ms = Number(clean(form.get("ttr_ms"), 12)), ipGuard = (req.headers.get("x-real-ip") || (req.headers.get("x-forwarded-for") || "").split(",")[0] || "unknown").trim();
   if (!Number.isFinite(ms) || ms < MIN_MS || tooMany(ipGuard)) return Response.json({ ok: true }); // too fast or too many: bots get a normal answer, nothing is sent
   const name = clean(form.get("fullName"), 120), email = clean(form.get("email"), 160), phone = clean(form.get("phone"), 40), address = clean(form.get("projectAddress"), 240);
-  if (spammy(name, address)) return Response.json({ ok: true });
   const source = clean(form.get("source"), 80) || "Google Ads - Season End 2026";
   const digits = phone.replace(/\D/g, "");
-  if (name.length < 2 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || digits.length < 10) return Response.json({ ok: false, error: "Please check your name, email and phone." }, { status: 400 });
+  if (notAName(name) || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || digits.length < 10) return Response.json({ ok: false, error: "Please check your name, email and phone." }, { status: 400 });
   // The form posts from the ad page, so its address (with the ad's UTM codes and gclid) is the referer
   const referer = req.headers.get("referer") || "";
   const codes: Record<string, string> = {};
