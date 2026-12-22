@@ -37,6 +37,8 @@ async function recaptchaToken() {
   return new Promise<string>((resolve) => g.ready(() => g.execute(RECAPTCHA_KEY, { action: "submit" }).then(resolve, () => resolve(""))));
 }
 
+const autofilled = (el: Element) => { try { return el.matches(":autofill"); } catch { return false; } };
+
 /**
  * The live site's forms, field for field: same labels, same CRM destination and the same
  * thank-you page per form. Spam guard: hidden honeypot field, a minimum fill time and
@@ -60,12 +62,14 @@ export function LeadForm({ form, dark = false, className = "", compact = false }
     }
     setStatus("sending");
     setError("");
+    // Fill time, from when the form appeared. The browser's autofill takes a person a tap or two, so that counts from the opening of the page.
+    const byBrowser = [...el.querySelectorAll("[required]")].every(autofilled);
     try {
       const token = await recaptchaToken();
       const res = await fetch("/api/lead/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ formKey: form.formKey, fields, page: window.location.href, website: data.get("website") || "", elapsed: Date.now() - started.current, token, attribution: readAttribution() }),
+        body: JSON.stringify({ formKey: form.formKey, fields, page: window.location.href, website: data.get("website") || "", elapsed: byBrowser ? Math.round(performance.now()) : Date.now() - started.current, token, attribution: readAttribution() }),
       });
       const json = (await res.json().catch(() => ({}))) as { ok?: boolean; redirect?: string; message?: string };
       if (!res.ok || !json.ok) throw new Error(json.message || "Something went wrong. Please call us at (475) 227-6896.");
