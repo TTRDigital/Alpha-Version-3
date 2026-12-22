@@ -110,7 +110,7 @@ export function PageView({ page, settings }: Props) {
   // is the same photo left out further down (otherwise it would be missing from the page).
   const sections = withoutBusinessMap(hero ? withoutImage(rest, heroImg) : rest);
   const topic = `${page.title} ${page.path.replace(/[-/]/g, " ")}`;
-  const own = [...photosIn(page.sections), ...(heroImg ? [heroImg.src] : [])].map(photoKey);
+  const own = [...photosIn(page.sections), ...(heroImg ? [heroImg.src] : [])].map((s) => photoKey(s));
   // A service page's own work: a strip of job photos that show its subject (pool photos on the
   // pool page), and the before-and-after pairs whose caption names it. Photos chosen by eye for
   // the page's cards stay with the cards; nothing already on the page is repeated.

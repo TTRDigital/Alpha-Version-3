@@ -17,6 +17,12 @@ walk(join(pub, "images"));
 const sha = (p) => createHash("sha1").update(readFileSync(p)).digest("hex");
 const out = {};
 for (const f of files.sort()) out[sha(f)] ??= `/${relative(pub, f).split("\\").join("/")}`;
+// Two files with the same bytes (the same photo under two names, e.g. shown under two gallery tabs) share one Sanity image:
+// each name is also kept under "<sha1>|<alt text>", so the copy is told apart by its alt text (content/legacy/alt-text.json).
+const alts = JSON.parse(readFileSync(join(root, "content/legacy/alt-text.json"), "utf8"));
+const groups = {};
+for (const f of files) { const src = `/${relative(pub, f).split("\\").join("/")}`; (groups[sha(f)] ||= []).push(src); }
+for (const [h, srcs] of Object.entries(groups)) if (srcs.length > 1) for (const src of srcs) if (alts[src]) out[`${h}|${alts[src]}`] = src;
 const ov = JSON.parse(readFileSync(join(root, "content/legacy/v2-photo-overrides.json"), "utf8"));
 for (const [orig, copy] of Object.entries(ov.cropped || {})) out[sha(join(pub, copy.src))] = orig;
 writeFileSync(join(root, "content/legacy/sanity-photo-origins.json"), `${JSON.stringify(out, null, 1)}\n`);

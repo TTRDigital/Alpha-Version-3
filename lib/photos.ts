@@ -64,9 +64,11 @@ export const textMentions = (text: string, label: string): boolean => {
  */
 const ORIGINS = origins as Record<string, string>;
 const SANITY_IMAGE = /^https:\/\/cdn\.sanity\.io\/images\/[a-z0-9]+\/[a-z0-9_-]+\/([0-9a-f]{40})-\d+x\d+\.[a-z]+/;
-export const photoKey = (src: string): string => {
+export const photoKey = (src: string, alt?: string): string => {
   const m = SANITY_IMAGE.exec(src || "");
-  return (m && ORIGINS[m[1]]) || src;
+  if (!m) return src;
+  // The same photo under two names (two gallery tabs) is one Sanity image: its alt text says which name it was
+  return (alt && ORIGINS[`${m[1]}|${alt}`]) || ORIGINS[m[1]] || src;
 };
 
 /** What a photo was checked to show (empty when it is not one of the labelled job photos). */
@@ -102,7 +104,7 @@ export const cropped = (src: string) => OV.cropped[src] || null;
 export type Picker = (heading: string) => Img | null;
 
 export function createPicker(used: Iterable<string>): Picker {
-  const taken = new Set([...used].map(photoKey));
+  const taken = new Set([...used].map((s) => photoKey(s)));
   return (heading: string) => {
     const chosen = overridePhoto(heading);
     if (chosen && !taken.has(chosen.src)) { taken.add(chosen.src); return chosen; }
@@ -128,7 +130,7 @@ export function createPicker(used: Iterable<string>): Picker {
 export function projectPhotosFor(heading: string, exclude: Iterable<string>, max = 8): Img[] {
   const tag = photoTagFor(heading);
   if (!tag) return [];
-  const skip = new Set([...exclude].map(photoKey));
+  const skip = new Set([...exclude].map((s) => photoKey(s)));
   const pool = LIB.filter((p) => !skip.has(p.src) && p.tags.includes(tag) && !(p.src in OV.cropped) && !p.src.includes("/ba/"));
   const wide = pool.filter((p) => (p.width || 1) >= (p.height || 1));
   const tall = pool.filter((p) => !wide.includes(p));
