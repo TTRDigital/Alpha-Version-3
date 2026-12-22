@@ -1,6 +1,7 @@
 import library from "@/content/legacy/photo-library.json";
 import checked from "@/content/legacy/photo-tags.json";
 import overrides from "@/content/legacy/v2-photo-overrides.json";
+import origins from "@/content/legacy/sanity-photo-origins.json";
 import type { Img } from "@/lib/types";
 
 /**
@@ -55,8 +56,21 @@ export const textMentions = (text: string, label: string): boolean => {
   return RULES.some(([re, tag]) => tag === label && re.test(t));
 };
 
+/*
+ * A built-in photo moved into Sanity is shown from Sanity's CDN (so the client's edit link can find and swap it), but keeps the
+ * address it had here for every lookup by address: its labels, the photos chosen by eye, and never repeating a photo on a page.
+ * Sanity names an image by the SHA-1 of its file; content/legacy/sanity-photo-origins.json (scripts/photo-origins.mjs) maps it back.
+ * A photo uploaded later in Sanity is not in the map and keeps its own address.
+ */
+const ORIGINS = origins as Record<string, string>;
+const SANITY_IMAGE = /^https:\/\/cdn\.sanity\.io\/images\/[a-z0-9]+\/[a-z0-9_-]+\/([0-9a-f]{40})-\d+x\d+\.[a-z]+/;
+export const photoKey = (src: string): string => {
+  const m = SANITY_IMAGE.exec(src || "");
+  return (m && ORIGINS[m[1]]) || src;
+};
+
 /** What a photo was checked to show (empty when it is not one of the labelled job photos). */
-export const labelsOf = (src: string): string[] => TAGS[src] || [];
+export const labelsOf = (src: string): string[] => TAGS[photoKey(src)] || [];
 
 const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 
@@ -88,7 +102,7 @@ export const cropped = (src: string) => OV.cropped[src] || null;
 export type Picker = (heading: string) => Img | null;
 
 export function createPicker(used: Iterable<string>): Picker {
-  const taken = new Set(used);
+  const taken = new Set([...used].map(photoKey));
   return (heading: string) => {
     const chosen = overridePhoto(heading);
     if (chosen && !taken.has(chosen.src)) { taken.add(chosen.src); return chosen; }
@@ -114,7 +128,7 @@ export function createPicker(used: Iterable<string>): Picker {
 export function projectPhotosFor(heading: string, exclude: Iterable<string>, max = 8): Img[] {
   const tag = photoTagFor(heading);
   if (!tag) return [];
-  const skip = new Set(exclude);
+  const skip = new Set([...exclude].map(photoKey));
   const pool = LIB.filter((p) => !skip.has(p.src) && p.tags.includes(tag) && !(p.src in OV.cropped) && !p.src.includes("/ba/"));
   const wide = pool.filter((p) => (p.width || 1) >= (p.height || 1));
   const tall = pool.filter((p) => !wide.includes(p));

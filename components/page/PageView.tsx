@@ -14,7 +14,7 @@ import { Mascot } from "@/components/site/Mascot";
 /** The crew reel, filling every service banner; it loops before its closing logo card */
 const REEL = { src: "/images/brand/reel-vertical.mp4", end: 17.4 };
 import { Sections, layoutOf, photosIn, splitSections } from "./Sections";
-import { createPicker, heroFor, overridePhoto, photoTagFor, projectPhotosFor, textMentions, type Picker } from "@/lib/photos";
+import { createPicker, heroFor, overridePhoto, photoKey, photoTagFor, projectPhotosFor, textMentions, type Picker } from "@/lib/photos";
 import { beforeAfterPairs, homeReviewsSection } from "@/lib/content";
 import { HomeSections, MotionSections, SplitHeading, isIntroReel, plainWords } from "@/components/home/HomeSections";
 import { ScrollVar } from "@/components/motion/ScrollVar";
@@ -44,7 +44,7 @@ function withoutImage(sections: Section[], img?: ImgT | null): Section[] {
   if (!img) return sections;
   let done = false;
   return sections
-    .map((s) => ({ ...s, atoms: s.atoms.filter((a) => (done || a._type !== "img" || a.image.src !== img.src ? true : ((done = true), false))) }))
+    .map((s) => ({ ...s, atoms: s.atoms.filter((a) => (done || a._type !== "img" || photoKey(a.image.src) !== photoKey(img.src) ? true : ((done = true), false))) }))
     .filter((s) => s.atoms.length);
 }
 
@@ -110,7 +110,7 @@ export function PageView({ page, settings }: Props) {
   // is the same photo left out further down (otherwise it would be missing from the page).
   const sections = withoutBusinessMap(hero ? withoutImage(rest, heroImg) : rest);
   const topic = `${page.title} ${page.path.replace(/[-/]/g, " ")}`;
-  const own = [...photosIn(page.sections), ...(heroImg ? [heroImg.src] : [])];
+  const own = [...photosIn(page.sections), ...(heroImg ? [heroImg.src] : [])].map(photoKey);
   // A service page's own work: a strip of job photos that show its subject (pool photos on the
   // pool page), and the before-and-after pairs whose caption names it. Photos chosen by eye for
   // the page's cards stay with the cards; nothing already on the page is repeated.
