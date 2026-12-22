@@ -42,6 +42,13 @@ test("no street address, no rating stars, one phone link format", () => {
   for (const t of tels) assert.ok(t === "tel:+14752276896" || t === "tel:+14722033284", t);
 });
 
+// Alpha asked to take this claim off the page (it was in a box called "Energy Efficiency")
+test("the masonry page does not say that pavers save energy", () => {
+  const masonry = fallbackPages.find((p) => p.path === "/masonry/");
+  assert.ok(masonry);
+  assert.doesNotMatch(JSON.stringify(masonry), /energy|thermal mass/i);
+});
+
 test("redirects: one hop, never away from a live page, always to a live page", () => {
   const extra = new Set(["/feed/", "/sitemap_index.xml", "/studio/", "/patios-walkways/"]);
   for (const r of redirects) {
