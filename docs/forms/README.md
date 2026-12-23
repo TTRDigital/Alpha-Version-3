@@ -16,7 +16,7 @@ A lead counts as delivered when at least one of these accepts it. If none is set
 
 ## The forms
 
-The 15 forms come from the live site's settings. On the new site each one asks the same seven things: Name, Phone, Email, Project Address (these four required), Estimated Budget, Describe your project, and the **optional** SMS consent box (unticked by default; Ben, Dec 8: consent to texts can never be a condition of a quote request). Its answer goes to GoHighLevel as `sms_consent` ("yes" or "no"), so Alpha only texts people who ticked it. The field IDs are kept from the live forms. Each form keeps its own name and thank-you page.
+The 15 forms come from the live site's settings. On the new site each one asks the same seven things: Name, Phone, Email, Project Address (these four required), Estimated Budget, Describe your project, and two **optional** texting boxes (unticked by default; Ben, Dec 8: consent to texts can never be a condition of a quote request): one for texts about the project, one for marketing texts, because Twilio wants those agreed to separately. The answers go to GoHighLevel as `sms_consent` and `sms_marketing_consent` ("yes" or "no"), so Alpha only texts people who ticked the box for that kind of text. The words are in `lib/forms.ts`. The field IDs are kept from the live forms. Each form keeps its own name and thank-you page.
 
 | Form | Opened from | Thank-you page | Route |
 |---|---|---|---|
@@ -51,7 +51,7 @@ The 15 forms come from the live site's settings. On the new site each one asks t
   "email": "ttr-test@example.com",
   "phone": "+15550100199", "phone_raw": "(555) 010-0199",
   "address": "1 Test St, Avon, CT 06001", "postal_code": "",
-  "service_needed": "", "budget": "Less than $5,000", "sms_consent": "yes", "message": "TEST - please delete",
+  "service_needed": "", "budget": "Less than $5,000", "sms_consent": "yes", "sms_marketing_consent": "no", "message": "TEST - please delete",
   "page_url": "https://alphahardscapes.com/thinstone-connecticut/",
   "landing_url": "https://alphahardscapes.com/?utm_source=google&gclid=TEST-GCLID",
   "referrer": "",
@@ -63,11 +63,11 @@ The 15 forms come from the live site's settings. On the new site each one asks t
 }
 ```
 
-A real lead looks the same, without `ttr-test` in `tags` and with `"test": false`. `fields` holds every answer under the live form's labels; the unlabelled SMS consent tick keeps its field ID, as on the live site. The season-end page sends `{ fullName, email, phone, projectAddress, source, page_url, utm_*, gclid }`.
+A real lead looks the same, without `ttr-test` in `tags` and with `"test": false`. `fields` holds every answer under the live form's labels; an unlabelled texting tick keeps its field ID, as on the live site. The season-end page sends `{ fullName, email, phone, projectAddress, source, page_url, utm_*, gclid }`.
 
 ## What TTR OS receives (form-encoded)
 
-`k` (site key), `p` (page path), `r` (referrer of the visit), `u` (landing address, carrying the UTM codes and gclid), `f_name`, `f_phone`, `f_email`, `f_address`, `f_form`, `f_sms_consent` (yes/no), `f_message` (form name and the other answers; starts with `TEST |` for a test lead), and `f_test=1` for a test lead.
+`k` (site key), `p` (page path), `r` (referrer of the visit), `u` (landing address, carrying the UTM codes and gclid), `f_name`, `f_phone`, `f_email`, `f_address`, `f_form`, `f_sms_consent` and `f_sms_marketing_consent` (yes/no), `f_message` (form name and the other answers; starts with `TEST |` for a test lead), and `f_test=1` for a test lead.
 
 ## Tests
 

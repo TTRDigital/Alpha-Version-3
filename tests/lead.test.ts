@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { ghlPayload, ttrOsPayload, isTestLead } from "../lib/lead-payload.ts";
 import { cleanAttribution } from "../lib/attribution.ts";
-import { quoteFields } from "../lib/forms.ts";
+import { quoteFields, SMS_CONSENT, SMS_MARKETING_CONSENT, SMS_MARKETING_ID, smsConsents } from "../lib/forms.ts";
 import { fallbackSettings } from "../content/site.ts";
 
 const lead = {
@@ -67,12 +67,32 @@ test("SMS consent: ticked sends yes, unticked sends no (GHL and TTR OS)", () => 
   assert.equal(ttrOsPayload(no, "K").get("f_sms_consent"), "no");
 });
 
-test("every quote form keeps the SMS consent line, optional and with the same wording", () => {
+test("each texting box answers only for itself, on every form, all the way to GHL and TTR OS", () => {
+  for (const form of fallbackSettings.forms.map(quoteFields)) {
+    const own = form.fields.find((f) => f.type === "acceptance" && f.id !== SMS_MARKETING_ID)!.id;
+    for (const texts of ["on", ""]) for (const marketing of ["on", ""]) {
+      const got = { ...lead, ...smsConsents(form, { [own]: texts, [SMS_MARKETING_ID]: marketing }) };
+      const want = [texts ? "yes" : "no", marketing ? "yes" : "no"];
+      assert.deepEqual([ghlPayload(got).sms_consent, ghlPayload(got).sms_marketing_consent], want, form.name);
+      const os = ttrOsPayload(got, "K");
+      assert.deepEqual([os.get("f_sms_consent"), os.get("f_sms_marketing_consent")], want, form.name);
+    }
+    assert.deepEqual(smsConsents(form, {}), { smsConsent: false, smsMarketingConsent: false });
+  }
+  // A consent field in Sanity with no ID, or with the marketing box's ID, must not mix the two answers up
+  for (const id of ["", SMS_MARKETING_ID]) {
+    const form = quoteFields({ ...fallbackSettings.forms[0], fields: [{ id, type: "acceptance", label: "", text: "Old words" }] });
+    assert.deepEqual(form.fields.filter((f) => f.type === "acceptance").map((f) => f.id), ["sms_consent", SMS_MARKETING_ID]);
+    assert.deepEqual(smsConsents(form, { sms_consent: "on" }), { smsConsent: true, smsMarketingConsent: false });
+  }
+  assert.doesNotMatch(SMS_CONSENT, /offers|marketing text/, "the box about a project does not ask for offers");
+});
+
+test("every quote form has the two texting boxes, optional and with the same wording", () => {
   for (const form of fallbackSettings.forms.map(quoteFields)) {
     const consent = form.fields.filter((f) => f.type === "acceptance");
-    assert.equal(consent.length, 1, form.name);
-    assert.equal(consent[0].required, false, `${form.name}: consent must be optional`);
-    assert.match(consent[0].text || "", /^I consent to receive SMS notifications/, form.name);
+    assert.deepEqual(consent.map((f) => f.text), [SMS_CONSENT, SMS_MARKETING_CONSENT], form.name);
+    for (const f of consent) assert.equal(f.required, false, `${form.name}: consent must be optional`);
     for (const re of [/name/i, /phone/i, /e-?mail/i, /address/i]) assert.ok(form.fields.find((f) => re.test(f.label))?.required, `${form.name}: ${re} stays required`);
   }
 });
