@@ -14,7 +14,7 @@ export const TEXTING_UPDATED = "12/23/2026";
 export const TEXTING_WORDS: Record<string, { heading: string; text: string; link?: { label: string; href: string } }> = {
   "/privacy-policy/": {
     heading: "Text Messages (SMS)",
-    text: "If you give us your mobile number and agree to receive texts, Alpha Hardscapes will only text you the messages you agreed to, such as replies to your requests and estimate follow-ups, and marketing messages if you ticked the box for them. Message frequency varies. Message and data rates may apply. Reply STOP at any time to stop texts, or HELP for help. We never sell or share your mobile number or your texting consent with third parties or affiliates for their marketing.",
+    text: "If you give us your mobile number and agree to receive texts, Alpha Hardscapes will only text you the messages you agreed to, such as replies to your requests and estimate follow-ups, and marketing messages if you ticked the box for them. Message frequency varies. Message and data rates may apply. Reply STOP at any time to stop texts, or HELP for help. We never sell or share your mobile number or your text message consent with third parties or affiliates for marketing or promotional purposes.",
   },
   "/terms-and-conditions/": {
     heading: "Text Messages",

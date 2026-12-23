@@ -29,7 +29,7 @@ for (const [path, n] of [["/privacy-policy/", 9], ["/terms-and-conditions/", 8]]
 }
 
 test("mobile numbers are never shared, and marketing texts are said to need their own box", () => {
-  assert.match(TEXTING_WORDS["/privacy-policy/"].text, /never sell or share your mobile number or your texting consent/);
+  assert.match(TEXTING_WORDS["/privacy-policy/"].text, /never sell or share your mobile number or your text message consent with third parties or affiliates for marketing or promotional purposes/);
   assert.match(SMS_MARKETING_CONSENT, /marketing text messages/);
   for (const w of Object.values(TEXTING_WORDS)) assert.match(w.text, /marketing messages(?: if you ticked the box for them|, depending on which texts you agreed to)/);
 });
