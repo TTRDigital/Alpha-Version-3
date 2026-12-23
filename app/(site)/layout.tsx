@@ -9,6 +9,7 @@ import { getSettings } from "@/lib/content";
 import { businessJsonLd, organizationJsonLd, websiteJsonLd } from "@/lib/seo";
 import { createPicker } from "@/lib/photos";
 import { EARLY_QUOTE_SCRIPT } from "@/lib/early-quote";
+import { holdEarlySend } from "@/lib/early-send";
 import type { Img } from "@/lib/types";
 import Script from "next/script";
 import { PreviewBanner } from "@/components/preview/PreviewBanner";
@@ -25,6 +26,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     <QuoteProvider forms={settings.forms} heading={settings.popupHeading}>
       {/* Remembers a "Free Quote" tap made before the scripts load; the pop-up opens it when ready */}
       <script dangerouslySetInnerHTML={{ __html: EARLY_QUOTE_SCRIPT }} />
+      {/* The same for Send on a form in the page: kept until the form can send it */}
+      <script dangerouslySetInnerHTML={{ __html: holdEarlySend }} />
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-lime focus:px-4 focus:py-2 focus:font-medium">Skip to content</a>
       <Header settings={{ businessName: settings.businessName, phone: settings.phone, phoneE164: settings.phoneE164, headerNav: settings.headerNav, headerCta: settings.headerCta, logo: settings.logo, logoLight: settings.logoLight }} navPhotos={navPhotos} />
       <main id="main">{children}</main>

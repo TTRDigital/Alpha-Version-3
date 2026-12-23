@@ -14,7 +14,7 @@ import { Mascot } from "@/components/site/Mascot";
 /** The crew reel, filling every service banner; it loops before its closing logo card */
 const REEL = { src: "/images/brand/reel-vertical.mp4", end: 17.4 };
 import { Sections, layoutOf, photosIn, splitSections } from "./Sections";
-import { createPicker, heroFor, overridePhoto, photoKey, photoTagFor, projectPhotosFor, textMentions, type Picker } from "@/lib/photos";
+import { createPicker, heroFor, overridePhoto, photoKey, photoTagFor, projectPhotosFor, projectsFirst, textMentions, type Picker } from "@/lib/photos";
 import { beforeAfterPairs, homeReviewsSection } from "@/lib/content";
 import { HomeSections, MotionSections, SplitHeading, isIntroReel, plainWords } from "@/components/home/HomeSections";
 import { ScrollVar } from "@/components/motion/ScrollVar";
@@ -119,7 +119,7 @@ export function PageView({ page, settings }: Props) {
   const titles = page.sections.flatMap((s) => s.atoms.flatMap((a) => (a._type === "hdg" ? [a.text] : a._type === "box" && a.title ? [a.title] : [])));
   const kept = titles.flatMap((t) => { const o = overridePhoto(t); return o ? [o.src] : []; });
   const hasOwn = (t: string) => page.sections.some((s) => s.atoms.some((a) => a._type === t));
-  const strip = subject && !hasOwn("gallery") ? projectPhotosFor(h1, [...own, ...kept]) : [];
+  const strip = subject && !hasOwn("gallery") ? [...projectsFirst(page.path), ...projectPhotosFor(h1, [...own, ...kept])] : [];
   const pairs = subject && !hasOwn("ba") ? beforeAfterPairs().filter((it) => it.caption && textMentions(it.caption, subject) && !own.includes(it.before.src)) : [];
   const extra: Section[] = [];
   if (strip.length >= 3) extra.push({ _key: "own-projects", atoms: [{ _type: "hdg", _key: "own-projects-h", level: 2, text: "Recent Projects" }, { _type: "gallery", _key: "own-projects-g", images: strip }] });

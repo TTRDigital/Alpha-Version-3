@@ -6,7 +6,7 @@ import { formByKey, getSettings } from "@/lib/content";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Forms filled faster than this are bots (people need several seconds). */
+/** Bots fill a form faster than this; people nearly always need several seconds. */
 const MIN_FILL_MS = 2500;
 const reply = (ok: boolean, message: string, status = 200, extra: object = {}) => NextResponse.json({ ok, message, ...extra }, { status });
 
@@ -27,8 +27,10 @@ export async function POST(req: NextRequest) {
   const form = formByKey(settings, body.formKey);
   if (!form) return reply(false, "Unknown form.", 400);
   const redirect = form.redirect || "/thank-you/";
-  // Spam guard: honeypot and fill time. Bots get a normal-looking answer and nothing is sent.
-  if (body.website || (typeof body.elapsed === "number" && body.elapsed < MIN_FILL_MS)) return reply(true, "ok", 200, { redirect });
+  // Spam guard: honeypot and fill time. Nothing is sent. A filled honeypot gets a normal-looking answer; a fast fill could be a
+  // person, so they are told, and a second press goes through once the time is over.
+  if (body.website) return reply(true, "ok", 200, { redirect });
+  if (typeof body.elapsed === "number" && body.elapsed < MIN_FILL_MS) return reply(false, "Something went wrong. Please call us at (475) 227-6896.", 400);
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   if (!(await verifyRecaptcha(body.token || null, ip))) return reply(false, "Please try again, or call us at (475) 227-6896.", 400);
 

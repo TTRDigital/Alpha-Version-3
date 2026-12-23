@@ -67,11 +67,11 @@ export function AddressField({ id, name, required, placeholder, className, dark 
       try {
         if (!session.current) session.current = crypto.randomUUID();
         const list = GOOGLE_KEY ? await fromGoogle(q, session.current, ctl.signal) : await fromPhoton(q, ctl.signal);
-        if (!ctl.signal.aborted) { setItems(list.slice(0, 6)); setOpen(list.length > 0); setActive(-1); }
+        if (!ctl.signal.aborted) { setItems(list.slice(0, 6)); setOpen(list.length > 0 && document.activeElement?.id === id); setActive(-1); }
       } catch { /* the box stays a plain text field */ }
     }, 260);
     return () => { clearTimeout(t); ctl.abort(); };
-  }, [value]);
+  }, [value, id]);
 
   useEffect(() => {
     const away = (e: PointerEvent) => { if (!wrap.current?.contains(e.target as Node)) setOpen(false); };
