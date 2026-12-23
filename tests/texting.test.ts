@@ -1,12 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { fallbackPages, fallbackSettings } from "../content/site.ts";
+import { fallbackPages } from "../content/site.ts";
 import { TEXTING_UPDATED, TEXTING_WORDS, withTextingWords } from "../content/texting.ts";
-import { quoteFields } from "../lib/forms.ts";
+import { SMS_MARKETING_CONSENT } from "../lib/forms.ts";
 import type { Page } from "../lib/types.ts";
 
 type B = { style?: string; children?: { text?: string }[] };
 const page = (path: string) => fallbackPages.find((p) => p.path === path)!;
+const shown = (path: string) => { const w = TEXTING_WORDS[path]; return w.link ? `${w.text}${w.link.label}.` : w.text; };
 const lines = (p: Page) => p.sections.flatMap((s) => s.atoms.flatMap((a) => (a._type === "rt" ? (a.body as B[]) : []))).map((b) => [b.style, (b.children || []).map((c) => c.text || "").join("")] as const);
 
 for (const [path, n] of [["/privacy-policy/", 9], ["/terms-and-conditions/", 8]] as const) {
@@ -15,7 +16,7 @@ for (const [path, n] of [["/privacy-policy/", 9], ["/terms-and-conditions/", 8]]
     const at = after.findIndex(([, t]) => t === `${n}. ${TEXTING_WORDS[path].heading}`);
     assert.ok(at > 0);
     assert.deepEqual(after[at], ["h3", `${n}. ${TEXTING_WORDS[path].heading}`]);
-    assert.deepEqual(after[at + 1], ["normal", TEXTING_WORDS[path].text]);
+    assert.deepEqual(after[at + 1], ["normal", shown(path)]);
     assert.deepEqual(after[at + 2], ["h3", `${n + 1}. Contact Us`]);
     const rest = after.filter((_, i) => i !== at && i !== at + 1).map(([s, t]) => [s, t.replace(`${n + 1}. Contact Us`, `${n}. Contact Us`).replace(TEXTING_UPDATED, "12/04/2025")]);
     assert.deepEqual(rest, before.map(([s, t]) => [s, t]));
@@ -27,10 +28,17 @@ for (const [path, n] of [["/privacy-policy/", 9], ["/terms-and-conditions/", 8]]
   });
 }
 
-test("mobile numbers are never shared, and the words match what the consent box asks for", () => {
+test("mobile numbers are never shared, and marketing texts are said to need their own box", () => {
   assert.match(TEXTING_WORDS["/privacy-policy/"].text, /never sell or share your mobile number or your texting consent/);
-  const box = quoteFields(fallbackSettings.forms[0]).fields.find((f) => f.type === "acceptance")!.text!;
-  for (const w of Object.values(TEXTING_WORDS)) assert.equal(/marketing messages/.test(w.text), /marketing/.test(box));
+  assert.match(SMS_MARKETING_CONSENT, /marketing text messages/);
+  for (const w of Object.values(TEXTING_WORDS)) assert.match(w.text, /marketing messages(?: if you ticked the box for them|, depending on which texts you agreed to)/);
+});
+
+test("the terms link to the privacy policy", () => {
+  const p = withTextingWords(page("/terms-and-conditions/"));
+  const b = p.sections.flatMap((s) => s.atoms.flatMap((a) => (a._type === "rt" ? (a.body as { _key?: string; markDefs?: { _key: string; href: string }[]; children: { text: string; marks: string[] }[] }[]) : []))).find((x) => x._key === "texting-p")!;
+  assert.equal(b.markDefs![0].href, "/privacy-policy/");
+  assert.deepEqual(b.children.find((c) => c.text === "Privacy Policy")!.marks, [b.markDefs![0]._key]);
 });
 
 test("the pages keep the words after a move into Sanity, and are not given them twice", () => {
