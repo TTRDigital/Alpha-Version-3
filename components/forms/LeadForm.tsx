@@ -5,6 +5,7 @@ import type { FormDef } from "@/lib/types";
 import { AddressField } from "./AddressField";
 import { readAttribution } from "@/lib/attribution";
 import { ga4Event } from "@/lib/ga4";
+import { takeOver } from "@/lib/early-send";
 
 const RECAPTCHA_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || "";
 
@@ -39,6 +40,9 @@ async function recaptchaToken() {
 
 const autofilled = (el: Element) => { try { return el.matches(":autofill"); } catch { return false; } };
 
+/** Brings an error onto a phone's screen. As a ref it runs once, when the note appears. */
+const showNote = (note: HTMLElement | null) => note?.scrollIntoView({ block: "center" });
+
 /**
  * The live site's forms, field for field: same labels, same CRM destination and the same
  * thank-you page per form. Spam guard: hidden honeypot field, a minimum fill time and
@@ -46,10 +50,12 @@ const autofilled = (el: Element) => { try { return el.matches(":autofill"); } ca
  */
 export function LeadForm({ form, dark = false, className = "", compact = false }: { form: FormDef; dark?: boolean; className?: string; compact?: boolean }) {
   const id = useId();
+  const formRef = useRef<HTMLFormElement>(null);
   const started = useRef(0);
   const [status, setStatus] = useState<"idle" | "sending" | "error">("idle");
   const [error, setError] = useState("");
-  useEffect(() => { started.current = Date.now(); }, []);
+  // Filled in before the scripts were ready: that counts from the opening of the page (lib/early-send.ts)
+  useEffect(() => { started.current = formRef.current && takeOver(formRef.current) ? 0 : performance.now(); }, []);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -69,7 +75,7 @@ export function LeadForm({ form, dark = false, className = "", compact = false }
       const res = await fetch("/api/lead/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ formKey: form.formKey, fields, page: window.location.href, website: data.get("website") || "", elapsed: byBrowser ? Math.round(performance.now()) : Date.now() - started.current, token, attribution: readAttribution() }),
+        body: JSON.stringify({ formKey: form.formKey, fields, page: window.location.href, website: data.get("website") || "", elapsed: Math.round(performance.now() - (byBrowser ? 0 : started.current)), token, attribution: readAttribution() }),
       });
       const json = (await res.json().catch(() => ({}))) as { ok?: boolean; redirect?: string; message?: string };
       if (!res.ok || !json.ok) throw new Error(json.message || "Something went wrong. Please call us at (475) 227-6896.");
@@ -88,7 +94,7 @@ export function LeadForm({ form, dark = false, className = "", compact = false }
 
   return (
     // data-ttr-skip: the TTR OS copy is sent by the server with the lead, so the tracker skips this form
-    <form data-ttr-skip="" onSubmit={onSubmit} onFocus={() => void loadRecaptcha()} className={`grid ${compact ? "gap-3 sm:grid-cols-2 sm:gap-x-3 sm:gap-y-3.5" : "gap-4 sm:grid-cols-2 sm:gap-x-4 sm:gap-y-5"} ${className}`} noValidate={false}>
+    <form data-ttr-skip="" data-early="" method="post" action="/api/lead/" ref={formRef} onSubmit={onSubmit} onFocus={() => void loadRecaptcha()} className={`group/form grid ${compact ? "gap-3 sm:grid-cols-2 sm:gap-x-3 sm:gap-y-3.5" : "gap-4 sm:grid-cols-2 sm:gap-x-4 sm:gap-y-5"} ${className}`} noValidate={false}>
       {/* Honeypot: people never see or fill this */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
         <label htmlFor={`${id}-website`}>Website</label>
@@ -141,7 +147,15 @@ export function LeadForm({ form, dark = false, className = "", compact = false }
         <button type="submit" disabled={status === "sending"} className={`${dark ? "btn-lime" : "btn-primary"} w-full disabled:opacity-60`}>
           {status === "sending" ? "Sending…" : form.button || "Send"}
         </button>
-        <p role="status" aria-live="polite" className={`${status === "error" ? "mt-3" : ""} text-sm ${dark ? "text-lime" : "text-red-700"}`}>{status === "error" ? error : ""}</p>
+        <p role="status" aria-live="polite" className={`${status === "error" ? "mt-3" : ""} text-sm ${dark ? "text-lime" : "text-red-400"}`}>{status === "error" ? <span ref={showNote}>{error}</span> : ""}</p>
+        {/* For a press before the page is ready (lib/early-send.ts) */}
+        <p role="alert" className={`mt-3 hidden text-sm group-data-[early=held]/form:block ${dark ? "text-lime" : "text-ink"}`}>Sending. One moment, please.</p>
+        <p role="alert" className={`mt-3 hidden text-sm group-data-[early=late]/form:block ${dark ? "text-lime" : "text-red-400"}`}>
+          Your message has not been sent yet. We are still trying. To reach us now, call <a href="tel:+14752276896" className="font-semibold underline">(475) 227-6896</a>.
+        </p>
+        <noscript>
+          <p className={`mt-3 text-sm ${dark ? "text-lime" : "text-ink"}`}>This form needs JavaScript. Please call us at (475) 227-6896.</p>
+        </noscript>
       </div>
     </form>
   );
