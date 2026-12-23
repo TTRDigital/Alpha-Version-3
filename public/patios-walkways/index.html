@@ -511,13 +511,20 @@
   // Lead form: posts to the GHL webhook, then shows a thank-you.
   // BEN: fire the Google Ads form conversion where marked.
   (function(){
-    var f=document.getElementById('lead-form'), ok=document.getElementById('form-ok'), t0=0;
+    var f=document.getElementById('lead-form'), ok=document.getElementById('form-ok'), t0=0, kept=false;
+    var need=[].slice.call(f.querySelectorAll('[required]'));
     // Time from the first touch of the form to the send: people need several seconds, bots send at once.
-    ['focusin','keydown','pointerdown'].forEach(function(n){ f.addEventListener(n,function(){ if(!t0) t0=Date.now(); },true); });
+    // Details the browser put in (autofill, or kept when the visitor came back) take a person one tap: those count from the opening of the page.
+    window.addEventListener('load',function(){ kept=!t0&&need.every(function(i){ return i.value; }); });
+    function autofilled(i){ try{ return i.matches(':autofill'); }catch(e){ return false; } }
+    function fillTime(){ return !t0 ? 0 : kept||need.every(autofilled) ? ms(performance.now()) : ms(performance.now()-t0); }
+    function ms(n){ return Math.max(1,Math.round(n)); }
+    // (a screen reader's press may bring only a click; a script's own click() is not trusted)
+    ['focusin','keydown','pointerdown','click'].forEach(function(n){ f.addEventListener(n,function(e){ if(!t0&&(n!=='click'||e.isTrusted)) t0=performance.now(); },true); });
     f.addEventListener('submit',function(e){
       e.preventDefault();
       var btn=f.querySelector('button'); btn.disabled=true; btn.textContent='Sending...';
-      var fd=new FormData(f); fd.append('ttr_ms', t0 ? String(Date.now()-t0) : '0');
+      var fd=new FormData(f); fd.append('ttr_ms', String(fillTime()));
       fetch(f.action,{method:'POST',body:fd})
         .then(function(r){ if(!r.ok) throw new Error('send failed'); return r; })
         .then(function(){
