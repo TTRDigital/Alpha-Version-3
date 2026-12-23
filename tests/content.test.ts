@@ -81,3 +81,9 @@ test("every form button points at a known form", () => {
     if (a._type === "form") assert.ok(keys.has(a.formKey), `${p.path}: ${a.formKey}`);
   }
 });
+
+test("the pools page has the approved installers paragraph, once", () => {
+  const pools = JSON.stringify(fallbackPages.find((p) => p.path === "/pool-builders-south-connecticut/"));
+  assert.equal(pools.split("Our pool installers specialize in creating one-of-a-kind pool installations that reflect your style. Whether you’re").length, 2);
+  assert.doesNotMatch(pools, /one-of-a-kind vinyl/);
+});
