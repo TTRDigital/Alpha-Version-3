@@ -55,6 +55,12 @@ test("business schema services: the service pages, pools included (Kia, Dec 8), 
   for (const u of urls) assert.doesNotMatch(u, /service-areas|\/blog\/|reviews|frequently-asked/, u);
 });
 
+test("no title or description is cut off with dots", () => {
+  for (const p of fallbackPages) for (const k of ["title", "description", "ogTitle", "ogDescription"] as const) {
+    assert.doesNotMatch(p.seo[k] || "", /(\.\.\.|…)$/, `${p.path} ${k}`);
+  }
+});
+
 test("no Grok, Kia kha or ttrdigital byline on any page (Kia, Dec 8)", () => {
   for (const p of fallbackPages) {
     assert.doesNotMatch(`${p.author || ""} ${p.authorSlug || ""}`, /grok|kia kha|^\s*kia\b|ttrdigital/i, p.path);

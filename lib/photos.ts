@@ -77,7 +77,7 @@ export const labelsOf = (src: string): string[] => TAGS[photoKey(src)] || [];
 const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 
 const ALL = library as Img[];
-const OV = overrides as { byHeading: Record<string, string>; heroByPath: Record<string, string | null>; cropped: Record<string, { src: string; width: number; height: number }> };
+const OV = overrides as { byHeading: Record<string, string>; heroByPath: Record<string, string | null>; projectsFirst: Record<string, string[]>; cropped: Record<string, { src: string; width: number; height: number }> };
 const bySrc = (src?: string): Img | null => (src ? ALL.find((p) => p.src === src) || null : null);
 const norm = (h: string) => (h || "").replace(/\s+/g, " ").replace(/:$/, "").trim();
 /** A photo chosen by eye for this heading (Second Version), if there is one. */
@@ -97,6 +97,8 @@ export const heroFor = (path: string, own: Img | null | undefined): Img | null =
   const o = heroOverride(path);
   return o === undefined ? own || null : o;
 };
+/** Photos chosen by eye to open a page's project strip, before the ones matched by label. */
+export const projectsFirst = (path: string): Img[] => (OV.projectsFirst[path] || []).flatMap((src) => bySrc(src) || []);
 /** Photos with black bars baked in are served as a trimmed copy of the same photo. */
 export const cropped = (src: string) => OV.cropped[src] || null;
 
