@@ -79,6 +79,12 @@ test("each texting box answers only for itself, on every form, all the way to GH
     }
     assert.deepEqual(smsConsents(form, {}), { smsConsent: false, smsMarketingConsent: false });
   }
+  // A consent field in Sanity with no ID, or with the marketing box's ID, must not mix the two answers up
+  for (const id of ["", SMS_MARKETING_ID]) {
+    const form = quoteFields({ ...fallbackSettings.forms[0], fields: [{ id, type: "acceptance", label: "", text: "Old words" }] });
+    assert.deepEqual(form.fields.filter((f) => f.type === "acceptance").map((f) => f.id), ["sms_consent", SMS_MARKETING_ID]);
+    assert.deepEqual(smsConsents(form, { sms_consent: "on" }), { smsConsent: true, smsMarketingConsent: false });
+  }
   assert.doesNotMatch(SMS_CONSENT, /offers|marketing text/, "the box about a project does not ask for offers");
 });
 

@@ -25,7 +25,7 @@ export function quoteFields(form: FormDef): FormDef {
   const address = find((x) => x.type === "text" && /address/i.test(x.label)) || { id: "project_address", type: "text", label: "Project Address" };
   const budget = find((x) => x.type === "select" && /budget/i.test(x.label)) || { id: "field_e54083e", type: "select", label: "Estimated Budget" };
   const about = find((x) => x.type === "textarea") || { id: "project_details", type: "textarea", label: "Describe your project", placeholder: "What are you hoping to build, and anything we should know about the site" };
-  const consent = find((x) => x.type === "acceptance") || { id: "sms_consent", type: "acceptance", label: "" };
+  const consent = find((x) => x.type === "acceptance" && !!x.id && x.id !== SMS_MARKETING_ID) || { id: "sms_consent", type: "acceptance", label: "" };
   return {
     ...form,
     fields: [
