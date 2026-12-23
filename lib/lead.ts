@@ -1,6 +1,7 @@
 import "server-only";
 
 import { ghlPayload, ttrOsPayload, pick, type Lead } from "./lead-payload";
+import { answerOf, prepareSend, type Answer } from "./ttr-os-signed.ts";
 
 export type { Lead };
 
@@ -10,7 +11,8 @@ export type { Lead };
  * - GHL_WEBHOOK_URL: Alpha's GoHighLevel inbound webhook (flat JSON)
  * - NEXT_PUBLIC_TTR_SITE_KEY (+ NEXT_PUBLIC_TTR_OS_URL): the TTR OS lead copy (POST /api/site/form, the same
  *   endpoint and fields the TTR OS tracker uses on the live site; the site's forms carry data-ttr-skip so the
- *   tracker does not send a second copy)
+ *   tracker does not send a second copy). With TTR_FORM_SECRET (server only) the copy is signed and counts only when
+ *   TTR OS answers that it kept it (lib/ttr-os-signed.ts, TTR-4129); without it, TTR OS's empty 204 can't tell.
  * - RESEND_API_KEY + LEAD_EMAIL_TO (+ LEAD_EMAIL_FROM): email notification
  * A test lead (name starting "TTR TEST") is tagged "ttr-test" in GoHighLevel and marked TEST in TTR OS.
  */
@@ -24,14 +26,18 @@ function clean(v: string | undefined) {
 /** Where a request went, for the logs: host and path only (a webhook address can hold a secret; never the visitor's data). */
 const where = (url: string) => { try { const u = new URL(url); return `${u.host}${u.pathname.replace(/\/hooks\/.*$/, "/hooks/…")}`; } catch { return "?"; } };
 
-async function post(url: string, init: RequestInit) {
+/** A 2xx is delivered; a 5xx or 429 is worth one more try. */
+const plain = async (res: Response): Promise<Answer> => ({ delivered: res.ok, retry: res.status === 429 || res.status >= 500 });
+
+async function post(url: string, init: RequestInit, judge: (res: Response) => Promise<Answer> = plain) {
   let last: unknown;
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const res = await fetch(url, { ...init, signal: AbortSignal.timeout(8000), cache: "no-store" });
-      if (res.ok) return;
-      last = new Error(`${where(url)} answered ${res.status}`);
-      if (res.status !== 429 && res.status < 500) break;
+      const answer = await judge(res);
+      if (answer.delivered) return;
+      last = new Error(`${where(url)} answered ${res.status}${answer.why ? ` (${answer.why})` : ""}`);
+      if (!answer.retry) break;
     } catch (err) {
       last = new Error(`${where(url)} unreachable (${(err as Error)?.name || "error"})`);
     }
@@ -55,13 +61,12 @@ export async function deliverLead(lead: Lead) {
   const siteKey = clean(process.env["NEXT_PUBLIC_TTR_SITE_KEY"]);
   if (siteKey) {
     const os = (clean(process.env["NEXT_PUBLIC_TTR_OS_URL"]) || "https://portal.ttrdigitalmarketing.com").replace(/\/$/, "");
-    tasks.push(
-      post(`${os}/api/site/form`, {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": lead.userAgent || "Mozilla/5.0 (alphahardscapes.com form)", ...(lead.ip ? { "X-Forwarded-For": lead.ip } : {}), Origin: ORIGIN },
-        body: ttrOsPayload(lead, siteKey),
-      }),
+    const send = prepareSend(
+      ttrOsPayload(lead, siteKey),
+      { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": lead.userAgent || "Mozilla/5.0 (alphahardscapes.com form)", ...(lead.ip ? { "X-Forwarded-For": lead.ip } : {}), Origin: ORIGIN },
+      lead.ip || "",
     );
+    tasks.push(post(`${os}/api/site/form`, { method: "POST", headers: send.headers, body: send.body }, (res) => answerOf(res, send.signed)));
   }
 
   const resendKey = clean(process.env.RESEND_API_KEY);
