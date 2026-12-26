@@ -153,6 +153,15 @@
   & th { @apply font-semibold text-ink; }
 }
 
+/* Tables in long-form text on phones: a row per card, the column name over each value (components/blocks/RichText.tsx) */
+@media (max-width: 639px) {
+  .table-rows, .table-rows tbody, .table-rows tbody tr, .table-rows tbody th, .table-rows td { display: block; }
+  .table-rows thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .table-rows tbody tr { padding: 14px 0; border-bottom: 1px solid var(--color-line); }
+  .table-rows tbody th, .table-rows td { padding: 4px 0; border: 0; line-height: 1.6; }
+  .table-rows td::before { content: attr(data-label); display: block; font-size: 13px; color: var(--color-subtle); }
+}
+
 /* Horizontal carousels: hide the scrollbar, keep swipe and keyboard scrolling */
 @utility no-scrollbar { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
 
