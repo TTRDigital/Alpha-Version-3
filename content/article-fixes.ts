@@ -11,8 +11,8 @@ import type { Page, RichText } from "@/lib/types";
 
 /** Text in a paragraph or heading → what stands there instead. "[words](address)" is a link; "" takes the text out, and the paragraph too if nothing is left. */
 type Fix = readonly [was: string, now: string];
-/** The header row, then one row per line, from the WordPress articles. It replaces the paragraph that holds the same cells run together. */
-type Table = readonly (readonly string[])[];
+/** The header row, then one row per line, from the WordPress articles. It replaces the paragraph that holds the same cells run together. A cell whose words change is a Fix. */
+type Table = readonly (readonly (string | Fix)[])[];
 
 const GUIDE = "/blog/hardscaping-pavers-contractor-complete-guide-to-planning-installation-and-maintenance/";
 
@@ -89,7 +89,8 @@ export const articleFixes: Readonly<Record<string, { text?: readonly Fix[]; tabl
       [
         ["Feature", "Fire Pit", "Outdoor Fireplace"],
         ["Typical cost range (installed)", "$400 to $4,000 (portable to masonry bowl).", "$4,000 to $20,000 (masonry, built-in)."],
-        ["Space required", "Small to medium yards, flexible placement", "Medium to large yards; requires a stable hearth and clearance"],
+        // The same words as in content/fire-distances.ts, which corrects the old cell only while it is still part of a paragraph
+        ["Space required", ["Small to medium yards, flexible placement", "Gas pit: small to medium yards. Wood pit: open space on every side."], "Medium to large yards; requires a stable hearth and clearance"],
         ["Warmth and wind protection", "Lower radiant heat; exposed to wind", "Higher radiant heat; better wind blocking and viewing height"],
         ["Design and resale value", "Casual, social; good ROI for informal spaces", "Architectural focal point; strong curb and property value appeal"],
         ["Permit and code", "Often allowed with setback rules; check local burn ordinances", "May require masonry code compliance, chimney flue sizing, and permits—check local building department and NFPA guidance"],
@@ -266,6 +267,7 @@ type Span = { _type: string; _key?: string; text?: string; marks?: string[] };
 type Block = { _type: string; _key?: string; children?: Span[]; markDefs?: { _type: string; _key: string; href?: string }[] };
 
 const textOf = (b: Block) => (b.children || []).map((c) => c.text || "").join("");
+const cell = (c: string | Fix, i: 0 | 1) => (typeof c === "string" ? c : c[i]);
 const squash = (s: string) => s.replace(/\s+/g, "");
 
 /** `b` with the first `was` in its text replaced. Words around it keep their bold and links; so do the new words when `was` lies in one span. */
@@ -306,8 +308,8 @@ export function withArticleFixes(page: Page): Page {
   const fix = (raw: Block): unknown[] => {
     if (raw._type !== "block" || !raw.children) return [raw];
     const cells = squash(textOf(raw));
-    const table = fixes.tables?.find((rows) => squash(rows.flat().join("")) === cells);
-    if (table) return [{ _type: "table", _key: raw._key, rows: table.map((row, i) => ({ _key: `${raw._key}-${i}`, cells: [...row] })) }];
+    const table = fixes.tables?.find((rows) => squash(rows.flatMap((row) => row.map((c) => cell(c, 0))).join("")) === cells);
+    if (table) return [{ _type: "table", _key: raw._key, rows: table.map((row, i) => ({ _key: `${raw._key}-${i}`, cells: row.map((c) => cell(c, 1)) })) }];
     // An invisible character stands where some apostrophes were
     const clean = { ...raw, children: raw.children.map((c) => (c.text ? { ...c, text: c.text.replaceAll("\u0019", "") } : c)) };
     const done = (fixes.text || []).reduce(replaceText, clean);

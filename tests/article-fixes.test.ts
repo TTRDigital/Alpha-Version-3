@@ -26,13 +26,16 @@ test("every correction finds its text, and the old text is gone afterwards", () 
   }
 });
 
-test("every table replaces the line it had run into, with the same words", () => {
+test("every table replaces the line it had run into, with the same words except in the cells that are corrected", () => {
   for (const { path, before, after } of fixed) {
     const tables = blocksOf(after).filter((b) => b._type === "table");
     assert.equal(tables.length, articleFixes[path].tables?.length || 0, path);
+    const changed = (articleFixes[path].tables || []).flat(2).filter((c) => typeof c !== "string");
+    for (const [was, now] of changed) assert.ok(tables.some((t) => t.rows!.some((r) => r.cells.includes(now) && !r.cells.includes(was))), `${path}: not corrected: ${was}`);
+    const old = (c: string) => changed.find(([, now]) => now === c)?.[0] ?? c;
     for (const t of tables) {
       const line = blocksOf(before).find((b) => b._key === t._key);
-      assert.equal(t.rows!.flatMap((r) => r.cells).join("").replace(/\s/g, ""), textOf(line!).replace(/\s/g, ""), path);
+      assert.equal(t.rows!.flatMap((r) => r.cells.map(old)).join("").replace(/\s/g, ""), textOf(line!).replace(/\s/g, ""), path);
       assert.equal(new Set(t.rows!.map((r) => r.cells.length)).size, 1, `${path}: rows of different lengths`);
     }
   }
