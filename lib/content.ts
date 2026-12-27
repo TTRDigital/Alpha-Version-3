@@ -6,6 +6,7 @@ import { fallbackPages, fallbackSettings, NOINDEX, noindexPages, retiredPages, w
 import type { Atom, BeforeAfterAtom, FormDef, Page, RichText, Section, SiteSettings } from "@/lib/types";
 import { quoteFields } from "@/lib/forms";
 import { applyAddition, contentPageToPage, hasAddition, isRenderable, type ContentPageDoc, type PageAdditionDoc } from "@/lib/content-page";
+import { withSaferAdvice } from "@/content/safer-advice";
 import { projectPhotosFor } from "@/lib/photos";
 import type { PortableTextBlock } from "@portabletext/react";
 
@@ -115,7 +116,7 @@ function withoutEmail(page: Page): Page {
     });
     const hasCta = atoms.some((a) => a._type === "btn" || a._type === "form");
     if (lostLine && !hasCta && cta.formKey) atoms.push({ _type: "btn", _key: `${s._key}-quote`, label: cta.label, formKey: cta.formKey });
-    return { ...s, atoms };
+    return { ...s, atoms: withSaferAdvice(page.path, atoms) }; // last, so that it sees the tables as they are shown
   });
   return { ...page, sections };
 }
