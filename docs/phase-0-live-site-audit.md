@@ -17,7 +17,7 @@
 | Google | Business profile maps.app.goo.gl/FgHxbjYRenueVuuf7 · Write-a-review maps.app.goo.gl/pLz1Aie8pkVUstaf7 |
 | Service area | New Haven, Hartford and Fairfield Counties, "Southern Connecticut" |
 | Claims used on the old site | "over 20 years of combined experience", "fully insured", free estimates, financing for qualified customers |
-| Claims **not** carried over | "licensed" / "certified" (removed from ad pages by TTR in Nov 2026 for lack of evidence; the HIC number is unknown). The new site says "fully insured" and has a licence-line field. |
+| Claims **not** carried over | "licensed" / "certified". The new site says "fully insured". |
 
 ## 2. Pages on the live site (62 URLs in the sitemap) and where they went
 
