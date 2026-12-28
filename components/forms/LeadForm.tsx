@@ -97,7 +97,7 @@ export function LeadForm({ form, dark = false, className = "", compact = false }
           return (
             <label key={f.id} htmlFor={fid} className={`flex gap-3 text-[12px] leading-relaxed sm:col-span-2 ${dark ? "text-white/60" : "text-muted"}`}>
               <input id={fid} name={f.id} type="checkbox" required={f.required} className="mt-1 h-4 w-4 shrink-0 accent-lime" />
-              <span>{f.text || label}</span>
+              <span>{linkSiteAddresses(f.text || label)}</span>
             </label>
           );
         if (f.type === "select")
@@ -140,5 +140,22 @@ export function LeadForm({ form, dark = false, className = "", compact = false }
         <p role="status" aria-live="polite" className={`${status === "error" ? "mt-3" : ""} text-sm ${dark ? "text-lime" : "text-red-700"}`}>{status === "error" ? error : ""}</p>
       </div>
     </form>
+  );
+}
+
+/**
+ * The consent text with this site's own page addresses (https://alphahardscapes.com/privacy-policy/ and /terms-and-conditions/) as links.
+ * The words stay exactly as written; the links open in a new tab, so a half-filled form is not lost.
+ */
+function linkSiteAddresses(text: string) {
+  const parts = text.split(/(https:\/\/alphahardscapes\.com\/[a-z0-9\-/]*)/g);
+  return parts.map((p, i) =>
+    i % 2 ? (
+      <a key={i} href={p.replace("https://alphahardscapes.com", "")} target="_blank" rel="noopener" className="underline underline-offset-2">
+        {p}
+      </a>
+    ) : (
+      p
+    ),
   );
 }

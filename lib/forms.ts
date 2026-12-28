@@ -1,7 +1,12 @@
 import type { FormDef, FormField } from "./types";
 
 const BUDGETS = ["Less than $5,000", "$5,000 - $15,000", "$15,000 - $30,000", "$30,000 - $50,000", "$50,000 - $70,000", "$70,000 - $80,000", "$80,000+"];
-const CONSENT = "I consent to receive SMS notifications, alerts & occasional marketing communications from Alpha Hardscapes. Message frequency varies. Message & data rates may apply. Text HELP for assistance. You can reply STOP to unsubscribe at any time.";
+/**
+ * The texting consent next to the box, word for word from TTR OS's consentWording (ttr-portal lib/connectors/text-registration-words.ts,
+ * TTR-5061/TTR-5986), with the legal name Alpha Hardscapes LLC. Every quote form shows this one text (the old per-form wording is
+ * replaced) so it matches the terms page and the texting registration exactly. The two addresses render as links (LeadForm).
+ */
+export const CONSENT = "By checking this box, I agree to receive text messages, including offers and promotions, from Alpha Hardscapes LLC at the mobile number I entered. Consent is not a condition of any purchase. Message frequency varies. Message and data rates may apply. Reply STOP to cancel or HELP for help. No mobile information will be shared with third parties or affiliates for marketing or promotional purposes. Text messaging opt-in data and consent will not be shared with any third parties. See our Privacy Policy (https://alphahardscapes.com/privacy-policy/) and Terms (https://alphahardscapes.com/terms-and-conditions/).";
 
 /**
  * Every quote form asks the same seven things, in this order: name, phone, email, project address,
@@ -29,7 +34,8 @@ export function quoteFields(form: FormDef): FormDef {
       { ...budget, options: BUDGETS, placeholder: "Select a range", required: false },
       { ...about, required: false },
       // Optional (Ben, Dec 8): consent to texts can never be a condition of asking for a quote. Unticked by default.
-      { ...consent, text: consent.text || CONSENT, required: false },
+      // The text is always CONSENT, the registered wording (TTR-5061).
+      { ...consent, text: CONSENT, required: false },
     ],
   };
 }
