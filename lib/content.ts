@@ -1,4 +1,6 @@
 import "server-only";
+import { withLocalLandscaper } from "@/content/landscaper-words";
+import { withByline } from "@/lib/byline";
 import { cache } from "react";
 import { sanityFetch } from "@/lib/sanity/client";
 import * as q from "@/lib/sanity/queries";
@@ -47,7 +49,7 @@ export const getAllPages = cache(async (): Promise<Light[]> => {
 export const getPage = cache(async (path: string): Promise<Page | undefined> => {
   const p = normalizePath(path);
   // A page the TTR OS content engine wrote (in a signed preview: its draft) comes first, in the new design
-  const engine = await sanityFetch<ContentPageDoc | null>(q.CONTENT_PAGE_QUERY, { path: p });
+  const engine = withByline(await sanityFetch<ContentPageDoc | null>(q.CONTENT_PAGE_QUERY, { path: p }), (await getSettings()).authors);
   if (isRenderable(engine) && !retiredPages.includes(p)) {
     const page = contentPageToPage(engine, fallbackSettings.headerCta, projectPhotosFor(engine.h1, [], 1)[0] || projectPhotosFor("Patios", [], 1)[0]);
     return withoutEmail(robotsFor(page));
@@ -78,7 +80,7 @@ type Block = PortableTextBlock & { children?: Span[]; markDefs?: { _key: string;
 const plain = (b: RichText) => (b as Block[]).flatMap((x) => x.children || []).map((c) => c.text || "").join("");
 
 function scrubText(body: RichText): RichText {
-  return (body as Block[]).flatMap((b) => {
+  return (withLocalLandscaper(body) as Block[]).flatMap((b) => {
     if (!b.children?.some((c) => EMAIL.test(c.text || ""))) return [b];
     const kids: Span[] = [];
     const src = b.children;

@@ -62,6 +62,8 @@ export async function renderPath(path: string) {
   } else if (page.path === "/") {
     body = <HomeView page={page} settings={settings} />;
   } else {
+    // An article from the TTR OS content engine that names its author (a town or service page is no article)
+    if (page.kind === "page" && page.authorSlug && page.path.startsWith("/blog/")) ld.push(postJsonLd(page, settings));
     body = <PageView page={page} settings={settings} />;
   }
   return (

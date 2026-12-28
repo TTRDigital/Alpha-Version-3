@@ -69,6 +69,13 @@ function HeroHeadings({ heads, dark, display = false }: { heads: HeadingAtom[]; 
   );
 }
 
+/** "By <author>, <role>", the name linked to the author's page. */
+function Byline({ page, settings, className }: Props & { className: string }) {
+  if (!page.author) return null;
+  const role = settings.authors.find((a) => a.slug === page.authorSlug)?.role;
+  return <>By {page.authorSlug ? <Link href={`/author/${page.authorSlug}/`} className={`font-semibold ${className} hover:underline`}>{page.author}</Link> : page.author}{role ? `, ${role}` : ""}</>;
+}
+
 /** First section under a photo hero: the opening words as a centred statement (ORA-style), or next to the hero's form. */
 function Intro({ rest, form, formHeading, settings }: { rest: Atom[]; form?: Atom; formHeading?: HeadingAtom; settings: SiteSettings; pick?: Picker; topic?: string }) {
   if (!rest.length && !form) return null;
@@ -140,6 +147,8 @@ export function PageView({ page, settings }: Props) {
   const introAtoms = heroRest.filter((a) => INTRO.includes(a._type));
   const others = heroRest.filter((a) => !INTRO.includes(a._type));
   const main = others.length ? [{ _key: `${hero._key}-more`, atoms: others }, ...sections] : sections;
+  // A page from the TTR OS content engine that names its author shows them under its heading, as the articles do
+  const byline = page.kind === "page" && page.author ? <p className="hero-fade mt-7 text-[15px] text-white/85"><Byline page={page} settings={settings} className="text-white" /></p> : null;
   // The page's own work goes before its closing questions and call to action
   let tail = main.length;
   while (tail > 0 && ["faq", "cta"].includes(layoutOf(main[tail - 1], tail === main.length))) tail--;
@@ -166,6 +175,7 @@ export function PageView({ page, settings }: Props) {
         <section data-hero="dark" className="bg-basalt pt-20 text-white">
           <div className="container-x py-16 sm:py-24">
             <HeroHeadings heads={heads} dark />
+            {byline}
             {introAtoms.map((a) => a._type === "rt" ? <RichText key={a._key} value={a.body} plain className="mt-7 max-w-2xl text-[1.0625rem] leading-[1.85] text-white/75 [&_a]:text-white [&_a]:underline [&_p+p]:mt-3" /> : a._type === "list" ? <div key={a._key} className="mt-7 max-w-2xl"><CheckList a={a} dark /></div> : null)}
             {buttons.length > 0 && <Buttons items={buttons} dark className="mt-10" />}
             {phone && <div className="mt-6"><PhoneLink a={phone} dark /></div>}
@@ -192,6 +202,7 @@ export function PageView({ page, settings }: Props) {
           <div className="hero-copy lg:col-span-8">
             <Mascot className="hero-mascot mb-6 h-16 w-auto text-white drop-shadow-[0_8px_24px_rgb(0_0_0/0.45)] sm:h-20" />
             <HeroHeadings heads={heads} dark />
+            {byline}
             <span className="hero-fade mt-7 block h-px w-16 bg-white/50" aria-hidden="true" />
             {buttons.length > 0 || phone ? (
               <div className="hero-fade mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
@@ -346,7 +357,7 @@ export function PostView({ page, settings, related }: Props & { related: PostLit
           {cat && <Link href={`/category/${cat}/`} className="eyebrow hover:text-ink">{cat === "blog" ? "Blog" : "Uncategorized"}</Link>}
           <h1 className="h-xl mt-7 text-ink">{page.title}</h1>
           <p className="mt-7 text-[15px] text-muted">
-            {page.author && <>By {page.authorSlug ? <Link href={`/author/${page.authorSlug}/`} className="font-semibold text-ink hover:underline">{page.author}</Link> : page.author}{author?.role ? `, ${author.role}` : ""}</>}
+            <Byline page={page} settings={settings} className="text-ink" />
           </p>
           <p className="mt-2 font-sans text-[11.5px] font-semibold uppercase tracking-[0.16em] text-subtle">
             {page.date && <time dateTime={page.date}>{formatDate(page.date)}</time>} · {minutes} min read

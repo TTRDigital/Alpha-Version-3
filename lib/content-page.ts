@@ -21,6 +21,9 @@ export type ContentPageDoc = {
   faqs?: { _key?: string; question?: string | null; answer?: RichText | null }[] | null;
   cta?: { heading?: string | null; text?: string | null; buttonLabel?: string | null } | null;
   seo?: { [K in keyof Seo]?: Seo[K] | null } | null;
+  /** The author named in the opening words (lib/byline.ts). */
+  author?: string;
+  authorSlug?: string;
 };
 
 /** The quote button the page uses (the site's header button: its label and form). */
@@ -249,6 +252,7 @@ export function contentPageToPage(doc: ContentPageDoc & { path: string; h1: stri
     title: doc.title?.trim() || doc.h1.trim(),
     path: doc.path,
     heroImage: realPhoto(doc.heroImage) || hero || null,
+    ...(doc.authorSlug ? { author: doc.author, authorSlug: doc.authorSlug } : {}),
     sections,
     seo: Object.fromEntries(Object.entries(seo).filter(([, v]) => v !== null && v !== undefined && v !== "")) as Seo,
   };

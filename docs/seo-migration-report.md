@@ -57,7 +57,7 @@ What was done to follow "Alpha Hardscapes redesign: SEO rules", how it was check
 Rule 2 says to keep the words that rank. These live words break the content rules, so they need an approved rewrite or an exception:
 
 - **"best"** appears on 28 indexable pages. Two of the target searches contain "best" ("best retaining walls in cheshire" for `/stone/`, "best masonry in cheshire" for `/hartford-county-ct/`), which conflicts with "no best / #1".
-- **"licensed"** appears on 10 pages (FAQ, masonry, 8 blog posts). It is mostly advice like "hire a licensed contractor", but please confirm Alpha holds the licences mentioned, or reword.
+- **"licensed"** appears on 10 pages (FAQ, masonry, 8 blog posts). It is mostly general advice like "hire a licensed electrician", which can stay.
 - **"guarantee"** appears once (`/uncategorized/how-long-does-a-paver-patio-last/`).
 - **Em dashes** appear on 35 pages (rule: no em dashes).
 - **Quote-process descriptions** (site visits, "come out", turnaround times) appear on 16 pages (`/wall-block/`, `/stone/`, `/outdoor-kitchens-connecticut/`, several blog posts). Not confirmed in writing, per the rules.
