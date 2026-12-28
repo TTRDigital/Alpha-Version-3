@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { sanityFetch } from "@/lib/sanity/client";
 import * as q from "@/lib/sanity/queries";
+import { withAddedSections } from "@/content/added-sections";
 import { fallbackPages, fallbackSettings, NOINDEX, noindexPages, retiredPages, withNamedExpert } from "@/content/site";
 import type { Atom, BeforeAfterAtom, FormDef, Page, RichText, Section, SiteSettings } from "@/lib/types";
 import { quoteFields } from "@/lib/forms";
@@ -98,7 +99,8 @@ function scrubText(body: RichText): RichText {
   }) as RichText;
 }
 
-function withoutEmail(page: Page): Page {
+function withoutEmail(given: Page): Page {
+  const page = withAddedSections(given); // content/added-sections.ts, whichever copy the page came from
   const cta = fallbackSettings.headerCta;
   const sections = page.sections.map((s) => {
     let lostLine = false;
