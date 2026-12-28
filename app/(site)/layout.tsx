@@ -27,6 +27,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <script dangerouslySetInnerHTML={{ __html: EARLY_QUOTE_SCRIPT }} />
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-lime focus:px-4 focus:py-2 focus:font-medium">Skip to content</a>
       <Header settings={{ businessName: settings.businessName, phone: settings.phone, phoneE164: settings.phoneE164, headerNav: settings.headerNav, headerCta: settings.headerCta, logo: settings.logo, logoLight: settings.logoLight }} navPhotos={navPhotos} />
+      <PreviewBanner />
       <main id="main">{children}</main>
       <Footer settings={settings} />
       <MobileBar phoneE164={settings.phoneE164} ctaLabel={settings.headerCta.label} formKey={settings.headerCta.formKey} />
@@ -38,7 +39,6 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           Loaded once the page has loaded and the browser is idle, so it never competes with the first view. */}
       <Script src="https://portal.ttrdigitalmarketing.com/api/site/edit/bar" strategy="lazyOnload" />
       <MotionRoot />
-      <PreviewBanner />
       <ReviewBar />
     </QuoteProvider>
   );
