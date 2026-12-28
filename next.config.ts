@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 import { redirects } from "./redirects";
 
 const PRODUCTION_HOST = "alphahardscapes.com";
+/** The Vercel project's production address (project alpha-version-3). */
+const VERCEL_HOST = "alpha-version-3.vercel.app";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -56,6 +58,16 @@ const nextConfig: NextConfig = {
     return [
       // One host: www goes to the bare domain, keeping the path.
       { source: "/:path*", has: [{ type: "host", value: `www.${PRODUCTION_HOST}` }], destination: `https://${PRODUCTION_HOST}/:path*`, permanent: true },
+      // The project's own vercel.app address sends visitors to the domain too (TTR OS self-audit, duplicate_hosts; TTR-5656), so search
+      // engines see one site. Kept on it: a signed draft preview (the draft mode cookie, and /api/preview that sets it), the Studio,
+      // the API routes and the build files, so TTR OS previews on this address work as before. Branch previews (-git-) are other hosts.
+      {
+        source: "/:path((?!api/|studio|_next/).*)",
+        has: [{ type: "host", value: VERCEL_HOST }],
+        missing: [{ type: "cookie", key: "__prerender_bypass" }],
+        destination: `https://${PRODUCTION_HOST}/:path`,
+        permanent: true,
+      },
       ...redirects,
     ];
   },

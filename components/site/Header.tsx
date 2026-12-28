@@ -59,7 +59,8 @@ export function Header({ settings, navPhotos = {} }: Props) {
             {/* The logo as the mascot (lime head, white jaw, the jaw moving now and then) beside the wordmark */}
             <span className="flex items-center gap-2.5">
               <Mascot className="h-8 w-auto text-white sm:h-9" />
-              <Image src="/images/brand/wordmark-light.webp" alt={logo.alt || settings.businessName} width={499} height={52} unoptimized className="h-[18px] w-auto brightness-0 invert sm:h-5" />
+              {/* Shown at most 20 px tall (about 192 px wide): sized to that, the browser gets a 256 or 384 px copy instead of the whole 499 px file (PageSpeed: image delivery). */}
+              <Image src="/images/brand/wordmark-light.webp" alt={logo.alt || settings.businessName} width={192} height={20} className="h-[18px] w-auto brightness-0 invert sm:h-5" />
             </span>
           </Link>
 
