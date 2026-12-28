@@ -303,6 +303,7 @@ type PostLite = Pick<Page, "title" | "path" | "date" | "author" | "authorSlug" |
 export function PostCard({ post, level = 2 }: { post: PostLite & { minutes?: number }; level?: 2 | 3 }) {
   const H = `h${level}` as "h2";
   const img = heroFor(post.path, post.featuredImage || post.heroImage);
+  const line = [post.author, formatDate(post.date), post.minutes && `${post.minutes} min read`].filter(Boolean).join(" · ");
   return (
     <article className="card group flex flex-col overflow-hidden">
       {img && (
@@ -313,9 +314,7 @@ export function PostCard({ post, level = 2 }: { post: PostLite & { minutes?: num
       <div className="flex flex-1 flex-col p-7">
         <H className="h-sm text-ink"><Link href={post.path} className="hover:underline">{post.title}</Link></H>
         {post.excerpt && <p className="mt-3 line-clamp-3 text-[15px] leading-[1.8] text-muted">{post.excerpt}</p>}
-        <p className="mt-auto pt-6 font-sans text-[11.5px] font-semibold uppercase tracking-[0.16em] text-subtle">
-          {post.author}{post.date ? ` · ${formatDate(post.date)}` : ""}{post.minutes ? ` · ${post.minutes} min read` : ""}
-        </p>
+        {line && <p className="mt-auto pt-6 font-sans text-[11.5px] font-semibold uppercase tracking-[0.16em] text-subtle">{line}</p>}
       </div>
     </article>
   );

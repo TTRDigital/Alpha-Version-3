@@ -1,4 +1,5 @@
-import { getPosts, getSettings } from "@/lib/content";
+import { getSettings } from "@/lib/content";
+import { getPosts } from "@/lib/posts";
 import { absUrl, SITE_URL } from "@/lib/site";
 
 /** RSS feed of the blog, at the live site's /feed/ address. */

@@ -1,17 +1,12 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import { guessPath } from "@/lib/guess";
 import type { Metadata } from "next";
-import { getAllPages, getPage, getPosts, getSettings } from "@/lib/content";
+import { getAllPages, getPage, getSettings } from "@/lib/content";
+import { excerptOf, getPosts, wordsOf } from "@/lib/posts";
 import { breadcrumbJsonLd, faqJsonLd, firstText, isNoindex, pageMetadata, postJsonLd, profileJsonLd, visibleFaqs, webPageJsonLd } from "@/lib/seo";
-import { plainText, readingTime } from "@/lib/site";
+import { readingTime } from "@/lib/site";
 import { JsonLd } from "@/components/blocks/JsonLd";
 import { ArchiveView, HomeView, PageView, PostView, ThankYouView, isThankYou } from "./PageView";
-
-/** Card summary: the post's opening words, as WordPress showed them. */
-function excerptOf(text: string) {
-  const w = text.split(/\s+/).filter(Boolean);
-  return w.length > 20 ? `${w.slice(0, 20).join(" ")}…` : text;
-}
 
 export async function metadataFor(path: string): Promise<Metadata> {
   const [page, settings] = await Promise.all([getPage(path), getSettings()]);
@@ -54,8 +49,7 @@ export async function renderPath(path: string) {
     );
     // Reading time needs each post's text; the list only carries the summary, so estimate from the full post.
     const withMinutes = await Promise.all(posts.map(async (p) => {
-      const full = await getPage(p.path);
-      const words = plainText((full?.sections || []).flatMap((s) => s.atoms).flatMap((a) => (a._type === "rt" ? a.body : [])) as never);
+      const words = wordsOf(await getPage(p.path));
       return { ...p, minutes: readingTime(words), excerpt: p.excerpt || excerptOf(words) };
     }));
     body = <ArchiveView page={page} settings={settings} posts={withMinutes} />;

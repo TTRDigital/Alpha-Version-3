@@ -15,7 +15,7 @@ import type { PortableTextBlock } from "@portabletext/react";
  * so the site never shows an empty page.
  */
 
-type Light = Pick<Page, "_id" | "kind" | "title" | "path" | "date" | "modified" | "author" | "authorSlug" | "categories" | "excerpt" | "featuredImage" | "heroImage"> & { seo: { robots?: string } };
+export type Light = Pick<Page, "_id" | "kind" | "title" | "path" | "date" | "modified" | "author" | "authorSlug" | "categories" | "excerpt" | "featuredImage" | "heroImage"> & { seo: { robots?: string }; created?: string };
 
 /** Drop null values from a Sanity result so they do not hide the fallback's values. */
 function stripNulls<T extends object>(o: T): Partial<T> {
@@ -118,10 +118,6 @@ function withoutEmail(page: Page): Page {
     return { ...s, atoms };
   });
   return { ...page, sections };
-}
-
-export async function getPosts(): Promise<Light[]> {
-  return (await getAllPages()).filter((p) => p.kind === "post").sort((a, b) => (b.date || "").localeCompare(a.date || ""));
 }
 
 export function formByKey(settings: SiteSettings, key?: string): FormDef | undefined {
