@@ -72,9 +72,9 @@ test("the page list only takes Sanity documents the site can render (never the o
   assert.match(CONTENT_PAGE_QUERY, /_type == "contentPage" && path == \$path/);
 });
 
-test("the page list: an engine page under /blog/ is a blog post without a date, any other engine page stays a page", async () => {
+test("the page list: an engine page under /blog/ is a blog post without a date, any other engine page and a draft stay pages", async () => {
   const { ALL_PAGES_QUERY } = await import("../lib/sanity/queries.ts");
-  const article = '_type == "contentPage" && string::startsWith(path, "/blog/") && path != "/blog/"';
+  const article = '_type == "contentPage" && string::startsWith(path, "/blog/") && path != "/blog/" && !(coalesce(_originalId, _id) in path("drafts.**"))';
   assert.ok(ALL_PAGES_QUERY.includes(`${article} => "post", _type == "contentPage" => "page"`));
   assert.ok(ALL_PAGES_QUERY.includes(`"categories": select(${article} => ["blog"], categories)`), "listed under /category/blog/ too");
   assert.ok(ALL_PAGES_QUERY.includes(`"created": select(${article} => _createdAt)`), "its own name, so that it is never shown as the article's date");

@@ -27,8 +27,10 @@ export const PAGE_ADDITION_QUERY = `*[_type == "pageAddition" && path == $path] 
  * only puts them in order and is never shown, since a draft can wait for days before it goes live. Only documents
  * the site can render: the dataset still holds the old Elementor tree (no sections), which must never reach the
  * sitemap or the blog lists as empty pages. Engine pages come first: at an address that an older document has too, theirs opens.
+ * With a signed preview link open, an article that is still a draft stays a page: the link shows its one article, never
+ * the others that wait for approval.
  */
-const ENGINE_ARTICLE = `_type == "contentPage" && string::startsWith(path, "/blog/") && path != "/blog/"`;
+const ENGINE_ARTICLE = `_type == "contentPage" && string::startsWith(path, "/blog/") && path != "/blog/" && !(coalesce(_originalId, _id) in path("drafts.**"))`;
 export const ALL_PAGES_QUERY = `*[_type in ["page", "contentPage", "post", "archive"] && defined(path) && (_type == "contentPage" || count(sections) > 0)] | order(select(_type == "contentPage" => 0, 1) asc, _id asc){_id, "kind": select(_type == "archive" => "archive", ${ENGINE_ARTICLE} => "post", _type == "contentPage" => "page", _type), title, path, "seo": {"robots": seo.robots}, date, modified, author, authorSlug, "categories": select(${ENGINE_ARTICLE} => ["blog"], categories), "created": select(${ENGINE_ARTICLE} => _createdAt), excerpt, "featuredImage": featuredImage${IMG}, "heroImage": heroImage${IMG}}`;
 
 export const SETTINGS_QUERY = `*[_type == "siteSettings"][0]{
