@@ -4,6 +4,7 @@ import { sanityFetch } from "@/lib/sanity/client";
 import * as q from "@/lib/sanity/queries";
 import { fallbackPages, fallbackSettings, NOINDEX, noindexPages, retiredPages, withNamedExpert } from "@/content/site";
 import type { Atom, BeforeAfterAtom, FormDef, Page, RichText, Section, SiteSettings } from "@/lib/types";
+import { withInsuredQuestion } from "@/content/insured-question";
 import { quoteFields } from "@/lib/forms";
 import { applyAddition, contentPageToPage, hasAddition, isRenderable, type ContentPageDoc, type PageAdditionDoc } from "@/lib/content-page";
 import { projectPhotosFor } from "@/lib/photos";
@@ -111,6 +112,7 @@ function withoutEmail(page: Page): Page {
       }
       if (a._type === "box") return EMAIL.test(`${a.title || ""} ${a.text || ""} ${a.href || ""} ${a.body ? plain(a.body) : ""}`) ? [] : [a];
       if (a._type === "btn") return EMAIL.test(a.href || "") ? [] : [a];
+      if (a._type === "faq") return [{ ...a, items: withInsuredQuestion(a.items) }];
       return [a];
     });
     const hasCta = atoms.some((a) => a._type === "btn" || a._type === "form");
