@@ -1,4 +1,5 @@
 import { getAllPages, getSettings } from "@/lib/content";
+import { getPosts } from "@/lib/posts";
 import { absUrl, baseFor, SITE_URL } from "@/lib/site";
 import { servicePaths } from "@/content/site";
 
@@ -9,7 +10,7 @@ const MAIN = ["/", "/about-us/", "/reviews/", "/gallery/", "/frequently-asked-qu
 const AREAS = ["/hartford-county-ct/", "/new-haven-county-ct/", "/fairfield-county-ct/", "/locations/"];
 
 export async function GET(req: Request) {
-  const [pages, s] = await Promise.all([getAllPages(), getSettings()]);
+  const [pages, s, allPosts] = await Promise.all([getAllPages(), getSettings(), getPosts()]);
   const base = baseFor(req);
   const live = pages.filter((p) => !/noindex/i.test(p.seo?.robots || ""));
   const byPath = new Map(live.map((p) => [p.path, p]));
@@ -17,7 +18,7 @@ export async function GET(req: Request) {
   // Service names as in the menu where the menu has the page
   const navName = new Map(s.headerNav.flatMap((n) => [n, ...(n.children || [])]).map((c) => [c.href, c.label]));
   const towns = live.filter((p) => /^\/(avon|berlin|farmington|glastonbury|southington)\/$|west-hartford/.test(p.path));
-  const posts = live.filter((p) => p.kind === "post" && !towns.includes(p)).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  const posts = allPosts.filter((p) => byPath.has(p.path) && !towns.some((t) => t.path === p.path));
   const lines = [
     `# ${s.businessName}`,
     "",
