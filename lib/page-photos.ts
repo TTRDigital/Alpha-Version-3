@@ -26,3 +26,9 @@ export function pagePhotoSwaps(path: string): Record<string, { key: string; imag
   const list = PAGE_PHOTOS[path] || {};
   return Object.fromEntries(Object.entries(list).map(([from, p]) => [from, { key: "", image: { src: p.src, alt: "", width: p.width, height: p.height } }]));
 }
+
+/** Menu tile photos replaced on every page (Sebastian's pick, approved by Kia and Ben, Dec 29; TTR-6131): keyed by the menu item's link. The tile's
+ *  alt text stays the one it had. */
+export const NAV_PHOTOS: Record<string, PagePhoto> = {
+  "/outdoor-kitchens-connecticut/": { src: "/images/site/2026-12-deck-img-5479.webp", width: 1600, height: 1067 },   // IMG_5479.JPG
+};
