@@ -97,7 +97,10 @@ export function LeadForm({ form, dark = false, className = "", compact = false }
           return (
             <label key={f.id} htmlFor={fid} className={`flex gap-3 text-[12px] leading-relaxed sm:col-span-2 ${dark ? "text-white/60" : "text-muted"}`}>
               <input id={fid} name={f.id} type="checkbox" required={f.required} className="mt-1 h-4 w-4 shrink-0 accent-lime" />
-              <span>{f.text || label}</span>
+              <span>
+                {f.text || label}{" "}
+                See our <a href="/privacy-policy/" target="_blank" className="underline">Privacy Policy</a> and <a href="/terms-and-conditions/" target="_blank" className="underline">Terms</a>.
+              </span>
             </label>
           );
         if (f.type === "select")

@@ -7,8 +7,10 @@ export type Lead = {
   fields: Record<string, string>;
   page: string;
   tag?: string;
-  /** The visitor ticked the (optional) SMS consent box */
+  /** The visitor ticked the (optional) box for texts about their project, appointments and quotes */
   smsConsent?: boolean;
+  /** The visitor ticked the (optional) box for marketing texts */
+  smsMarketingConsent?: boolean;
   attribution?: Attribution;
   userAgent?: string;
   ip?: string;
@@ -60,6 +62,7 @@ export function ghlPayload(lead: Lead, now = new Date()) {
     service_needed: pick(f, /service/i),
     budget: pick(f, /budget/i),
     sms_consent: lead.smsConsent ? "yes" : "no",
+    sms_marketing_consent: lead.smsMarketingConsent ? "yes" : "no",
     message,
     project_details: message,
     description: message,
@@ -96,6 +99,7 @@ export function ttrOsPayload(lead: Lead, siteKey: string) {
     f_address: g.address,
     f_form: lead.form,
     f_sms_consent: g.sms_consent,
+    f_sms_marketing_consent: g.sms_marketing_consent,
     f_message: message.slice(0, 2000),
     ...(g.test ? { f_test: "1" } : {}),
   });
