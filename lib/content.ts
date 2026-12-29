@@ -158,3 +158,14 @@ export const getPhotoSwaps = cache(async (path: string): Promise<Record<string, 
   for (const r of rows || []) if (r?._key && typeof r.from === "string" && r.image?.src) out[r.from] = { key: r._key, image: r.image };
   return out;
 });
+
+/** A page's text swaps (TTR-6111; lib/text-swaps.ts): built-in words to the words shown instead. None when Sanity has none or can't be reached, so
+ *  the page shows its built-in words as before. Drafts on a TTR OS preview (sanityFetch). */
+export const getTextSwaps = cache(async (path: string): Promise<Record<string, string>> => {
+  // The before and after check only (scripts/photo-swaps/check.mjs): swaps from a local file instead of Sanity. Never set on Vercel.
+  const fixture = process.env.TEXT_SWAPS_FIXTURE && !process.env.VERCEL_ENV ? await import("node:fs/promises").then((fs) => fs.readFile(process.env.TEXT_SWAPS_FIXTURE!, "utf8")).then((t) => JSON.parse(t) as Record<string, { from: string; text: string }[]>).catch(() => null) : null;
+  const rows = fixture ? fixture[normalizePath(path)] ?? [] : await sanityFetch<{ _key: string; from: string; text: string }[] | null>(q.TEXT_SWAPS_QUERY, { path: normalizePath(path) });
+  const out: Record<string, string> = {};
+  for (const r of rows || []) if (typeof r?.from === "string" && typeof r.text === "string") out[r.from] = r.text;
+  return out;
+});
