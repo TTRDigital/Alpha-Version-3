@@ -34,3 +34,6 @@ export const SETTINGS_QUERY = `*[_type == "siteSettings"][0]{
   popupHeading, forms[]{formKey, name, redirect, tag, button, fields[]{id, type, label, placeholder, required, options, text}},
   "heroVideoUrl": heroVideo.asset->url, "heroPoster": heroPoster${IMG}, "logo": logo${IMG}, "logoLight": logoLight${IMG}, "defaultOgImage": defaultOgImage.asset->url, authors[]{slug, name, role, bio}
 }`;
+
+/** A page's photo swaps (TTR-6111; components/ui/PhotoSwaps.tsx): the photoSwaps document with that address, photos only. */
+export const PHOTO_SWAPS_QUERY = `*[_type == "photoSwaps" && path == $path][0].swaps[defined(from) && defined(image.asset)]{_key, from, "image": image${IMG}}`;
