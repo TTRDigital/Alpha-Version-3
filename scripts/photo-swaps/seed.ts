@@ -16,6 +16,7 @@ import { createClient } from "@sanity/client";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { PAGE_PHOTOS } from "../../lib/page-photos.ts";
 
 type Plan = Record<string, { from: string; file: string }[]>;
 const argv = process.argv.slice(2);
@@ -48,7 +49,8 @@ async function main() {
     }
     if (have.pub || have.draft) { report.push(`${page}: photo swaps already there (${have.pub ? "live" : "a draft"}), skipped`); continue; }
     const swaps = [];
-    for (const { from, file } of plan[page]) {
+    for (const { from, file: built } of plan[page] || []) {
+      const file = PAGE_PHOTOS[page]?.[from]?.src ?? built;   // a photo already replaced on this page in code (lib/page-photos.ts) seeds as that photo
       let ref = `image-dry-${createHash("md5").update(file).digest("hex").slice(0, 8)}`;
       if (!DRY) {
         const bytes = await readFile(path.join("public", file));
