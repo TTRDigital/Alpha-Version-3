@@ -86,7 +86,15 @@ export const photoSwaps = defineType({
         defineField({ name: "image", title: "Photo shown instead", type: "photo" }),
       ], preview: { select: { title: "from", media: "image" } } })],
     }),
+    defineField({
+      // body words the client changed (lib/text-swaps.ts): never a title, heading, question, review, button, link or SEO field
+      name: "textSwaps", title: "Words", type: "array",
+      of: [defineArrayMember({ type: "object", name: "textSwap", fields: [
+        defineField({ name: "from", title: "Built-in words", type: "text", readOnly: true }),
+        defineField({ name: "text", title: "Words shown instead", type: "text", validation: (r) => r.max(4000) }),
+      ], preview: { select: { title: "text", subtitle: "from" } } })],
+    }),
     defineField({ name: "seededAt", title: "Seeded", type: "datetime", readOnly: true, hidden: true }),
   ],
-  preview: { select: { title: "path" }, prepare: ({ title }) => ({ title: `Photo swaps: ${title}` }) },
+  preview: { select: { title: "path" }, prepare: ({ title }) => ({ title: `Photo and word swaps: ${title}` }) },
 });

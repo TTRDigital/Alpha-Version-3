@@ -2,7 +2,7 @@ name: Photo swaps (manual, drafts only)
 
 # TTR-6111. Run from the Actions tab only; never on push. Cost: one run is about 15 minutes (install, seed, one build, the check for 21 pages at
 # 375 and 1440 px), only when someone presses Run.
-#   1. Seeds DRAFT photoSwaps documents for home and the service pages (scripts/photo-swaps/seed.ts): nothing live changes.
+#   1. Seeds DRAFT photoSwaps documents for home and the service pages, with their photos and body words (scripts/photo-swaps/seed.ts): nothing live changes.
 #   2. Builds the site and runs it locally in preview mode, then checks every page with its swaps (the draft) against the page without them
 #      (published): visible words, SEO fields, every photo swapped, screenshots at 375 and 1440 px (scripts/photo-swaps/check.mjs).
 #   3. A page that fails gets its seeded draft taken out again, so its photos stay built in. The report and screenshots are kept as an artifact.
