@@ -2,9 +2,12 @@ import Link from "next/link";
 import { PortableText, type PortableTextComponents } from "@portabletext/react";
 import type { RichText as RichTextT, Img as ImgT } from "@/lib/types";
 import { Img } from "@/components/ui/Img";
+import { HtmlBlock } from "@/components/blocks/HtmlBlock";
 
 const components: PortableTextComponents = {
   types: {
+    // an old WordPress HTML block put back where its flattened copy was (TTR-6111; lib/html-block.ts)
+    htmlBlock: ({ value }: { value: { html?: string } }) => (value?.html ? <HtmlBlock html={value.html} /> : null),
     photo: ({ value }: { value: ImgT }) =>
       value?.src ? (
         <figure>
