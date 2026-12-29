@@ -4,6 +4,7 @@ import { POST } from "../app/api/season-lead/route.ts";
 
 const VISITOR = { fullName: "Jane Testerson", email: "jane.t@example.com", phone: "(203) 555-0147", projectAddress: "12 Elm St, Cheshire" };
 
+let sends = 0;
 /** Sends the season form with GHL and TTR OS answering the given statuses; returns the visitor's answer and the error log. */
 async function submit(ghl: number | "down" | null, ttr: number | "down") {
   const env = { ...process.env };
@@ -22,7 +23,9 @@ async function submit(ghl: number | "down" | null, ttr: number | "down") {
   try {
     const fd = new FormData();
     for (const [k, v] of Object.entries(VISITOR)) fd.set(k, v);
-    const res = await POST(new Request("https://alphahardscapes.com/api/season-lead", { method: "POST", body: fd, headers: { referer: "https://alphahardscapes.com/patios-walkways/?gclid=x" } }));
+    // a person's fill time, and a fresh address each time, so the spam guard (TTR-4668: too fast, more than 4 sends in 10 minutes) lets it through
+    fd.set("ttr_ms", "6000");
+    const res = await POST(new Request("https://alphahardscapes.com/api/season-lead", { method: "POST", body: fd, headers: { referer: "https://alphahardscapes.com/patios-walkways/?gclid=x", "x-real-ip": `198.51.100.${++sends}` } }));
     return { status: res.status, body: (await res.json()) as { ok: boolean }, logs };
   } finally {
     globalThis.fetch = realFetch; console.error = realError; process.env = env;
