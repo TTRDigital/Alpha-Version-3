@@ -37,6 +37,18 @@ export const servicePaths = [
   "/chimney-installation-and-repair-connecticut/", "/landscaping/", "/repairs-maintenance-connecticut/", "/seasonal-clean-up/",
 ];
 
+/** Menu names Sebastian changed (Dec 29; TTR-6142, approved by Kia): the words in the menu only, at any depth; the link and the page's address stay. */
+const NAV_NAMES: { label: string; href: string; to: string }[] = [{ label: "Retaining Walls", href: "/retaining-walls-connecticut/", to: "Walls" }];
+/** The service's name in the structured data stays the built-in one (a menu name change is visible words only, never an SEO field). */
+export const schemaNavName = (href: string, label: string) => NAV_NAMES.find((n) => n.href === href && n.to === label)?.label ?? label;
+type NavLike = { label: string; href: string; children?: NavLike[] };
+function renameNav<T extends NavLike>(items: T[]): T[] {
+  return items.map((i) => {
+    const hit = NAV_NAMES.find((n) => n.label === i.label && n.href === i.href);
+    return { ...i, label: hit ? hit.to : i.label, ...(i.children ? { children: renameNav(i.children) } : {}) };
+  });
+}
+
 export const fallbackPages = (legacyPages as unknown as Page[])
   .filter((p) => !retiredPages.includes(p.path))
   .map((p) => (noindexPages.includes(p.path) ? { ...p, seo: { ...p.seo, robots: NOINDEX } } : p))
@@ -65,7 +77,7 @@ export const fallbackSettings: SiteSettings = {
     { label: "Instagram", href: "https://www.instagram.com/alphahardscapes/" },
   ],
   // Short menu labels (same pages and links as the live menu)
-  headerNav: (legacySite.headerNav as unknown as SiteSettings["headerNav"]).map((i) => ({ ...i, label: i.label === "Masonry Services Connecticut" ? "Masonry" : i.label === "Outdoor living" ? "Outdoor Living" : i.label })),
+  headerNav: renameNav((legacySite.headerNav as unknown as SiteSettings["headerNav"]).map((i) => ({ ...i, label: i.label === "Masonry Services Connecticut" ? "Masonry" : i.label === "Outdoor living" ? "Outdoor Living" : i.label }))),
   headerCta: { label: legacySite.headerCta?.label || "Book Your Quote", formKey: legacySite.headerCta?.formKey },
   footerNav: legacySite.footerNav as unknown as SiteSettings["footerNav"],
   popupHeading: legacySite.popupHeading,
