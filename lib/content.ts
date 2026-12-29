@@ -7,6 +7,7 @@ import type { Atom, BeforeAfterAtom, FormDef, Page, RichText, Section, SiteSetti
 import { quoteFields } from "@/lib/forms";
 import { applyAddition, contentPageToPage, hasAddition, isRenderable, type ContentPageDoc, type PageAdditionDoc } from "@/lib/content-page";
 import { projectPhotosFor } from "@/lib/photos";
+import { isHidden, withoutHiddenLinks, withoutHiddenNav } from "@/lib/hidden";
 import type { PortableTextBlock } from "@portabletext/react";
 
 /**
@@ -25,7 +26,7 @@ function stripNulls<T extends object>(o: T): Partial<T> {
 export const getSettings = cache(async (): Promise<SiteSettings> => {
   const s = await sanityFetch<SiteSettings | null>(q.SETTINGS_QUERY);
   const settings = s && s.businessName && s.phoneE164 ? { ...fallbackSettings, ...stripNulls(s) } : fallbackSettings;
-  return { ...settings, email: undefined, forms: settings.forms.map(quoteFields) };
+  return { ...settings, email: undefined, headerNav: withoutHiddenNav(settings.headerNav), footerNav: withoutHiddenNav(settings.footerNav), forms: settings.forms.map(quoteFields) };
 });
 
 
@@ -41,23 +42,30 @@ export const getAllPages = cache(async (): Promise<Light[]> => {
   // One entry per address (an engine page can share an address with an older Sanity page)
   const valid = remote.filter((p) => p.title && /^\/([a-z0-9-]+\/)*$/.test(p.path || "") && !retiredPages.includes(p.path) && !seen.has(p.path) && seen.add(p.path));
   const have = new Set(valid.map((p) => p.path));
-  return [...valid.map(robotsFor), ...fallbackPages.filter((p) => !have.has(p.path))];
+  return [...valid.map(robotsFor), ...fallbackPages.filter((p) => !have.has(p.path))].filter((p) => !isHidden(p.path));
 });
 
 export const getPage = cache(async (path: string): Promise<Page | undefined> => {
   const p = normalizePath(path);
+  if (isHidden(p)) return undefined; // lib/hidden.ts: a 404, whatever the CMS has
   // A page the TTR OS content engine wrote (in a signed preview: its draft) comes first, in the new design
   const engine = await sanityFetch<ContentPageDoc | null>(q.CONTENT_PAGE_QUERY, { path: p });
   if (isRenderable(engine) && !retiredPages.includes(p)) {
     const page = contentPageToPage(engine, fallbackSettings.headerCta, projectPhotosFor(engine.h1, [], 1)[0] || projectPhotosFor("Patios", [], 1)[0]);
-    return withoutEmail(robotsFor(page));
+    return shown(robotsFor(page));
   }
   const [remote, addition] = await Promise.all([sanityFetch<Page | null>(q.PAGE_QUERY, { path: p }), sanityFetch<PageAdditionDoc | null>(q.PAGE_ADDITION_QUERY, { path: p })]);
   const own = remote?.title && remote.sections?.length ? { ...remote, seo: stripNulls(remote.seo || {}) as Page["seo"] } : fallbackPages.find((x) => x.path === p);
   // An approved TTR OS change to this page (in a signed preview: its draft), on top of the page's own copy
   const page = own && hasAddition(addition) ? applyAddition(own, addition) : own;
-  return page && withoutEmail(robotsFor(page));
+  return page && shown(robotsFor(page));
 });
+
+/** What visitors get of a page: no business email, and no links to hidden pages (lib/hidden.ts). */
+function shown(page: Page): Page {
+  const p = withoutEmail(page);
+  return { ...p, sections: withoutHiddenLinks(p.sections) };
+}
 
 /** Pages kept out of search whatever the CMS says (content/site.ts noindexPages). */
 function robotsFor<T extends { path: string; seo: { robots?: string } }>(p: T): T {

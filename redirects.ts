@@ -1,5 +1,6 @@
 import wordpress from "./content/redirects.json" with { type: "json" };
 import uploads from "./content/upload-redirects.json" with { type: "json" };
+import { liveDestination } from "./lib/hidden.ts";
 
 /**
  * 301 redirects carried over from WordPress: the redirects the live site
@@ -75,7 +76,7 @@ export const redirectRows: Row[] = [...moved, ...(wordpress as Row[]), ...(uploa
 
 export const redirects = redirectRows.map((r) => ({
   source: r.source,
-  destination: r.destination,
+  destination: liveDestination(r.destination), // a hidden page's old addresses go to its stand-in (lib/hidden.ts)
   statusCode: 301 as const,
   // WordPress shortlinks: /?p=123 and /?page_id=123
   ...(r.query ? { has: Object.entries(r.query).map(([key, value]) => ({ type: "query" as const, key, value })) } : {}),
