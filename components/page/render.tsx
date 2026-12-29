@@ -5,7 +5,7 @@ import { getAllPages, getPage, getSettings } from "@/lib/content";
 import { excerptOf, getPosts, wordsOf } from "@/lib/posts";
 import { breadcrumbJsonLd, faqJsonLd, firstText, isNoindex, pageMetadata, postJsonLd, profileJsonLd, visibleFaqs, webPageJsonLd } from "@/lib/seo";
 import { readingTime } from "@/lib/site";
-import { JsonLd } from "@/components/blocks/JsonLd";
+import { JsonLd, PageJsonLd } from "@/components/blocks/JsonLd";
 import { ArchiveView, HomeView, PageView, PostView, ThankYouView, isThankYou } from "./PageView";
 
 export async function metadataFor(path: string): Promise<Metadata> {
@@ -61,6 +61,7 @@ export async function renderPath(path: string) {
   return (
     <>
       {body}
+      <PageJsonLd path={page.path} />
       {ld.map((d, i) => <JsonLd key={i} data={d} />)}
     </>
   );

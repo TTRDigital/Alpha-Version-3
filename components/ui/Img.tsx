@@ -2,6 +2,7 @@ import Image, { type ImageProps } from "next/image";
 import type { Img as ImgT } from "@/lib/types";
 import { objectPosition } from "@/lib/sanity/image";
 import { cropped } from "@/lib/photos";
+import { overrideAlt } from "@/lib/seo-overrides";
 
 type Props = Omit<ImageProps, "src" | "alt" | "width" | "height"> & {
   image: ImgT;
@@ -15,7 +16,8 @@ export function Img({ image: given, fill, className, style, sizes, quality = 75,
   const c = cropped(given.src);
   const image = c ? { ...given, ...c } : given;
   const pos = objectPosition(image);
-  const alt = image.alt || "";
+  // A picture's own alt text always stays; one with none takes the alt text TTR OS keeps for it in seo/overrides.json, if any.
+  const alt = image.alt || overrideAlt(given.src) || (c ? overrideAlt(image.src) : "");
   const common = {
     src: image.src,
     className,
