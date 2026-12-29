@@ -85,16 +85,60 @@ export function hasAddition(doc: PageAdditionDoc | null | undefined): doc is Pag
 }
 
 /**
+ * How the opening words are compared (TTR-5656, as on Ideal, TTR-5654). TTR OS reads the sentence off the live page, so it arrives
+ * with the page's entities decoded, its spaces collapsed and its quotes as the page printed them, while the stored words may differ in
+ * those ways only. Both sides are compared as: entities decoded, any run of spaces (non-breaking ones too) as one space, curly quotes
+ * and apostrophes straight, and nothing else changed. Letters, words and punctuation must still match exactly, so only that one
+ * sentence is replaced.
+ */
+const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: "\u00a0", rsquo: "\u2019", lsquo: "\u2018", rdquo: "\u201D", ldquo: "\u201C", ndash: "\u2013", mdash: "\u2014", hellip: "\u2026" };
+function decodeEntity(e: string): string | null {
+  if (e[1] === "#") {
+    const n = /^&#x/i.test(e) ? parseInt(e.slice(3, -1), 16) : parseInt(e.slice(2, -1), 10);
+    return Number.isFinite(n) && n > 0 ? String.fromCodePoint(n) : null;
+  }
+  return ENTITIES[e.slice(1, -1)] ?? null;
+}
+const QUOTES: Record<string, string> = { "\u2018": "'", "\u2019": "'", "\u201A": "'", "\u2032": "'", "\u201C": '"', "\u201D": '"', "\u201E": '"', "\u2033": '"' };
+function looseChar(ch: string): string {
+  if (/\s/.test(ch) || ch === "\u00a0") return " ";
+  return QUOTES[ch] ?? ch;
+}
+/** The loose form of some text, each loose character mapped to where it starts and ends in the original. */
+function looseMap(text: string): { s: string; start: number[]; end: number[] } {
+  let s = "";
+  const start: number[] = [];
+  const end: number[] = [];
+  for (const m of text.matchAll(/&#?[a-zA-Z0-9]+;|[\s\S]/gu)) {
+    const raw = m[0];
+    const c = looseChar(raw.length > 1 && raw.startsWith("&") ? (decodeEntity(raw) ?? raw) : raw);
+    if (c === " " && s.endsWith(" ")) { end[end.length - 1] = m.index! + raw.length; continue; }
+    s += c;
+    start.push(m.index!);
+    end.push(m.index! + raw.length);
+  }
+  return { s, start, end };
+}
+/** Pure: where `from` is in `text`, compared loosely (above), as offsets in the original text. Null when it isn't there. */
+export function findLoose(text: string, from: string): { at: number; end: number } | null {
+  const want = looseMap(from).s.trim();
+  if (!want) return null;
+  const m = looseMap(text);
+  const i = m.s.indexOf(want);
+  if (i < 0) return null;
+  return { at: m.start[i], end: m.end[i + want.length - 1] };
+}
+
+/**
  * Replaces the first `from` in a paragraph's text, also when it crosses bold or link spans. Inside one span: replaced
  * in place, keeping that span's marks. Across spans: the text before and after keeps its marks and the new words go
  * between them as plain text. Returns null when `from` is not in the paragraph.
  */
-function replaceAcrossSpans<S extends { _type: string; _key?: string; text?: string; marks?: string[] }>(kids: S[], from: string, to: string): S[] | null {
+export function replaceAcrossSpans<S extends { _type: string; _key?: string; text?: string; marks?: string[] }>(kids: S[], from: string, to: string): S[] | null {
   const texts = kids.map((c) => (typeof c.text === "string" ? c.text : ""));
-  const joined = texts.join("");
-  const at = joined.indexOf(from);
-  if (at < 0) return null;
-  const end = at + from.length;
+  const hit = findLoose(texts.join(""), from);
+  if (!hit) return null;
+  const { at, end } = hit;
   const starts: number[] = [];
   texts.reduce((n, t) => (starts.push(n), n + t.length), 0);
   const si = starts.findIndex((st, k) => at >= st && at < st + texts[k].length);
