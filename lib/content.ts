@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { withArticleFixes } from "@/content/article-fixes";
 import { sanityFetch } from "@/lib/sanity/client";
 import * as q from "@/lib/sanity/queries";
 import { fallbackPages, fallbackSettings, NOINDEX, noindexPages, retiredPages, withNamedExpert } from "@/content/site";
@@ -106,7 +107,8 @@ function scrubText(body: RichText): RichText {
 
 function withoutEmail(page: Page): Page {
   const cta = fallbackSettings.headerCta;
-  const sections = page.sections.map((s) => {
+  // The older articles' corrections come first (content/article-fixes.ts), whichever copy the page came from
+  const sections = withArticleFixes(page).sections.map((s) => {
     let lostLine = false;
     const atoms = s.atoms.flatMap((a): Atom[] => {
       if (a._type === "rt") return [{ ...a, body: scrubText(a.body) }];

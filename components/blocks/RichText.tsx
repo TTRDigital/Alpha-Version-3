@@ -21,17 +21,27 @@ const components: PortableTextComponents = {
         {value.text && <p className="mt-1 !my-0 text-[15px]">{value.text}</p>}
       </aside>
     ),
-    table: ({ value }: { value: { rows?: { cells?: string[] }[] } }) => (
-      <div className="overflow-x-auto">
-        <table>
-          <tbody>
-            {(value.rows || []).map((r, i) => (
-              <tr key={i}>{(r.cells || []).map((c, j) => (i === 0 ? <th key={j}>{c}</th> : <td key={j}>{c}</td>))}</tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    ),
+    // First row: the column names. First cell of a row: what the row is about. On phones each row is a small card, with
+    // the column name over each value (.table-rows in globals.css); the roles keep it a table for screen readers there.
+    table: ({ value }: { value: { rows?: { cells?: string[] }[] } }) => {
+      const [head = [], ...rows] = (value.rows || []).map((r) => r.cells || []);
+      return (
+        <div className="overflow-x-auto">
+          <table role="table" className="table-rows">
+            <thead role="rowgroup">
+              <tr role="row">{head.map((c, j) => <th key={j} role="columnheader" scope="col">{c}</th>)}</tr>
+            </thead>
+            <tbody role="rowgroup">
+              {rows.map((cells, i) => (
+                <tr key={i} role="row">
+                  {cells.map((c, j) => (j === 0 ? <th key={j} role="rowheader" scope="row">{c}</th> : <td key={j} role="cell" data-label={head[j]}>{c}</td>))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+    },
   },
   marks: {
     link: ({ value, children }) => {
