@@ -82,7 +82,7 @@ export function Header({ settings, navPhotos = {} }: Props) {
                             <Link href={c.href} className="group/card block">
                               {navPhotos[c.href] && (
                                 <span className="relative mb-2.5 block aspect-[16/10] overflow-hidden rounded-xl bg-[#e9ebe6]">
-                                  <Img image={{ ...navPhotos[c.href], alt: "" }} fill sizes="240px" loading="lazy" className="object-cover transition-transform duration-500 group-hover/card:scale-[1.04]" />
+                                  <Img image={{ ...navPhotos[c.href], alt: navPhotos[c.href].alt || c.label }} fill sizes="240px" loading="lazy" className="object-cover transition-transform duration-500 group-hover/card:scale-[1.04]" />
                                 </span>
                               )}
                               <span className={`block px-1 text-[14px] font-semibold ${c.href === pathname ? "text-[#141a1e]" : "text-[#141a1e]/85"}`}>{c.label}</span>
