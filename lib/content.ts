@@ -3,6 +3,7 @@ import { cache } from "react";
 import { sanityFetch } from "@/lib/sanity/client";
 import * as q from "@/lib/sanity/queries";
 import { fallbackPages, fallbackSettings, NOINDEX, noindexPages, retiredPages, withNamedExpert } from "@/content/site";
+import { withPageFixes } from "@/content/page-fixes";
 import type { Atom, BeforeAfterAtom, FormDef, Page, RichText, Section, SiteSettings } from "@/lib/types";
 import { quoteFields } from "@/lib/forms";
 import { applyAddition, contentPageToPage, hasAddition, isRenderable, type ContentPageDoc, type PageAdditionDoc } from "@/lib/content-page";
@@ -117,7 +118,8 @@ function withoutEmail(page: Page): Page {
     if (lostLine && !hasCta && cta.formKey) atoms.push({ _type: "btn", _key: `${s._key}-quote`, label: cta.label, formKey: cta.formKey });
     return { ...s, atoms };
   });
-  return { ...page, sections };
+  // The older pages' corrections (content/page-fixes.ts), whichever copy the page came from
+  return { ...page, sections: withPageFixes(page.path, sections) };
 }
 
 export async function getPosts(): Promise<Light[]> {
