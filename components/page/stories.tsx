@@ -70,7 +70,7 @@ export function StoryCard({ atoms, img, i, id, context }: CardProps) {
       <article className={`relative isolate flex overflow-hidden rounded-[28px] bg-basalt text-white shadow-[0_30px_60px_-30px_rgb(28_31_26/0.6)] ${img ? "min-h-[560px] lg:min-h-[580px]" : ""}`}>
         {img ? (
           <>
-            <Img image={img} fill loading="lazy" sizes="(min-width: 1280px) 1200px, 100vw" className="-z-20 object-cover" />
+            <Img image={img} fill loading="lazy" quality={65} sizes="(min-width: 1280px) 1200px, 100vw" className="-z-20 object-cover" />
             <div className="absolute inset-0 -z-10 bg-gradient-to-b from-basalt/20 via-basalt/80 to-basalt lg:bg-gradient-to-r lg:from-basalt/90 lg:via-basalt/60 lg:to-basalt/5" aria-hidden="true" />
           </>
         ) : (
@@ -110,7 +110,7 @@ export function BoxStack({ items, photos }: { items: BoxAtom[]; photos: (ImgT | 
         const img = photos[i];
         const inner = (
           <article className="relative isolate flex min-h-[440px] items-end overflow-hidden rounded-[28px] bg-basalt text-white shadow-[0_30px_60px_-30px_rgb(28_31_26/0.6)] lg:min-h-[480px]">
-            {img && <Img image={img} fill loading="lazy" sizes="(min-width: 1280px) 1200px, 100vw" className="-z-20 object-cover transition-transform duration-700 group-hover:scale-[1.02]" />}
+            {img && <Img image={img} fill loading="lazy" quality={65} sizes="(min-width: 1280px) 1200px, 100vw" className="-z-20 object-cover transition-transform duration-700 group-hover:scale-[1.02]" />}
             <div className="absolute inset-0 -z-10 bg-gradient-to-b from-basalt/10 via-basalt/60 to-basalt/95 lg:bg-gradient-to-r lg:from-basalt/90 lg:via-basalt/45 lg:to-transparent" aria-hidden="true" />
             <div className="grid w-full gap-6 p-6 sm:p-10 lg:grid-cols-12 lg:p-14">
               <div className="lg:col-span-6">

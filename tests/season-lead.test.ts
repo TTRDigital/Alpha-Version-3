@@ -30,7 +30,7 @@ async function submit(ghl: number | "down" | null, ttr: number | "down") {
     const fd = new FormData();
     for (const [k, v] of Object.entries(VISITOR)) fd.set(k, v);
     fd.set("ttr_ms", PERSON_MS);
-    const res = await POST(new Request("https://alphahardscapes.com/api/season-lead", { method: "POST", body: fd, headers: { referer: "https://alphahardscapes.com/patios-walkways/?gclid=x", "x-forwarded-for": nextAddress() } }));
+    const res = await POST(new Request("https://alphahardscapes.com/api/season-lead", { method: "POST", body: fd, headers: { referer: "https://alphahardscapes.com/patios-walkways/?gclid=x", "x-real-ip": nextAddress() } }));
     return { status: res.status, body: (await res.json()) as { ok: boolean }, logs };
   } finally {
     globalThis.fetch = realFetch; console.error = realError; process.env = env;

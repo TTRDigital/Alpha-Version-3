@@ -5,6 +5,8 @@ import { Tracking } from "@/components/site/Tracking";
 import { MotionRoot } from "@/components/motion/MotionRoot";
 import { QuoteProvider } from "@/components/forms/QuoteDialog";
 import { JsonLd } from "@/components/blocks/JsonLd";
+import { schemaNavName } from "@/content/site";
+import { NAV_PHOTOS } from "@/lib/page-photos";
 import { getSettings } from "@/lib/content";
 import { businessJsonLd, organizationJsonLd, websiteJsonLd } from "@/lib/seo";
 import { createPicker } from "@/lib/photos";
@@ -21,7 +23,11 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   // A small job photo for a menu item only when its name says what the photo shows
   const pick = createPicker([]);
   const navPhotos: Record<string, Img> = {};
-  for (const item of settings.headerNav) for (const c of item.children || []) { const img = pick(c.label); if (img) navPhotos[c.href] = img; }
+  // picked by the built-in name, so a renamed item (content/site.ts NAV_NAMES) keeps its photo; a photo replaced in lib/page-photos.ts NAV_PHOTOS wins, alt text kept
+  for (const item of settings.headerNav) for (const c of item.children || []) {
+    const img = pick(schemaNavName(c.href, c.label)), own = NAV_PHOTOS[c.href];
+    if (img) navPhotos[c.href] = own ? { ...img, src: own.src, width: own.width, height: own.height, hotspot: null } : img;
+  }
   return (
     <QuoteProvider forms={settings.forms} heading={settings.popupHeading}>
       {/* Remembers a "Free Quote" tap made before the scripts load; the pop-up opens it when ready */}

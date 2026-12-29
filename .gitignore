@@ -10,3 +10,5 @@ out
 scratch
 tsconfig.tsbuildinfo
 reports/
+photo-swaps-report.*
+photo-swaps-shots/

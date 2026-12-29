@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import type { Atom, Page, RichText, SiteSettings } from "@/lib/types";
 import { absUrl, plainText, SITE_URL } from "./site.ts";
-import { retiredPages, servicePaths } from "../content/site.ts";
+import { retiredPages, schemaNavName, servicePaths } from "../content/site.ts";
+import { overrideFor } from "./seo-overrides.ts";
 
 const atomsOf = (p: Page): Atom[] => p.sections.flatMap((s) => s.atoms);
 
@@ -19,12 +20,13 @@ function clip(s: string, n = 158) {
 
 export const isNoindex = (p: Pick<Page, "seo">) => /noindex/i.test(p.seo?.robots || "");
 
-/** Title, description, canonical (always the page's own https address), robots and share tags. */
+/** Title, description, canonical (always the page's own https address), robots and share tags. What seo/overrides.json holds for the page wins over the page's own. */
 export function pageMetadata(p: Page, settings: SiteSettings): Metadata {
   const brand = settings.businessName;
-  const title = p.seo.title || (`${p.title} | ${brand}`.length <= 60 ? `${p.title} | ${brand}` : p.title);
-  const description = p.seo.description || (/noindex/i.test(p.seo.robots || "") ? "" : clip(p.excerpt || firstText(p)));
-  const url = absUrl(p.path);
+  const o = overrideFor(p.path);
+  const title = o.title || p.seo.title || (`${p.title} | ${brand}`.length <= 60 ? `${p.title} | ${brand}` : p.title);
+  const description = o.description || p.seo.description || (/noindex/i.test(p.seo.robots || "") ? "" : clip(p.excerpt || firstText(p)));
+  const url = o.canonical ? absUrl(o.canonical.replace(/^https?:\/\/[^/]+/i, "")) : absUrl(p.path);
   const noindex = isNoindex(p);
   const ogImage = p.seo.ogImage || settings.defaultOgImage;
   const article = p.kind === "post";
@@ -34,8 +36,8 @@ export function pageMetadata(p: Page, settings: SiteSettings): Metadata {
     alternates: { canonical: url },
     robots: noindex ? { index: false, follow: false } : { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
     openGraph: {
-      title: p.seo.ogTitle || title,
-      description: p.seo.ogDescription || description || undefined,
+      title: (o.title ? "" : p.seo.ogTitle) || title,
+      description: (o.description ? "" : p.seo.ogDescription) || description || undefined,
       url,
       siteName: brand,
       locale: "en_US",
@@ -43,7 +45,7 @@ export function pageMetadata(p: Page, settings: SiteSettings): Metadata {
       ...(article && p.date ? { publishedTime: p.date, modifiedTime: p.modified || p.date, authors: p.author ? [p.author] : undefined } : {}),
       images: ogImage ? [{ url: ogImage.startsWith("http") ? ogImage : absUrl(ogImage), width: 1200, height: 630 }] : undefined,
     },
-    twitter: { card: "summary_large_image", title: p.seo.ogTitle || title, description: p.seo.ogDescription || description || undefined },
+    twitter: { card: "summary_large_image", title: (o.title ? "" : p.seo.ogTitle) || title, description: (o.description ? "" : p.seo.ogDescription) || description || undefined },
   };
 }
 
@@ -83,7 +85,7 @@ const personId = (slug: string) => `${SITE_URL}/#/schema/person/${slug}`;
 /** The service pages (content/site.ts servicePaths), named as in the menu. */
 function services(s: SiteSettings) {
   const navName = new Map(s.headerNav.flatMap((n) => [n, ...(n.children || [])]).map((c) => [c.href, c.label]));
-  return servicePaths.filter((p) => navName.has(p)).map((href) => ({ href, label: navName.get(href)! }));
+  return servicePaths.filter((p) => navName.has(p)).map((href) => ({ href, label: schemaNavName(href, navName.get(href)!) }));
 }
 
 function imageObject(src: string, extra: { id?: string; alt?: string; width?: number; height?: number } = {}) {

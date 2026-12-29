@@ -307,7 +307,7 @@ export function PostCard({ post, level = 2 }: { post: PostLite & { minutes?: num
     <article className="card group flex flex-col overflow-hidden">
       {img && (
         <Link href={post.path} className="relative block aspect-[16/10] overflow-hidden bg-mist" tabIndex={-1} aria-hidden="true">
-          <Img image={{ ...img, alt: "" }} fill loading="lazy" sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+          <Img image={{ ...img, alt: img.alt || post.title }} fill loading="lazy" sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
         </Link>
       )}
       <div className="flex flex-1 flex-col p-7">
