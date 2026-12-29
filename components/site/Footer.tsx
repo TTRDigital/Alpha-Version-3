@@ -3,6 +3,9 @@ import Image from "next/image";
 import type { SiteSettings } from "@/lib/types";
 import { Icon } from "@/components/ui/Icon";
 
+/** Connecticut wants the registration number in a home improvement contractor's advertising (Conn. Gen. Stat. 20-427). */
+const REGISTRATION = "Alpha Hardscapes LLC · Connecticut Registered Home Improvement Contractor · HIC.0671972";
+
 /** Footer: the live footer menu, contact details (town and ZIP only) and legal links. */
 export function Footer({ settings }: { settings: SiteSettings }) {
   const logo = settings.logoLight ?? { src: "/images/brand/logo-light.webp", alt: settings.businessName, width: 420, height: 56 };
@@ -48,6 +51,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
             <a href="https://ttrdigitalmarketing.com/" target="_blank" rel="noopener noreferrer" className="hover:text-white">Website by TTR Digital Marketing</a>
           </p>
         </div>
+        <p className="container-x -mt-4 pb-7 text-[12.5px] text-white/70">{REGISTRATION}</p>
       </div>
     </footer>
   );
