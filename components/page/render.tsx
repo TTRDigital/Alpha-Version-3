@@ -1,7 +1,8 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import { guessPath } from "@/lib/guess";
 import type { Metadata } from "next";
-import { getAllPages, getPage, getPosts, getSettings } from "@/lib/content";
+import { getAllPages, getPage, getPhotoSwaps, getPosts, getSettings } from "@/lib/content";
+import { PhotoSwaps } from "@/components/ui/PhotoSwaps";
 import { breadcrumbJsonLd, faqJsonLd, firstText, isNoindex, pageMetadata, postJsonLd, profileJsonLd, visibleFaqs, webPageJsonLd } from "@/lib/seo";
 import { plainText, readingTime } from "@/lib/site";
 import { JsonLd, PageJsonLd } from "@/components/blocks/JsonLd";
@@ -21,7 +22,7 @@ export async function metadataFor(path: string): Promise<Metadata> {
 
 /** Renders any address the live site has: pages, posts and blog lists. */
 export async function renderPath(path: string) {
-  const [page, settings, all] = await Promise.all([getPage(path), getSettings(), getAllPages()]);
+  const [page, settings, all, swaps] = await Promise.all([getPage(path), getSettings(), getAllPages(), getPhotoSwaps(path)]);
   if (!page) {
     // An old address with no explicit redirect: send it on to the page WordPress would have picked (one hop)
     const to = guessPath(path, all.filter((p) => !/noindex/i.test(p.seo?.robots || "")).map((p) => p.path));
@@ -66,7 +67,8 @@ export async function renderPath(path: string) {
   }
   return (
     <>
-      {body}
+      {/* the client's own photo swaps on this page (TTR-6111): only the photos change, never the words, layout or SEO */}
+      <PhotoSwaps swaps={swaps}>{body}</PhotoSwaps>
       <PageJsonLd path={page.path} />
       {ld.map((d, i) => <JsonLd key={i} data={d} />)}
     </>

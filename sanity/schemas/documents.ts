@@ -67,3 +67,26 @@ export const archive = defineType({
   ],
   preview: { select: { title: "title", subtitle: "path" } },
 });
+
+/**
+ * Photo swaps for one page (TTR-6111): the photos the client replaced from Edit my website on a page whose content is built into the code (home and the
+ * service pages). Each swap shows its photo where the built-in photo was; the page's words, layout and SEO never come from here.
+ * Written by the editing bar (TTR OS), as a draft that Kia approves. The first draft of each page is seeded with the photos it shows today (seededAt).
+ */
+export const photoSwaps = defineType({
+  name: "photoSwaps",
+  title: "Photo swaps",
+  type: "document",
+  fields: [
+    defineField({ name: "path", title: "Page address", type: "string", readOnly: true, validation: (r) => r.required() }),
+    defineField({
+      name: "swaps", title: "Photos", type: "array",
+      of: [defineArrayMember({ type: "object", name: "photoSwap", fields: [
+        defineField({ name: "from", title: "Built-in photo", type: "string", readOnly: true }),
+        defineField({ name: "image", title: "Photo shown instead", type: "photo" }),
+      ], preview: { select: { title: "from", media: "image" } } })],
+    }),
+    defineField({ name: "seededAt", title: "Seeded", type: "datetime", readOnly: true, hidden: true }),
+  ],
+  preview: { select: { title: "path" }, prepare: ({ title }) => ({ title: `Photo swaps: ${title}` }) },
+});

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Img as ImgT } from "@/lib/types";
+import { useSwap } from "@/components/ui/PhotoSwaps";
 
 /**
  * Full-screen photo viewer: a tap on a gallery photo opens it over the page, as large as the
@@ -13,6 +14,7 @@ export function Lightbox({ images, index, onClose, onIndex }: { images: ImgT[]; 
   const touchX = useRef<number | null>(null);
   const n = images.length;
   const im = images[index];
+  const sw = useSwap(im?.src);
   const step = (d: number) => onIndex((index + d + n) % n);
 
   useEffect(() => {
@@ -29,6 +31,8 @@ export function Lightbox({ images, index, onClose, onIndex }: { images: ImgT[]; 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index, n]);
 
+  // a photo the client swapped on this page (TTR-6111) shows full size as the new photo too (the hook runs before the early return below)
+  const full = sw ? sw.image.src : im?.src;
   if (!im) return null;
   const btn = "flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur transition-colors hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime";
   return (
@@ -36,7 +40,7 @@ export function Lightbox({ images, index, onClose, onIndex }: { images: ImgT[]; 
       onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }}
       onTouchEnd={(e) => { const x0 = touchX.current; touchX.current = null; if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 48) step(dx < 0 ? 1 : -1); }}>
       {/* eslint-disable-next-line @next/next/no-img-element -- the full photo, shown as is */}
-      <img key={im.src} src={im.src} alt={im.alt || ""} className="max-h-[calc(100svh-5.5rem)] max-w-full select-none rounded-lg object-contain shadow-[0_30px_80px_-20px_rgb(0_0_0/0.8)] sm:max-h-[calc(100svh-4rem)]" onClick={(e) => e.stopPropagation()} draggable={false} />
+      <img key={full} src={full} alt={im.alt || ""} className="max-h-[calc(100svh-5.5rem)] max-w-full select-none rounded-lg object-contain shadow-[0_30px_80px_-20px_rgb(0_0_0/0.8)] sm:max-h-[calc(100svh-4rem)]" onClick={(e) => e.stopPropagation()} draggable={false} />
       <button ref={closeBtn} type="button" className={`${btn} absolute right-3 top-3 sm:right-5 sm:top-5`} onClick={(e) => { e.stopPropagation(); onClose(); }} aria-label="Close">
         <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
       </button>
