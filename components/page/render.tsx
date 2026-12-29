@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { getAllPages, getPage, getPosts, getSettings } from "@/lib/content";
 import { breadcrumbJsonLd, faqJsonLd, firstText, isNoindex, pageMetadata, postJsonLd, profileJsonLd, visibleFaqs, webPageJsonLd } from "@/lib/seo";
 import { plainText, readingTime } from "@/lib/site";
-import { JsonLd } from "@/components/blocks/JsonLd";
+import { JsonLd, PageJsonLd } from "@/components/blocks/JsonLd";
 import { ArchiveView, HomeView, PageView, PostView, ThankYouView, isThankYou } from "./PageView";
 
 /** Card summary: the post's opening words, as WordPress showed them. */
@@ -67,6 +67,7 @@ export async function renderPath(path: string) {
   return (
     <>
       {body}
+      <PageJsonLd path={page.path} />
       {ld.map((d, i) => <JsonLd key={i} data={d} />)}
     </>
   );
