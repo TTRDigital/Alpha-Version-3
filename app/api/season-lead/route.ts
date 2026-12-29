@@ -1,6 +1,10 @@
 // Lead form of the season-end ad page (/patios-walkways/, a static page in public/). Sends each request to the
 // GoHighLevel inbound webhook (GHL_SEASON_WEBHOOK_URL, set in the hosting settings) and to TTR OS (NEXT_PUBLIC_TTR_SITE_KEY,
 // from TTR), so a lead is never lost to one side being down. Only a 2xx answer counts as delivered.
+// TTR OS: with TTR_FORM_SECRET set (server only), the send is signed and counts only when TTR OS answers that it kept the lead
+// (lib/ttr-os-signed.ts, TTR-4129). Without it the send is unsigned as before, and TTR OS's empty 204 can't tell a kept lead
+// from a refused one.
+import { answerOf, prepareSend, type Answer } from "../../../lib/ttr-os-signed.ts";
 // Read by name at run time (a NEXT_PUBLIC_ value would otherwise be fixed at build time)
 const env = (k: string) => process.env[k]?.trim() || "";
 /** https only; plain http only for a local test catcher */
@@ -8,13 +12,15 @@ const okUrl = (u: string) => /^https:\/\//.test(u) || /^http:\/\/(127\.0\.0\.1|l
 const ORIGIN = "https://alphahardscapes.com";
 /**
  * A destination counts as delivered only on a 2xx answer (a 403, 404 or 422 from TTR OS used to count as sent, so the
- * lead silently went missing there). Anything else is logged with the destination and status, never the visitor's data.
+ * lead silently went missing there), or, for a signed TTR OS send, only on its ok=true. Anything else is logged with the
+ * destination, status and TTR OS's reason words, never the visitor's data.
  */
-async function sent(dest: string, req: Promise<Response>): Promise<boolean> {
+async function sent(dest: string, req: Promise<Response>, judge: (r: Response) => Promise<Answer> = async (r) => ({ delivered: r.status >= 200 && r.status < 300, retry: false })): Promise<boolean> {
   try {
     const r = await req;
-    if (r.status >= 200 && r.status < 300) return true;
-    console.error(`[season-lead] ${dest} answered ${r.status}: lead NOT delivered there`);
+    const answer = await judge(r);
+    if (answer.delivered) return true;
+    console.error(`[season-lead] ${dest} answered ${r.status}${answer.why ? ` (${answer.why})` : ""}: lead NOT delivered there`);
     return false;
   } catch (err) {
     console.error(`[season-lead] ${dest} unreachable (${(err as Error)?.name || "error"}): lead NOT delivered there`);
@@ -58,7 +64,8 @@ export async function POST(req: Request) {
   }
   if (SITE_KEY) {
     const os = new URLSearchParams({ k: SITE_KEY, p: "/patios-walkways/", r: "", u: codes.gclid || codes.utm_source ? `${ORIGIN}/patios-walkways/?${new URLSearchParams(codes)}` : `${ORIGIN}/patios-walkways/?utm_source=google&utm_medium=cpc&utm_campaign=season-end-2026`, f_name: name, f_phone: phone, f_email: email, f_message: `${address ? `Project address: ${address}. ` : ""}${source}` });
-    tasks.push(sent("TTR OS /api/site/form", fetch(`${OS_URL}/api/site/form`, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded", "user-agent": ua || "Mozilla/5.0 (alphahardscapes.com form)", "x-forwarded-for": ip, origin: ORIGIN }, body: os, signal: AbortSignal.timeout(5000) })));
+    const send = prepareSend(os, { "content-type": "application/x-www-form-urlencoded", "user-agent": ua || "Mozilla/5.0 (alphahardscapes.com form)", "x-forwarded-for": ip, origin: ORIGIN }, ip);
+    tasks.push(sent("TTR OS /api/site/form", fetch(`${OS_URL}/api/site/form`, { method: "POST", headers: send.headers, body: send.body, signal: AbortSignal.timeout(5000) }), (r) => answerOf(r, send.signed)));
   }
   const done = await Promise.all(tasks);
   if (!done.some(Boolean)) return Response.json({ ok: false, error: "We could not send that. Please call (472) 203-3284." }, { status: 502 });
