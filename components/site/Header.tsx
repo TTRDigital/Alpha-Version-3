@@ -59,7 +59,8 @@ export function Header({ settings, navPhotos = {} }: Props) {
             {/* The logo as the mascot (lime head, white jaw, the jaw moving now and then) beside the wordmark */}
             <span className="flex items-center gap-2.5">
               <Mascot className="h-8 w-auto text-white sm:h-9" />
-              <Image src="/images/brand/wordmark-light.webp" alt={logo.alt || settings.businessName} width={499} height={52} unoptimized className="h-[18px] w-auto brightness-0 invert sm:h-5" />
+              {/* Shown at most 20 px tall (about 192 px wide): sized to that, the browser gets a 256 or 384 px copy instead of the whole 499 px file (PageSpeed: image delivery). */}
+              <Image src="/images/brand/wordmark-light.webp" alt={logo.alt || settings.businessName} width={192} height={20} className="h-[18px] w-auto brightness-0 invert sm:h-5" />
             </span>
           </Link>
 
@@ -81,7 +82,7 @@ export function Header({ settings, navPhotos = {} }: Props) {
                             <Link href={c.href} className="group/card block">
                               {navPhotos[c.href] && (
                                 <span className="relative mb-2.5 block aspect-[16/10] overflow-hidden rounded-xl bg-[#e9ebe6]">
-                                  <Img image={{ ...navPhotos[c.href], alt: "" }} fill sizes="240px" loading="lazy" className="object-cover transition-transform duration-500 group-hover/card:scale-[1.04]" />
+                                  <Img image={{ ...navPhotos[c.href], alt: navPhotos[c.href].alt || c.label }} fill sizes="240px" loading="lazy" className="object-cover transition-transform duration-500 group-hover/card:scale-[1.04]" />
                                 </span>
                               )}
                               <span className={`block px-1 text-[14px] font-semibold ${c.href === pathname ? "text-[#141a1e]" : "text-[#141a1e]/85"}`}>{c.label}</span>
