@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { Atom, Page, RichText, SiteSettings } from "@/lib/types";
 import { absUrl, plainText, SITE_URL } from "./site.ts";
-import { retiredPages, servicePaths } from "../content/site.ts";
+import { retiredPages, schemaNavName, servicePaths } from "../content/site.ts";
 import { overrideFor } from "./seo-overrides.ts";
 
 const atomsOf = (p: Page): Atom[] => p.sections.flatMap((s) => s.atoms);
@@ -85,7 +85,7 @@ const personId = (slug: string) => `${SITE_URL}/#/schema/person/${slug}`;
 /** The service pages (content/site.ts servicePaths), named as in the menu. */
 function services(s: SiteSettings) {
   const navName = new Map(s.headerNav.flatMap((n) => [n, ...(n.children || [])]).map((c) => [c.href, c.label]));
-  return servicePaths.filter((p) => navName.has(p)).map((href) => ({ href, label: navName.get(href)! }));
+  return servicePaths.filter((p) => navName.has(p)).map((href) => ({ href, label: schemaNavName(href, navName.get(href)!) }));
 }
 
 function imageObject(src: string, extra: { id?: string; alt?: string; width?: number; height?: number } = {}) {

@@ -18,7 +18,6 @@ export const PAGE_PHOTOS: Record<string, Record<string, PagePhoto>> = {
   // TTR-6131
   "/deck-builders-connecticut/": {
     "/images/site/2025-05-grid-image-3.webp": { src: "/images/site/2026-12-deck-cb98f85c.webp", width: 1600, height: 739 },
-    "/images/site/2025-06-img-9324-1.webp": { src: "/images/site/2026-12-deck-img-5479.webp", width: 1600, height: 1067 },   // IMG_5479.JPG
   },
 };
 
