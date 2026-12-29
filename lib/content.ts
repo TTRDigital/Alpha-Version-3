@@ -4,6 +4,7 @@ import { sanityFetch } from "@/lib/sanity/client";
 import * as q from "@/lib/sanity/queries";
 import { fallbackPages, fallbackSettings, NOINDEX, noindexPages, retiredPages, withNamedExpert } from "@/content/site";
 import type { Atom, BeforeAfterAtom, FormDef, Page, RichText, Section, SiteSettings } from "@/lib/types";
+import { withInsuredWords } from "@/content/insured-words";
 import { quoteFields } from "@/lib/forms";
 import { applyAddition, contentPageToPage, hasAddition, isRenderable, type ContentPageDoc, type PageAdditionDoc } from "@/lib/content-page";
 import { projectPhotosFor } from "@/lib/photos";
@@ -102,6 +103,7 @@ function withoutEmail(page: Page): Page {
   const cta = fallbackSettings.headerCta;
   const sections = page.sections.map((s) => {
     let lostLine = false;
+    s = withInsuredWords(s); // content/insured-words.ts, whichever copy the page came from
     const atoms = s.atoms.flatMap((a): Atom[] => {
       if (a._type === "rt") return [{ ...a, body: scrubText(a.body) }];
       if (a._type === "list") {
