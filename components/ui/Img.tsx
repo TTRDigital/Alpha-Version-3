@@ -31,7 +31,7 @@ export function Img({ image: original, fill, className, style, sizes, quality = 
     sizes: sizes ?? (fill ? "100vw" : undefined),
     style: pos ? { ...style, objectPosition: pos } : style,
     ...rest,
-    ...(swap ? { "data-ttr-field": `swaps[_key=="${swap.key}"].image` } : {}),
+    ...(swap?.key ? { "data-ttr-field": `swaps[_key=="${swap.key}"].image` } : {}),   // a page photo set in code (lib/page-photos.ts) has no Sanity place
   };
   if (fill) return <Image {...common} alt={alt} fill />;
   return <Image {...common} alt={alt} width={image.width ?? 1600} height={image.height ?? 1067} />;

@@ -5,15 +5,16 @@ import type { Img as ImgT } from "@/lib/types";
 import { PhotoButton } from "./PhotoGrid";
 import { useLightbox } from "./Lightbox";
 
-/** The live gallery's filter tabs (same names), sorted by what each photo shows. */
+/** The gallery's filter tabs, sorted by what each photo shows. The names are Sebastian's (Dec 29; TTR-6141): Walls, Steps, Landscaping and Fire
+ *  Features; only the words on the buttons changed, each tab still picks the same photos. */
 const TABS: [string, RegExp][] = [
   ["Patios", /patio/i],
-  ["Retaining Walls", /retaining-wall|wall-block|stone-wall/i],
+  ["Walls", /retaining-wall|wall-block|stone-wall/i],
   ["Paths", /walkway|path/i],
-  ["Stairs", /stairs|steps/i],
+  ["Steps", /stairs|steps/i],
   ["Pools", /pool/i],
-  ["Beds", /-bed-|planting/i],
-  ["Fire Pits", /fire-pit|fireplace/i],
+  ["Landscaping", /-bed-|planting/i],
+  ["Fire Features", /fire-pit|fireplace/i],
   ["Fences", /fence/i],
 ];
 const tabFor = (address: string) => TABS.find(([, re]) => re.test(address))?.[0];

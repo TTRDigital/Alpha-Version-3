@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { getAllPages, getPage, getPhotoSwaps, getPosts, getSettings, getTextSwaps } from "@/lib/content";
 import { applyTextSwaps } from "@/lib/text-swaps";
 import { PhotoSwaps } from "@/components/ui/PhotoSwaps";
+import { pagePhotoSwaps } from "@/lib/page-photos";
 import { breadcrumbJsonLd, faqJsonLd, firstText, isNoindex, pageMetadata, postJsonLd, profileJsonLd, visibleFaqs, webPageJsonLd } from "@/lib/seo";
 import { plainText, readingTime } from "@/lib/site";
 import { JsonLd, PageJsonLd } from "@/components/blocks/JsonLd";
@@ -70,8 +71,8 @@ export async function renderPath(path: string) {
   }
   return (
     <>
-      {/* the client's own photo swaps on this page (TTR-6111): only the photos change, never the layout or SEO */}
-      <PhotoSwaps swaps={swaps}>{body}</PhotoSwaps>
+      {/* the client's own photo swaps on this page (TTR-6111), on top of the photos replaced in code for this page (lib/page-photos.ts): a client's Sanity swap wins; only the photos change, never the layout or SEO */}
+      <PhotoSwaps swaps={{ ...pagePhotoSwaps(page.path), ...swaps }}>{body}</PhotoSwaps>
       <PageJsonLd path={page.path} />
       {ld.map((d, i) => <JsonLd key={i} data={d} />)}
     </>

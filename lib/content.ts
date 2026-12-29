@@ -6,6 +6,9 @@ import { fallbackPages, fallbackSettings, NOINDEX, noindexPages, retiredPages, w
 import type { Atom, BeforeAfterAtom, FormDef, Img, Page, RichText, Section, SiteSettings } from "@/lib/types";
 import type { PhotoSwap } from "@/components/ui/PhotoSwaps";
 import { quoteFields } from "@/lib/forms";
+import { restoreHtmlBlocks } from "@/lib/html-block";
+import htmlBlocksJson from "@/content/legacy/html-blocks.json";
+const htmlBlocks = htmlBlocksJson as Record<string, string[]>;
 import { applyAddition, contentPageToPage, hasAddition, isRenderable, type ContentPageDoc, type PageAdditionDoc } from "@/lib/content-page";
 import { projectPhotosFor } from "@/lib/photos";
 import type { PortableTextBlock } from "@portabletext/react";
@@ -56,7 +59,9 @@ export const getPage = cache(async (path: string): Promise<Page | undefined> => 
   const [remote, addition] = await Promise.all([sanityFetch<Page | null>(q.PAGE_QUERY, { path: p }), sanityFetch<PageAdditionDoc | null>(q.PAGE_ADDITION_QUERY, { path: p })]);
   const own = remote?.title && remote.sections?.length ? { ...remote, seo: stripNulls(remote.seo || {}) as Page["seo"] } : fallbackPages.find((x) => x.path === p);
   // An approved TTR OS change to this page (in a signed preview: its draft), on top of the page's own copy
-  const page = own && hasAddition(addition) ? applyAddition(own, addition) : own;
+  // A built-in page's old WordPress tables, lists and buttons, put back where its copy flattened them (TTR-6111; lib/html-block.ts)
+  const built = own && !(remote?.title && remote.sections?.length) && htmlBlocks[p] ? restoreHtmlBlocks(own, htmlBlocks[p]).page : own;
+  const page = built && hasAddition(addition) ? applyAddition(built, addition) : built;
   return page && withoutEmail(robotsFor(page));
 });
 

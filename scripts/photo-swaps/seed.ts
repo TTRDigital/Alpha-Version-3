@@ -23,7 +23,10 @@ import path from "node:path";
 import { fallbackPages } from "../../content/site.ts";
 import { bodyRuns } from "../../lib/text-swaps.ts";
 import { SWAP_PAGES } from "./pages.mjs";
+import { PAGE_PHOTOS } from "../../lib/page-photos.ts";
+import { restoreHtmlBlocks } from "../../lib/html-block.ts";
 
+const HTML_BLOCKS: Record<string, string[]> = JSON.parse(await readFile("content/legacy/html-blocks.json", "utf8"));
 type Plan = Record<string, { from: string; file: string }[]>;
 const argv = process.argv.slice(2);
 const DRY = argv.includes("--dry-run");
@@ -39,7 +42,9 @@ const client = createClient({ projectId, dataset, token, apiVersion: "2026-11-01
 export const swapKey = (page: string, from: string) => `sw${createHash("sha1").update(`${page}|${from}`).digest("hex").slice(0, 12)}`;
 /** The page's body words as textSwaps, each to the same words (nothing on the page changes until the client edits one). */
 const textSwapsFor = (page: string) => {
-  const built = fallbackPages.find((p) => p.path === page);
+  const raw = fallbackPages.find((p) => p.path === page);
+  // as the site shows it: the old WordPress tables, lists and buttons put back first (lib/html-block.ts), so no run inside them is seeded
+  const built = raw && HTML_BLOCKS[page] ? restoreHtmlBlocks(raw, HTML_BLOCKS[page]).page : raw;
   return (built ? bodyRuns(built) : []).map((from) => ({ _key: swapKey(page, `text|${from}`).replace(/^sw/, "tx"), _type: "textSwap", from, text: from }));
 };
 const type = (f: string) => (f.endsWith(".png") ? "image/png" : f.endsWith(".jpg") || f.endsWith(".jpeg") ? "image/jpeg" : "image/webp");
@@ -67,7 +72,8 @@ async function main() {
     }
     if (have.pub || have.draft) { report.push(`${page}: photo swaps already there (${have.pub ? "live" : "a draft"}), skipped`); continue; }
     const swaps = [];
-    for (const { from, file } of plan[page] || []) {
+    for (const { from, file: built } of plan[page] || []) {
+      const file = PAGE_PHOTOS[page]?.[from]?.src ?? built;   // a photo already replaced on this page in code (lib/page-photos.ts) seeds as that photo
       let ref = `image-dry-${createHash("md5").update(file).digest("hex").slice(0, 8)}`;
       if (!DRY) {
         const bytes = await readFile(path.join("public", file));
