@@ -42,7 +42,8 @@ export const PAGE_PHOTOS: Record<string, Record<string, PagePhoto>> = {
   },
   // TTR-6213 (Sebastian's picks, Dec 30; Kia: push them live)
   "/outdoor-living-packages-connecticut/": {
-    "/images/site/2025-06-outdoor-image.webp": { src: "/images/site/2026-12-outdoor-living-packages-6943735a.webp", width: 1200, height: 899 },   // nce-planting-bed-pool-seating-patio-porcelain-hot-tub-lighti
+    "/images/site/2025-06-outdoor-image.webp": { src: "/images/site/2026-12-outdoor-living-packages-6943735a.webp", width: 1200, height: 899 },
+    "/images/site/2026-07-patio-1804.webp": { src: "/images/site/2026-12-outdoor-living-packages-dff55b08.webp", width: 600, height: 587 },   // Outdoor-stone-fireplace.webp: the nearest photo slot (Ben, Dec 30)   // nce-planting-bed-pool-seating-patio-porcelain-hot-tub-lighti
   },
   // TTR-6215 (Sebastian's picks, Dec 30; Kia: push them live)
   "/stone-steps-connecticut/": {
