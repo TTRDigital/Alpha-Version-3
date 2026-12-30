@@ -50,6 +50,26 @@ export const PAGE_PHOTOS: Record<string, Record<string, PagePhoto>> = {
     "/images/site/2025-09-1000004169-comp.webp": { src: "/images/site/2026-12-stone-steps-83b4b147.webp", width: 1600, height: 1200 },   // Paver-front-steps-and-walkway.jpeg
     "/images/site/2024-11-alphahardscapes-image-5.webp": { src: "/images/site/2026-12-stone-steps-bc036400.webp", width: 1600, height: 1200 },   // Stone-front-steps-and-walkway.jpeg
   },
+  // TTR-6218 (Sebastian, Dec 30)
+  "/chimney-installation-and-repair-connecticut/": {
+    "/images/site/ba/2025-06-chimney-bna-after.webp": { src: "/images/site/2026-12-chimney-installation-and-repair-495d273b.webp", width: 720, height: 960 },   // AV-outdoor-chimney.jpg
+    "/images/site/2026-07-patio-2077.webp": { src: "/images/site/2026-12-chimney-installation-and-repair-9d59430f.webp", width: 1200, height: 1600 },   // Paver-patio-by-house.jpeg
+  },
+  // TTR-6219 (Sebastian, Dec 30; the 8eaa8725 photo is shared with /about-us/: this page only)
+  "/walkway-patio-connecticut/": {
+    "/images/site/2024-11-alphahardscapes-image-4.webp": { src: "/images/site/2026-12-walkway-patio-82cfe914.webp", width: 1600, height: 1200 },   // New-paver-patio-behind-house.jpeg
+    "/images/site/2026-11-stairs-front-entry-night-crop.webp": { src: "/images/site/2026-12-walkway-patio-82cfe914.webp", width: 1600, height: 1200 },   // New-paver-patio-behind-house.jpeg (his second target)
+    "/images/site/2026-11-walkway-front-entry-granite-steps-crop.webp": { src: "/images/site/2026-12-walkway-patio-1ef34976.webp", width: 1600, height: 1200 },   // New-bluestone-patio.jpeg
+    "/images/site/2025-06-8eaa8725-af47-49cf-acd6-b9a23e726713.webp": { src: "/images/site/2026-12-walkway-patio-a191caa9.webp", width: 1200, height: 1600 },   // 2025-06-patio-5.webp (the later pick on that slot)
+  },
+  // TTR-6224 (Sebastian, Dec 30: the later pick wins the slot)
+  "/thinstone-connecticut/": {
+    "/images/site/2026-07-stairs-1898.webp": { src: "/images/site/2026-12-thinstone-ce7e9c6d.webp", width: 750, height: 880 },   // stacked-stone-veneer.webp
+  },
+  // TTR-6227 (Sebastian, Dec 30)
+  "/repairs-maintenance-connecticut/": {
+    "/images/site/2025-02-alphahardscapes-image-9.webp": { src: "/images/site/2026-07-walkway-2935.webp", width: 1920, height: 2560 },   // 2026-07-walkway-2935 (one of the site's own photos)
+  },
   // TTR-6131
   "/deck-builders-connecticut/": {
     "/images/site/2025-05-grid-image-3.webp": { src: "/images/site/2026-12-deck-cb98f85c.webp", width: 1600, height: 739 },
