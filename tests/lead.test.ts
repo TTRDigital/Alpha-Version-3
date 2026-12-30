@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { ghlPayload, ttrOsPayload, isTestLead } from "../lib/lead-payload.ts";
 import { cleanAttribution } from "../lib/attribution.ts";
-import { quoteFields } from "../lib/forms.ts";
+import { quoteFields, CONSENT } from "../lib/forms.ts";
 import { fallbackSettings } from "../content/site.ts";
 
 const lead = {
@@ -72,7 +72,10 @@ test("every quote form keeps the SMS consent line, optional and with the same wo
     const consent = form.fields.filter((f) => f.type === "acceptance");
     assert.equal(consent.length, 1, form.name);
     assert.equal(consent[0].required, false, `${form.name}: consent must be optional`);
-    assert.match(consent[0].text || "", /^I consent to receive SMS notifications/, form.name);
+    // The registered texting consent, word for word from TTR OS's consentWording (TTR-5061), on every form.
+    assert.equal(consent[0].text, CONSENT, form.name);
+    assert.match(CONSENT, /^By checking this box, I agree to receive text messages, including offers and promotions, from Alpha Hardscapes LLC/);
+    assert.match(CONSENT, /No mobile information will be shared with third parties or affiliates for marketing or promotional purposes\. Text messaging opt-in data and consent will not be shared with any third parties\./);
     for (const re of [/name/i, /phone/i, /e-?mail/i, /address/i]) assert.ok(form.fields.find((f) => re.test(f.label))?.required, `${form.name}: ${re} stays required`);
   }
 });
