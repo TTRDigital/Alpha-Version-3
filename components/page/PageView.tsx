@@ -452,8 +452,9 @@ export function ThankYouView({ page, settings, posts }: Props & { posts: PostLit
   // Alpha's own project photos: a patio for the banner, then a mix of their work for the strip
   const hero = projectPhotosFor("Patios", [], 1)[0];
   const used = hero ? [hero.src] : [];
-  const strip = ["Patios", "Retaining Walls", "Outdoor Kitchens", "Fire Pits", "Stone Steps", "Walkways"]
-    .flatMap((t) => projectPhotosFor(t, used, 2))
+  // Photos the client picked for the home page's grid come first (content/legacy/v2-photo-overrides.json projectsFirst["/"]; Sebastian, Dec 30)
+  const strip = [...projectsFirst("/"), ...["Patios", "Retaining Walls", "Outdoor Kitchens", "Fire Pits", "Stone Steps", "Walkways"]
+    .flatMap((t) => projectPhotosFor(t, used, 2))]
     .filter((img, i, all) => all.findIndex((x) => x.src === img.src) === i)
     .slice(0, 8);
   const reading = THANK_YOU_POSTS.map((p) => posts.find((x) => x.path === p)).filter((p): p is PostLite => Boolean(p));
