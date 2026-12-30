@@ -273,6 +273,23 @@
       <h2>Claim Your Spot</h2>
       <!-- BEN: point action at the GoHighLevel form webhook for the Alpha Hardscapes sub-account.
            Tag leads "Google Ads - Season End 2026". -->
+      <!-- The form's own script is at the end of the page. Until that has arrived, this one notes the first touch of the form and keeps a press on Send. -->
+      <script>
+        var early={t0:0,held:false,ready:false};
+        (function(){
+          function form(e){ return e.target.closest&&e.target.closest('#lead-form'); }
+          // (a screen reader's press may bring only a click; a script's own click() is not trusted)
+          ['focusin','keydown','pointerdown','click'].forEach(function(n){ document.addEventListener(n,function(e){ if(!early.t0&&form(e)&&(n!=='click'||e.isTrusted)) early.t0=performance.now(); },true); });
+          document.addEventListener('submit',function(e){
+            if(early.ready||!form(e)) return;
+            e.preventDefault();
+            if(early.held) return;
+            early.held=true; form(e).querySelector('button').textContent='Sending...';
+            setTimeout(function(){ if(!early.ready) alert('Your request has not been sent yet. Please call us at (472) 203-3284.'); },15000);
+          },true);
+        })();
+      </script>
+      <noscript><style>#lead-form{display:none}</style><p class="note">This form needs JavaScript. Please call us at <a href="tel:4722033284"><b>(472) 203-3284</b></a>.</p></noscript>
       <form id="lead-form" action="/api/season-lead/" method="post">
         <input name="fullName" placeholder="Full Name" autocomplete="name" required>
         <input type="email" name="email" placeholder="Email*" autocomplete="email" required>
@@ -511,24 +528,32 @@
   // Lead form: posts to the GHL webhook, then shows a thank-you.
   // BEN: fire the Google Ads form conversion where marked.
   (function(){
-    var f=document.getElementById('lead-form'), ok=document.getElementById('form-ok'), t0=0;
+    var f=document.getElementById('lead-form'), ok=document.getElementById('form-ok'), kept=false;
+    var need=[].slice.call(f.querySelectorAll('[required]'));
     // Time from the first touch of the form to the send: people need several seconds, bots send at once.
-    ['focusin','keydown','pointerdown'].forEach(function(n){ f.addEventListener(n,function(){ if(!t0) t0=Date.now(); },true); });
+    // Details the browser put in (autofill, or kept when the visitor came back) take a person one tap: those count from the opening of the page.
+    window.addEventListener('load',function(){ kept=!early.t0&&need.every(function(i){ return i.value; }); });
+    function autofilled(i){ try{ return i.matches(':autofill'); }catch(e){ return false; } }
+    function fillTime(){ return !early.t0 ? 0 : kept||need.every(autofilled) ? ms(performance.now()) : ms(performance.now()-early.t0); }
+    function ms(n){ return Math.max(1,Math.round(n)); }
     f.addEventListener('submit',function(e){
       e.preventDefault();
       var btn=f.querySelector('button'); btn.disabled=true; btn.textContent='Sending...';
-      var fd=new FormData(f); fd.append('ttr_ms', t0 ? String(Date.now()-t0) : '0');
+      var fd=new FormData(f); fd.append('ttr_ms', String(fillTime()));
       fetch(f.action,{method:'POST',body:fd})
         .then(function(r){ if(!r.ok) throw new Error('send failed'); return r; })
         .then(function(){
           // gtag('event','conversion',{send_to:'AW-XXXXXXXXX/XXXXXXXX'});
           f.style.display='none'; ok.style.display='block';
         })
+        .then(function(){ ok.scrollIntoView({block:'center'}); }) // the form it replaces is taller: on a phone the thank-you could be off the screen
         .catch(function(){
           btn.disabled=false; btn.textContent='Get My Free Quote';
           alert('Something went wrong. Please call us at (472) 203-3284.');
         });
     });
+    early.ready=true;
+    if(early.held){ var send=f.querySelector('button'); send.textContent='Get My Free Quote'; send.click(); }
     // Phone click conversions
     document.querySelectorAll('a[href^="tel:"]').forEach(function(a){
       a.addEventListener('click',function(){

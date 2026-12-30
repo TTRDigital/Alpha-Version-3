@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { fallbackPages, fallbackSettings, retiredPages } from "../content/site.ts";
 import { redirects } from "../redirects.ts";
 
@@ -42,6 +42,27 @@ test("no street address, no rating stars, one phone link format", () => {
   for (const t of tels) assert.ok(t === "tel:+14752276896" || t === "tel:+14722033284", t);
 });
 
+// Alpha asked to take this claim off the page (it was in a box called "Energy Efficiency")
+test("the masonry page does not say that pavers save energy", () => {
+  const masonry = fallbackPages.find((p) => p.path === "/masonry/");
+  assert.ok(masonry);
+  assert.doesNotMatch(JSON.stringify(masonry), /energy|thermal mass/i);
+});
+
+test("every photo a page names is in public/", () => {
+  const files = new Set(JSON.stringify(fallbackPages).match(/\/images\/[^"\\?#]+\.(webp|jpe?g|png)/g) || []);
+  for (const f of files) assert.ok(existsSync(new URL(`../public${f}`, import.meta.url)), `missing ${f}`);
+});
+
+test("every photo chosen for a page's project strip is in the photo library", () => {
+  const read = (f: string) => JSON.parse(readFileSync(new URL(`../content/legacy/${f}.json`, import.meta.url), "utf8"));
+  const library = new Set((read("photo-library") as { src: string }[]).map((p) => p.src));
+  for (const [path, photos] of Object.entries<string[]>(read("v2-photo-overrides").projectsFirst)) {
+    assert.ok(fallbackPages.some((p) => p.path === path), `no page ${path}`);
+    for (const src of photos) assert.ok(library.has(src) && existsSync(new URL(`../public${src}`, import.meta.url)), `missing ${src}`);
+  }
+});
+
 test("redirects: one hop, never away from a live page, always to a live page", () => {
   const extra = new Set(["/feed/", "/sitemap_index.xml", "/studio/", "/patios-walkways/"]);
   for (const r of redirects) {
@@ -59,4 +80,10 @@ test("every form button points at a known form", () => {
     if (a._type === "btn" && a.formKey) assert.ok(keys.has(a.formKey), `${p.path}: ${a.formKey}`);
     if (a._type === "form") assert.ok(keys.has(a.formKey), `${p.path}: ${a.formKey}`);
   }
+});
+
+test("the pools page has the approved installers paragraph, once", () => {
+  const pools = JSON.stringify(fallbackPages.find((p) => p.path === "/pool-builders-south-connecticut/"));
+  assert.equal(pools.split("Our pool installers specialize in creating one-of-a-kind pool installations that reflect your style. Whether you’re").length, 2);
+  assert.doesNotMatch(pools, /one-of-a-kind vinyl/);
 });

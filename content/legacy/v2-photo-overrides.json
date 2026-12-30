@@ -1,5 +1,5 @@
 {
- "_note": "Second Version: photos chosen by eye where the automatic match was weak. byHeading: a card or section title -> the photo that shows it. heroByPath: a page's top photo (null = no photo, the page opens on the dark band). cropped: photos with black or white bars baked in -> a trimmed copy.",
+ "_note": "Second Version: photos chosen by eye where the automatic match was weak. byHeading: a card or section title -> the photo that shows it. heroByPath: a page's top photo (null = no photo, the page opens on the dark band). cropped: photos with black or white bars baked in -> a trimmed copy. projectsFirst: photos that open a page's \"Recent Projects\" strip, before the ones matched by label.",
  "byHeading": {
   "Hardscaping Construction": "/images/site/2025-05-landscaping-image-1.webp",
   "Concrete Work": "/images/site/2026-07-fire-pit-2254.webp",
@@ -93,5 +93,11 @@
    "width": 548,
    "height": 667
   }
+ },
+ "projectsFirst": {
+  "/stone-steps-connecticut/": [
+   "/images/site/2026-11-stairs-front-entry-lit-crop.webp",
+   "/images/site/2026-11-stairs-front-entry-night-crop.webp"
+  ]
  }
 }

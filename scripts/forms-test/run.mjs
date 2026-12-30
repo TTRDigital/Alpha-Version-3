@@ -34,12 +34,12 @@ for (const form of legacySite.forms) for (const consent of [true, false]) {
   results.push({ kind: "api", form: `${form.name} (SMS consent ${consent ? "ticked" : "unticked"})`, key: form.formKey, pass: Object.values(checks).every(Boolean), failed: Object.entries(checks).filter(([, v]) => !v).map(([k]) => k), ghl: g, os: o });
 }
 
-// B. Spam guard: honeypot and too-fast fill send nothing
-for (const [label, extra] of [["honeypot", { website: "spam.example", elapsed: 5000 }], ["too fast", { elapsed: 300 }]]) {
+// B. Spam guard: honeypot and too-fast fill send nothing; a too-fast sender is told, since it could be a person
+for (const [label, extra, status] of [["honeypot", { website: "spam.example", elapsed: 5000 }, 200], ["too fast", { elapsed: 300 }, 400]]) {
   reset(); const form = legacySite.forms[0];
   const r = await fetch(B + "/api/lead/", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ formKey: form.formKey, fields: { sms_consent: "on", project_details: "x", ...Object.fromEntries(form.fields.map((f) => [f.id, value(f)])) }, page: B + "/", ...extra }) });
   await new Promise((x) => setTimeout(x, 300));
-  results.push({ kind: "spam", form: label, pass: r.status === 200 && caught().length === 0, failed: caught().length ? ["something was sent"] : [] });
+  results.push({ kind: "spam", form: label, pass: r.status === status && caught().length === 0, failed: caught().length ? ["something was sent"] : r.status !== status ? [`answered ${r.status}`] : [] });
 }
 
 // C. Real browser: home inline form, header Free Quote popup, /landing-page/ form (landing first with ad codes)
@@ -82,7 +82,7 @@ await browser.close();
 
 // D. Season-end ad page form (static page)
 reset();
-const fd = new URLSearchParams({ fullName: "TTR TEST - delete", email: "ttr-test@example.com", phone: "5550100199", projectAddress: "1 Test St, Avon, CT", source: "TEST", website: "" });
+const fd = new URLSearchParams({ fullName: "TTR TEST - delete", email: "ttr-test@example.com", phone: "5550100199", projectAddress: "1 Test St, Avon, CT", source: "TEST", website: "", ttr_ms: "6000" });
 const sr = await fetch(B + "/api/season-lead/", { method: "POST", body: fd, headers: { referer: "https://alphahardscapes.com/patios-walkways/?utm_source=google&utm_medium=cpc&gclid=TEST-GCLID" } });
 await new Promise((x) => setTimeout(x, 300));
 { const c = caught(); const g = c.find((x) => x.path === "/ghl-season"), o = c.find((x) => x.path === "/api/site/form"); const gb = g && JSON.parse(g.body);
