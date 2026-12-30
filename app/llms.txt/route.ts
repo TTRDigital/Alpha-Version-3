@@ -1,6 +1,6 @@
 import { getAllPages, getSettings } from "@/lib/content";
 import { absUrl, baseFor, SITE_URL } from "@/lib/site";
-import { servicePaths } from "@/content/site";
+import { servicePaths, schemaNavName } from "@/content/site";
 
 /** llms.txt (as on the live site): what the business does and where its main pages are, for AI tools. */
 export const dynamic = "force-dynamic";
@@ -15,7 +15,7 @@ export async function GET(req: Request) {
   const byPath = new Map(live.map((p) => [p.path, p]));
   const link = (path: string, name?: string) => (byPath.has(path) ? `- [${name || byPath.get(path)!.title}](${absUrl(path).replace(SITE_URL, base)})` : "");
   // Service names as in the menu where the menu has the page
-  const navName = new Map(s.headerNav.flatMap((n) => [n, ...(n.children || [])]).map((c) => [c.href, c.label]));
+  const navName = new Map(s.headerNav.flatMap((n) => [n, ...(n.children || [])]).map((c) => [c.href, schemaNavName(c.href, c.label)]));   // built-in names, as in the structured data
   const towns = live.filter((p) => /^\/(avon|berlin|farmington|glastonbury|southington)\/$|west-hartford/.test(p.path));
   const posts = live.filter((p) => p.kind === "post" && !towns.includes(p)).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
   const lines = [

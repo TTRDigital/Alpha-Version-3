@@ -3,8 +3,12 @@ import { cache } from "react";
 import { sanityFetch } from "@/lib/sanity/client";
 import * as q from "@/lib/sanity/queries";
 import { fallbackPages, fallbackSettings, NOINDEX, noindexPages, retiredPages, withNamedExpert } from "@/content/site";
-import type { Atom, BeforeAfterAtom, FormDef, Page, RichText, Section, SiteSettings } from "@/lib/types";
+import type { Atom, BeforeAfterAtom, FormDef, Img, Page, RichText, Section, SiteSettings } from "@/lib/types";
+import type { PhotoSwap } from "@/components/ui/PhotoSwaps";
 import { quoteFields } from "@/lib/forms";
+import { restoreHtmlBlocks } from "@/lib/html-block";
+import htmlBlocksJson from "@/content/legacy/html-blocks.json";
+const htmlBlocks = htmlBlocksJson as Record<string, string[]>;
 import { applyAddition, contentPageToPage, hasAddition, isRenderable, type ContentPageDoc, type PageAdditionDoc } from "@/lib/content-page";
 import { projectPhotosFor } from "@/lib/photos";
 import type { PortableTextBlock } from "@portabletext/react";
@@ -55,7 +59,9 @@ export const getPage = cache(async (path: string): Promise<Page | undefined> => 
   const [remote, addition] = await Promise.all([sanityFetch<Page | null>(q.PAGE_QUERY, { path: p }), sanityFetch<PageAdditionDoc | null>(q.PAGE_ADDITION_QUERY, { path: p })]);
   const own = remote?.title && remote.sections?.length ? { ...remote, seo: stripNulls(remote.seo || {}) as Page["seo"] } : fallbackPages.find((x) => x.path === p);
   // An approved TTR OS change to this page (in a signed preview: its draft), on top of the page's own copy
-  const page = own && hasAddition(addition) ? applyAddition(own, addition) : own;
+  // A built-in page's old WordPress tables, lists and buttons, put back where its copy flattened them (TTR-6111; lib/html-block.ts)
+  const built = own && !(remote?.title && remote.sections?.length) && htmlBlocks[p] ? restoreHtmlBlocks(own, htmlBlocks[p]).page : own;
+  const page = built && hasAddition(addition) ? applyAddition(built, addition) : built;
   return page && withoutEmail(robotsFor(page));
 });
 
@@ -141,3 +147,25 @@ export function homeReviewsSection(): Section | null {
   const home = fallbackPages.find((p) => p.path === "/");
   return home?.sections.find((s) => s.atoms.some((a) => a._type === "reviews")) || null;
 }
+
+/** A page's photo swaps (TTR-6111): built-in photo address to the photo shown instead, with the swap's key for the editing bar. None when Sanity has
+ *  none or can't be reached, so the page shows its built-in photos as before. Drafts on a TTR OS preview (sanityFetch). */
+export const getPhotoSwaps = cache(async (path: string): Promise<Record<string, PhotoSwap>> => {
+  // The before and after check only (scripts/photo-swaps/check.mjs): swaps from a local file instead of Sanity. Never set on Vercel.
+  const fixture = process.env.PHOTO_SWAPS_FIXTURE && !process.env.VERCEL_ENV ? await import("node:fs/promises").then((fs) => fs.readFile(process.env.PHOTO_SWAPS_FIXTURE!, "utf8")).then((t) => JSON.parse(t) as Record<string, { _key: string; from: string; image: Img | null }[]>).catch(() => null) : null;
+  const rows = fixture ? fixture[normalizePath(path)] ?? [] : await sanityFetch<{ _key: string; from: string; image: Img | null }[] | null>(q.PHOTO_SWAPS_QUERY, { path: normalizePath(path) });
+  const out: Record<string, PhotoSwap> = {};
+  for (const r of rows || []) if (r?._key && typeof r.from === "string" && r.image?.src) out[r.from] = { key: r._key, image: r.image };
+  return out;
+});
+
+/** A page's text swaps (TTR-6111; lib/text-swaps.ts): built-in words to the words shown instead. None when Sanity has none or can't be reached, so
+ *  the page shows its built-in words as before. Drafts on a TTR OS preview (sanityFetch). */
+export const getTextSwaps = cache(async (path: string): Promise<Record<string, string>> => {
+  // The before and after check only (scripts/photo-swaps/check.mjs): swaps from a local file instead of Sanity. Never set on Vercel.
+  const fixture = process.env.TEXT_SWAPS_FIXTURE && !process.env.VERCEL_ENV ? await import("node:fs/promises").then((fs) => fs.readFile(process.env.TEXT_SWAPS_FIXTURE!, "utf8")).then((t) => JSON.parse(t) as Record<string, { from: string; text: string }[]>).catch(() => null) : null;
+  const rows = fixture ? fixture[normalizePath(path)] ?? [] : await sanityFetch<{ _key: string; from: string; text: string }[] | null>(q.TEXT_SWAPS_QUERY, { path: normalizePath(path) });
+  const out: Record<string, string> = {};
+  for (const r of rows || []) if (typeof r?.from === "string" && typeof r.text === "string") out[r.from] = r.text;
+  return out;
+});

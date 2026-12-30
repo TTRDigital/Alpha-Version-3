@@ -37,10 +37,45 @@ export const servicePaths = [
   "/chimney-installation-and-repair-connecticut/", "/landscaping/", "/repairs-maintenance-connecticut/", "/seasonal-clean-up/",
 ];
 
+/**
+ * Approved wording that replaces one paragraph of the generated copy, by the paragraph's key. It is here because every
+ * page in the generated file shares one line, where any two open changes conflict.
+ */
+const approvedWording: Record<string, string> = {
+  // Pools page, "installers" paragraph: no "above-ground" or "vinyl liner" (Kia, TTR-3383)
+  "09c87d2a40e0": "Our pool installers specialize in creating one-of-a-kind pool installations that reflect your style. Whether you’re envisioning a family-friendly oasis or a sleek, modern retreat, we’ll help you select designs, finishes, and materials that turn your outdoor space into something extraordinary.",
+};
+const reword = (p: Page): Page => ({
+  ...p,
+  sections: p.sections.map((s) => ({
+    ...s,
+    atoms: s.atoms.map((a) => (a._type !== "rt" ? a : {
+      ...a,
+      body: a.body.map((b) => {
+        const text = approvedWording[b._key || ""];
+        return text ? { ...b, children: [{ ...b.children[0], text }] } : b;
+      }),
+    })),
+  })),
+});
+
+/** Menu names Sebastian changed (Dec 29; TTR-6142, approved by Kia): the words in the menu only, at any depth; the link and the page's address stay. */
+const NAV_NAMES: { label: string; href: string; to: string }[] = [{ label: "Retaining Walls", href: "/retaining-walls-connecticut/", to: "Walls" }];
+/** The service's name in the structured data stays the built-in one (a menu name change is visible words only, never an SEO field). */
+export const schemaNavName = (href: string, label: string) => NAV_NAMES.find((n) => n.href === href && n.to === label)?.label ?? label;
+type NavLike = { label: string; href: string; children?: NavLike[] };
+function renameNav<T extends NavLike>(items: T[]): T[] {
+  return items.map((i) => {
+    const hit = NAV_NAMES.find((n) => n.label === i.label && n.href === i.href);
+    return { ...i, label: hit ? hit.to : i.label, ...(i.children ? { children: renameNav(i.children) } : {}) };
+  });
+}
+
 export const fallbackPages = (legacyPages as unknown as Page[])
   .filter((p) => !retiredPages.includes(p.path))
   .map((p) => (noindexPages.includes(p.path) ? { ...p, seo: { ...p.seo, robots: NOINDEX } } : p))
-  .map((p) => (p.kind === "post" ? withNamedExpert(p) : p));
+  .map((p) => (p.kind === "post" ? withNamedExpert(p) : p))
+  .map(reword);
 
 export const fallbackSettings: SiteSettings = {
   businessName: "Alpha Hardscapes",
@@ -65,7 +100,7 @@ export const fallbackSettings: SiteSettings = {
     { label: "Instagram", href: "https://www.instagram.com/alphahardscapes/" },
   ],
   // Short menu labels (same pages and links as the live menu)
-  headerNav: (legacySite.headerNav as unknown as SiteSettings["headerNav"]).map((i) => ({ ...i, label: i.label === "Masonry Services Connecticut" ? "Masonry" : i.label === "Outdoor living" ? "Outdoor Living" : i.label })),
+  headerNav: renameNav((legacySite.headerNav as unknown as SiteSettings["headerNav"]).map((i) => ({ ...i, label: i.label === "Masonry Services Connecticut" ? "Masonry" : i.label === "Outdoor living" ? "Outdoor Living" : i.label }))),
   headerCta: { label: legacySite.headerCta?.label || "Book Your Quote", formKey: legacySite.headerCta?.formKey },
   footerNav: legacySite.footerNav as unknown as SiteSettings["footerNav"],
   popupHeading: legacySite.popupHeading,

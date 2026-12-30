@@ -298,7 +298,7 @@ function PhotoBand({ s, pick, alt = false }: { s: Section; pick: Picker; topic?:
   return (
     <section id={s.anchor} className="relative isolate flex min-h-[640px] items-center overflow-hidden bg-basalt py-24 text-white sm:min-h-[88vh]">
       <ScrollVar name="--sp" />
-      <div className="band-img absolute inset-x-0 -top-[14%] -z-20 h-[128%]"><Img image={img} fill loading="lazy" sizes="100vw" className="object-cover" /></div>
+      <div className="band-img absolute inset-x-0 -top-[14%] -z-20 h-[128%]"><Img image={img} fill loading="lazy" quality={65} sizes="100vw" className="object-cover" /></div>
       <div className="absolute inset-0 -z-10 bg-gradient-to-r from-basalt/85 via-basalt/45 to-transparent" aria-hidden="true" />
       <div className="container-x">
         <div data-reveal="" className={`${lists.length ? "max-w-2xl" : "max-w-xl"} rounded-[28px] bg-basalt/50 p-7 ring-1 ring-white/15 backdrop-blur-md sm:p-10`}>

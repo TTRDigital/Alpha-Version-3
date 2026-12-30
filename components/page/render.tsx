@@ -1,10 +1,13 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import { guessPath } from "@/lib/guess";
 import type { Metadata } from "next";
-import { getAllPages, getPage, getPosts, getSettings } from "@/lib/content";
+import { getAllPages, getPage, getPhotoSwaps, getPosts, getSettings, getTextSwaps } from "@/lib/content";
+import { applyTextSwaps } from "@/lib/text-swaps";
+import { PhotoSwaps } from "@/components/ui/PhotoSwaps";
+import { pagePhotoSwaps } from "@/lib/page-photos";
 import { breadcrumbJsonLd, faqJsonLd, firstText, isNoindex, pageMetadata, postJsonLd, profileJsonLd, visibleFaqs, webPageJsonLd } from "@/lib/seo";
 import { plainText, readingTime } from "@/lib/site";
-import { JsonLd } from "@/components/blocks/JsonLd";
+import { JsonLd, PageJsonLd } from "@/components/blocks/JsonLd";
 import { ArchiveView, HomeView, PageView, PostView, ThankYouView, isThankYou } from "./PageView";
 
 /** Card summary: the post's opening words, as WordPress showed them. */
@@ -21,7 +24,7 @@ export async function metadataFor(path: string): Promise<Metadata> {
 
 /** Renders any address the live site has: pages, posts and blog lists. */
 export async function renderPath(path: string) {
-  const [page, settings, all] = await Promise.all([getPage(path), getSettings(), getAllPages()]);
+  const [page, settings, all, swaps, words] = await Promise.all([getPage(path), getSettings(), getAllPages(), getPhotoSwaps(path), getTextSwaps(path)]);
   if (!page) {
     // An old address with no explicit redirect: send it on to the page WordPress would have picked (one hop)
     const to = guessPath(path, all.filter((p) => !/noindex/i.test(p.seo?.robots || "")).map((p) => p.path));
@@ -34,6 +37,8 @@ export async function renderPath(path: string) {
   const ld: object[] = [author ? profileJsonLd(page, settings) : webPageJsonLd(page, page.seo.description || firstText(page).slice(0, 160)), breadcrumbJsonLd(page, titleOf)];
   if (faqs.length && !isNoindex(page)) ld.push(faqJsonLd(faqs));
 
+  // The client's own word swaps (TTR-6111): body words in what the page shows only. The metadata and every JSON-LD block above keep the built-in copy.
+  const shown = applyTextSwaps(page, words);
   let body: React.ReactNode;
   const contentH1 = page.sections.some((s) => s.atoms.some((a) => a._type === "hdg" && a.level === 1));
   if (isThankYou(page.path)) {
@@ -60,13 +65,15 @@ export async function renderPath(path: string) {
     }));
     body = <ArchiveView page={page} settings={settings} posts={withMinutes} />;
   } else if (page.path === "/") {
-    body = <HomeView page={page} settings={settings} />;
+    body = <HomeView page={shown} settings={settings} />;
   } else {
-    body = <PageView page={page} settings={settings} />;
+    body = <PageView page={shown} settings={settings} />;
   }
   return (
     <>
-      {body}
+      {/* the client's own photo swaps on this page (TTR-6111), on top of the photos replaced in code for this page (lib/page-photos.ts): a client's Sanity swap wins; only the photos change, never the layout or SEO */}
+      <PhotoSwaps swaps={{ ...pagePhotoSwaps(page.path), ...swaps }}>{body}</PhotoSwaps>
+      <PageJsonLd path={page.path} />
       {ld.map((d, i) => <JsonLd key={i} data={d} />)}
     </>
   );

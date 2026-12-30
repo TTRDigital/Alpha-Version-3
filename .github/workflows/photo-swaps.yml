@@ -1,0 +1,61 @@
+name: Photo swaps (manual, drafts only)
+
+# TTR-6111. Run from the Actions tab only; never on push. Cost: one run is about 15 minutes (install, seed, one build, the check for 21 pages at
+# 375 and 1440 px), only when someone presses Run.
+#   1. Seeds DRAFT photoSwaps documents for home and the service pages, with their photos and body words (scripts/photo-swaps/seed.ts): nothing live changes.
+#   2. Builds the site and runs it locally in preview mode, then checks every page with its swaps (the draft) against the page without them
+#      (published): visible words, SEO fields, every photo swapped, screenshots at 375 and 1440 px (scripts/photo-swaps/check.mjs).
+#   3. A page that fails gets its seeded draft taken out again, so its photos stay built in. The report and screenshots are kept as an artifact.
+on:
+  workflow_dispatch:
+    inputs:
+      pages:
+        description: "Only these pages (comma separated, e.g. /,/masonry/). Empty: every page in the plan."
+        type: string
+        default: ""
+      dry_run:
+        description: "Dry run: print what the seed would write, write nothing"
+        type: boolean
+        default: true
+
+jobs:
+  swaps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      NEXT_PUBLIC_ALPHA_SANITY_PROJECT_ID: ${{ vars.NEXT_PUBLIC_ALPHA_SANITY_PROJECT_ID }}
+      NEXT_PUBLIC_ALPHA_SANITY_DATASET: ${{ vars.NEXT_PUBLIC_ALPHA_SANITY_DATASET }}
+      SANITY_API_TOKEN: ${{ secrets.SANITY_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Seed drafts
+        run: npm run swaps:seed -- ${{ inputs.dry_run && '--dry-run' || '' }} ${{ inputs.pages != '' && format('--only {0}', inputs.pages) || '' }}
+      - name: Build the site for the check (preview mode, local only)
+        if: ${{ !inputs.dry_run }}
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SITE_URL: https://alphahardscapes.com
+      - name: Check every page with its swaps against the page without them
+        if: ${{ !inputs.dry_run }}
+        run: |
+          npm install --no-save playwright@1.57.0
+          npx playwright install --with-deps chromium
+          export PREVIEW_SECRET="$(openssl rand -hex 32)"
+          VERCEL=1 SANITY_READ_TOKEN="$SANITY_API_TOKEN" npx next start -p 3000 > server.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:3000/ > /dev/null && break; sleep 2; done
+          node scripts/photo-swaps/check.mjs http://127.0.0.1:3000 --unset-failing ${{ inputs.pages != '' && format('--only {0}', inputs.pages) || '' }}
+          cat photo-swaps-report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && !inputs.dry_run }}
+        with:
+          name: photo-swaps-report
+          path: |
+            photo-swaps-report.md
+            photo-swaps-report.json
+            photo-swaps-shots/
+          retention-days: 14

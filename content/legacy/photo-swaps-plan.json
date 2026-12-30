@@ -1,0 +1,708 @@
+{
+ "/": [
+  {
+   "from": "/images/brand/hero-poster.webp",
+   "file": "/images/brand/hero-poster.webp"
+  },
+  {
+   "from": "/images/site/2024-11-alphahardscapes-image-2.webp",
+   "file": "/images/site/2024-11-alphahardscapes-image-2.webp"
+  },
+  {
+   "from": "/images/site/2024-11-alphahardscapes-image-3.webp",
+   "file": "/images/site/2024-11-alphahardscapes-image-3.webp"
+  },
+  {
+   "from": "/images/site/2024-11-alphahardscapes-image-6.webp",
+   "file": "/images/site/2024-11-alphahardscapes-image-6.webp"
+  },
+  {
+   "from": "/images/site/2024-11-alphahardscapes-image-8.webp",
+   "file": "/images/site/2024-11-alphahardscapes-image-8.webp"
+  },
+  {
+   "from": "/images/site/2024-12-alphahardscapes-image-9.webp",
+   "file": "/images/site/2024-12-alphahardscapes-image-9.webp"
+  },
+  {
+   "from": "/images/site/2025-05-grid-image-1.webp",
+   "file": "/images/site/2025-05-grid-image-1.webp"
+  },
+  {
+   "from": "/images/site/2025-05-grid-image-2.webp",
+   "file": "/images/site/2025-05-grid-image-2.webp"
+  },
+  {
+   "from": "/images/site/2025-05-grid-image-3.webp",
+   "file": "/images/site/2025-05-grid-image-3.webp"
+  },
+  {
+   "from": "/images/site/2025-05-landscaping-image-1.webp",
+   "file": "/images/site/2025-05-landscaping-image-1.webp"
+  },
+  {
+   "from": "/images/site/2025-06-alphahardscapes-background-image.webp",
+   "file": "/images/site/2025-06-alphahardscapes-background-image.webp"
+  },
+  {
+   "from": "/images/site/2025-09-img-0195-comp.webp",
+   "file": "/images/site/2025-09-img-0195-comp.webp"
+  },
+  {
+   "from": "/images/site/2025-09-img-4607-comp.webp",
+   "file": "/images/site/2025-09-img-4607-comp.webp"
+  },
+  {
+   "from": "/images/site/2025-09-snvrib4k-comp.webp",
+   "file": "/images/site/2025-09-snvrib4k-comp.webp"
+  },
+  {
+   "from": "/images/site/2026-07-bed-0084.webp",
+   "file": "/images/site/2026-07-bed-0084.webp"
+  },
+  {
+   "from": "/images/site/2026-07-fire-pit-2254.webp",
+   "file": "/images/site/2026-07-fire-pit-2254.webp"
+  },
+  {
+   "from": "/images/site/ba/2025-05-before-after-1-after.webp",
+   "file": "/images/site/ba/2025-05-before-after-1-after.webp"
+  },
+  {
+   "from": "/images/site/ba/2025-05-before-after-1-before.webp",
+   "file": "/images/site/ba/2025-05-before-after-1-before.webp"
+  },
+  {
+   "from": "/images/site/ba/2025-05-before-after-2-after.webp",
+   "file": "/images/site/ba/2025-05-before-after-2-after.webp"
+  },
+  {
+   "from": "/images/site/ba/2025-05-before-after-2-before.webp",
+   "file": "/images/site/ba/2025-05-before-after-2-before.webp"
+  },
+  {
+   "from": "/images/site/ba/2025-05-before-after-3-after.webp",
+   "file": "/images/site/ba/2025-05-before-after-3-after.webp"
+  },
+  {
+   "from": "/images/site/ba/2025-05-before-after-3-before.webp",
+   "file": "/images/site/ba/2025-05-before-after-3-before.webp"
+  },
+  {
+   "from": "/images/site/ba/2025-06-chimney-bna-after.webp",
+   "file": "/images/site/ba/2025-06-chimney-bna-after.webp"
+  },
+  {
+   "from": "/images/site/ba/2025-06-chimney-bna-before.webp",
+   "file": "/images/site/ba/2025-06-chimney-bna-before.webp"
+  },
+  {
+   "from": "/images/site/ba/2025-06-fireplace-bna-after.webp",
+   "file": "/images/site/ba/2025-06-fireplace-bna-after.webp"
+  },
+  {
+   "from": "/images/site/ba/2025-06-fireplace-bna-before.webp",
+   "file": "/images/site/ba/2025-06-fireplace-bna-before.webp"
+  },
+  {
+   "from": "/images/site/ba/2025-06-pool-bna-after.webp",
+   "file": "/images/site/ba/2025-06-pool-bna-after.webp"
+  },
+  {
+   "from": "/images/site/ba/2025-06-pool-bna-before.webp",
+   "file": "/images/site/ba/2025-06-pool-bna-before.webp"
+  },
+  {
+   "from": "/images/site/ba/2025-06-steps-bna-after.webp",
+   "file": "/images/site/ba/2025-06-steps-bna-after.webp"
+  },
+  {
+   "from": "/images/site/ba/2025-06-steps-bna-before.webp",
+   "file": "/images/site/ba/2025-06-steps-bna-before.webp"
+  },
+  {
+   "from": "/images/site/ba/2025-06-walkway-bna-after.webp",
+   "file": "/images/site/ba/2025-06-walkway-bna-after.webp"
+  },
+  {
+   "from": "/images/site/ba/2025-06-walkway-bna-before.webp",
+   "file": "/images/site/ba/2025-06-walkway-bna-before.webp"
+  }
+ ],
+ "/masonry/": [
+  {
+   "from": "/images/site/2024-11-alphahardscapes-image-5.webp",
+   "file": "/images/site/2024-11-alphahardscapes-image-5.webp"
+  },
+  {
+   "from": "/images/site/2024-12-alphahardscapes-image-9.webp",
+   "file": "/images/site/2024-12-alphahardscapes-image-9.webp"
+  },
+  {
+   "from": "/images/site/2025-06-image-725.webp",
+   "file": "/images/site/2025-06-image-725.webp"
+  },
+  {
+   "from": "/images/site/2025-06-img-4530.webp",
+   "file": "/images/site/2025-06-img-4530.webp"
+  },
+  {
+   "from": "/images/site/2025-06-outdoor-image.webp",
+   "file": "/images/site/2025-06-outdoor-image.webp"
+  },
+  {
+   "from": "/images/site/2025-09-img-4530-comp.webp",
+   "file": "/images/site/2025-09-img-4530-comp.webp"
+  },
+  {
+   "from": "/images/site/2025-09-snvrib4k-comp.webp",
+   "file": "/images/site/2025-09-snvrib4k-comp.webp"
+  },
+  {
+   "from": "/images/site/2026-07-fire-pit-2254.webp",
+   "file": "/images/site/2026-07-fire-pit-2254.webp"
+  },
+  {
+   "from": "/images/site/2026-07-retaining-wall-stoneyard-stone-veneer-b.webp",
+   "file": "/images/site/2026-07-retaining-wall-stoneyard-stone-veneer-b.webp"
+  },
+  {
+   "from": "/images/site/2026-07-stairs-1898.webp",
+   "file": "/images/site/2026-07-stairs-1898.webp"
+  },
+  {
+   "from": "/images/site/2026-07-stairs-32f9e8a6-a5ed-4876-b553.webp",
+   "file": "/images/site/2026-07-stairs-32f9e8a6-a5ed-4876-b553.webp"
+  },
+  {
+   "from": "/images/site/2026-07-walkway-2429.webp",
+   "file": "/images/site/2026-07-walkway-2429.webp"
+  },
+  {
+   "from": "/images/site/2026-07-walkway-7ee152f54b45c4754d29c3c0.webp",
+   "file": "/images/site/2026-07-walkway-7ee152f54b45c4754d29c3c0.webp"
+  },
+  {
+   "from": "/images/site/ba/2025-06-chimney-bna-after.webp",
+   "file": "/images/site/ba/2025-06-chimney-bna-after.webp"
+  },
+  {
+   "from": "/images/site/ba/2025-06-chimney-bna-before.webp",
+   "file": "/images/site/ba/2025-06-chimney-bna-before.webp"
+  },
+  {
+   "from": "/images/site/ba/2025-06-fireplace-bna-after.webp",
+   "file": "/images/site/ba/2025-06-fireplace-bna-after.webp"
+  },
+  {
+   "from": "/images/site/ba/2025-06-fireplace-bna-before.webp",
+   "file": "/images/site/ba/2025-06-fireplace-bna-before.webp"
+  },
+  {
+   "from": "/images/site/ba/2025-06-patio-bna-after.webp",
+   "file": "/images/site/ba/2025-06-patio-bna-after.webp"
+  },
+  {
+   "from": "/images/site/ba/2025-06-patio-bna-before.webp",
+   "file": "/images/site/ba/2025-06-patio-bna-before.webp"
+  },
+  {
+   "from": "/images/site/ba/2025-06-pool-bna-after.webp",
+   "file": "/images/site/ba/2025-06-pool-bna-after.webp"
+  },
+  {
+   "from": "/images/site/ba/2025-06-pool-bna-before.webp",
+   "file": "/images/site/ba/2025-06-pool-bna-before.webp"
+  },
+  {
+   "from": "/images/site/ba/2025-06-steps-bna-after.webp",
+   "file": "/images/site/ba/2025-06-steps-bna-after.webp"
+  },
+  {
+   "from": "/images/site/ba/2025-06-steps-bna-before.webp",
+   "file": "/images/site/ba/2025-06-steps-bna-before.webp"
+  },
+  {
+   "from": "/images/site/ba/2025-06-walkway-bna-after.webp",
+   "file": "/images/site/ba/2025-06-walkway-bna-after.webp"
+  },
+  {
+   "from": "/images/site/ba/2025-06-walkway-bna-before.webp",
+   "file": "/images/site/ba/2025-06-walkway-bna-before.webp"
+  }
+ ],
+ "/landscaping/": [
+  {
+   "from": "/images/site/2024-11-alphahardscapes-image-8.webp",
+   "file": "/images/site/2024-11-alphahardscapes-image-8.webp"
+  },
+  {
+   "from": "/images/site/2024-11-image-725.webp",
+   "file": "/images/site/2024-11-image-725.webp"
+  },
+  {
+   "from": "/images/site/2025-06-alphahardscapes-background-image.webp",
+   "file": "/images/site/2025-06-alphahardscapes-background-image.webp"
+  },
+  {
+   "from": "/images/site/2025-09-img-4607-comp.webp",
+   "file": "/images/site/2025-09-img-4607-comp.webp"
+  },
+  {
+   "from": "/images/site/2026-07-bed-0084.webp",
+   "file": "/images/site/2026-07-bed-0084.webp"
+  },
+  {
+   "from": "/images/site/2026-07-bed-2823.webp",
+   "file": "/images/site/2026-07-bed-2823.webp"
+  },
+  {
+   "from": "/images/site/2026-07-img-2813.webp",
+   "file": "/images/site/2026-07-img-2813.webp"
+  },
+  {
+   "from": "/images/site/2026-07-img-3061.webp",
+   "file": "/images/site/2026-07-img-3061.webp"
+  },
+  {
+   "from": "/images/site/ba/2025-05-before-after-3-after.webp",
+   "file": "/images/site/ba/2025-05-before-after-3-after.webp"
+  }
+ ],
+ "/seasonal-clean-up/": [
+  {
+   "from": "/images/site/2026-07-bed-0084.webp",
+   "file": "/images/site/2026-07-bed-0084.webp"
+  }
+ ],
+ "/seasonal-clean-up/snow-removal/": [
+  {
+   "from": "/images/site/2026-07-patio-2077.webp",
+   "file": "/images/site/2026-07-patio-2077.webp"
+  }
+ ],
+ "/seasonal-clean-up/leaf-removal/": [
+  {
+   "from": "/images/site/2026-07-bed-0084.webp",
+   "file": "/images/site/2026-07-bed-0084.webp"
+  }
+ ],
+ "/walkway-patio-connecticut/": [
+  {
+   "from": "/images/site/2024-11-alphahardscapes-image-4.webp",
+   "file": "/images/site/2024-11-alphahardscapes-image-4.webp"
+  },
+  {
+   "from": "/images/site/2025-06-1000004722-1.webp",
+   "file": "/images/site/2025-06-1000004722-1.webp"
+  },
+  {
+   "from": "/images/site/2025-06-60296847-e149-45e1-bcfe-2446a92399a8.webp",
+   "file": "/images/site/2025-06-60296847-e149-45e1-bcfe-2446a92399a8.webp"
+  },
+  {
+   "from": "/images/site/2025-06-8eaa8725-af47-49cf-acd6-b9a23e726713.webp",
+   "file": "/images/site/2025-06-8eaa8725-af47-49cf-acd6-b9a23e726713.webp"
+  },
+  {
+   "from": "/images/site/2025-06-9cfa6e9b-e46b-47bc-9e38-fc3e99da4e6b.webp",
+   "file": "/images/site/2025-06-9cfa6e9b-e46b-47bc-9e38-fc3e99da4e6b.webp"
+  },
+  {
+   "from": "/images/site/2025-06-img-2444.webp",
+   "file": "/images/site/2025-06-img-2444.webp"
+  },
+  {
+   "from": "/images/site/2025-06-patio-5.webp",
+   "file": "/images/site/2025-06-patio-5.webp"
+  },
+  {
+   "from": "/images/site/2025-06-patio-6.webp",
+   "file": "/images/site/2025-06-patio-6.webp"
+  },
+  {
+   "from": "/images/site/2025-06-patio-7.webp",
+   "file": "/images/site/2025-06-patio-7.webp"
+  },
+  {
+   "from": "/images/site/2025-06-patio-8.webp",
+   "file": "/images/site/2025-06-patio-8.webp"
+  },
+  {
+   "from": "/images/site/2025-06-walkway-photo-1.webp",
+   "file": "/images/site/2025-06-walkway-photo-1.webp"
+  },
+  {
+   "from": "/images/site/ba/2025-05-before-after-3-after.webp",
+   "file": "/images/site/ba/2025-05-before-after-3-after.webp"
+  },
+  {
+   "from": "/images/site/ba/2025-05-before-after-3-before.webp",
+   "file": "/images/site/ba/2025-05-before-after-3-before.webp"
+  },
+  {
+   "from": "/images/site/ba/2025-06-walkway-bna-after.webp",
+   "file": "/images/site/ba/2025-06-walkway-bna-after.webp"
+  },
+  {
+   "from": "/images/site/ba/2025-06-walkway-bna-before.webp",
+   "file": "/images/site/ba/2025-06-walkway-bna-before.webp"
+  }
+ ],
+ "/retaining-walls-connecticut/": [
+  {
+   "from": "/images/site/2025-05-grid-image-3.webp",
+   "file": "/images/site/2025-05-grid-image-3.webp"
+  },
+  {
+   "from": "/images/site/2025-09-img-6896-comp.webp",
+   "file": "/images/site/2025-09-img-6896-comp.webp"
+  },
+  {
+   "from": "/images/site/2025-09-mop5jawq-comp.webp",
+   "file": "/images/site/2025-09-mop5jawq-comp.webp"
+  },
+  {
+   "from": "/images/site/2025-09-snvrib4k-comp.webp",
+   "file": "/images/site/2025-09-snvrib4k-comp.webp"
+  },
+  {
+   "from": "/images/site/2026-07-patio-1804.webp",
+   "file": "/images/site/2026-07-patio-1804.webp"
+  },
+  {
+   "from": "/images/site/2026-07-retaining-wall-0282.webp",
+   "file": "/images/site/2026-07-retaining-wall-0282.webp"
+  },
+  {
+   "from": "/images/site/2026-07-retaining-wall-0313.webp",
+   "file": "/images/site/2026-07-retaining-wall-0313.webp"
+  },
+  {
+   "from": "/images/site/2026-07-retaining-wall-stoneyard-stone-veneer-b.webp",
+   "file": "/images/site/2026-07-retaining-wall-stoneyard-stone-veneer-b.webp"
+  }
+ ],
+ "/stone/": [
+  {
+   "from": "/images/site/2025-05-grid-image-3.webp",
+   "file": "/images/site/2025-05-grid-image-3.webp"
+  },
+  {
+   "from": "/images/site/2025-09-img-6896-comp.webp",
+   "file": "/images/site/2025-09-img-6896-comp.webp"
+  },
+  {
+   "from": "/images/site/2025-09-mop5jawq-comp.webp",
+   "file": "/images/site/2025-09-mop5jawq-comp.webp"
+  },
+  {
+   "from": "/images/site/2025-09-snvrib4k-comp.webp",
+   "file": "/images/site/2025-09-snvrib4k-comp.webp"
+  },
+  {
+   "from": "/images/site/2026-07-retaining-wall-0282.webp",
+   "file": "/images/site/2026-07-retaining-wall-0282.webp"
+  },
+  {
+   "from": "/images/site/2026-07-retaining-wall-0313.webp",
+   "file": "/images/site/2026-07-retaining-wall-0313.webp"
+  },
+  {
+   "from": "/images/site/2026-07-retaining-wall-stoneyard-stone-veneer-b.webp",
+   "file": "/images/site/2026-07-retaining-wall-stoneyard-stone-veneer-b.webp"
+  }
+ ],
+ "/wall-block/": [
+  {
+   "from": "/images/site/2025-05-grid-image-3.webp",
+   "file": "/images/site/2025-05-grid-image-3.webp"
+  },
+  {
+   "from": "/images/site/2025-09-img-6896-comp.webp",
+   "file": "/images/site/2025-09-img-6896-comp.webp"
+  },
+  {
+   "from": "/images/site/2025-09-mop5jawq-comp.webp",
+   "file": "/images/site/2025-09-mop5jawq-comp.webp"
+  },
+  {
+   "from": "/images/site/2025-09-snvrib4k-comp.webp",
+   "file": "/images/site/2025-09-snvrib4k-comp.webp"
+  },
+  {
+   "from": "/images/site/2026-07-retaining-wall-0282.webp",
+   "file": "/images/site/2026-07-retaining-wall-0282.webp"
+  },
+  {
+   "from": "/images/site/2026-07-retaining-wall-0313.webp",
+   "file": "/images/site/2026-07-retaining-wall-0313.webp"
+  },
+  {
+   "from": "/images/site/2026-07-retaining-wall-stoneyard-stone-veneer-b.webp",
+   "file": "/images/site/2026-07-retaining-wall-stoneyard-stone-veneer-b.webp"
+  }
+ ],
+ "/masonry/retaining-walls/wall-block-2/": [
+  {
+   "from": "/images/site/2025-05-grid-image-3.webp",
+   "file": "/images/site/2025-05-grid-image-3.webp"
+  },
+  {
+   "from": "/images/site/2025-09-img-6896-comp.webp",
+   "file": "/images/site/2025-09-img-6896-comp.webp"
+  },
+  {
+   "from": "/images/site/2025-09-mop5jawq-comp.webp",
+   "file": "/images/site/2025-09-mop5jawq-comp.webp"
+  },
+  {
+   "from": "/images/site/2025-09-snvrib4k-comp.webp",
+   "file": "/images/site/2025-09-snvrib4k-comp.webp"
+  },
+  {
+   "from": "/images/site/2026-07-retaining-wall-0282.webp",
+   "file": "/images/site/2026-07-retaining-wall-0282.webp"
+  },
+  {
+   "from": "/images/site/2026-07-retaining-wall-0313.webp",
+   "file": "/images/site/2026-07-retaining-wall-0313.webp"
+  },
+  {
+   "from": "/images/site/2026-07-retaining-wall-stoneyard-stone-veneer-b.webp",
+   "file": "/images/site/2026-07-retaining-wall-stoneyard-stone-veneer-b.webp"
+  }
+ ],
+ "/masonry/retaining-walls/stone-3/": [
+  {
+   "from": "/images/site/2025-05-grid-image-3.webp",
+   "file": "/images/site/2025-05-grid-image-3.webp"
+  },
+  {
+   "from": "/images/site/2025-09-img-6896-comp.webp",
+   "file": "/images/site/2025-09-img-6896-comp.webp"
+  },
+  {
+   "from": "/images/site/2025-09-mop5jawq-comp.webp",
+   "file": "/images/site/2025-09-mop5jawq-comp.webp"
+  },
+  {
+   "from": "/images/site/2025-09-snvrib4k-comp.webp",
+   "file": "/images/site/2025-09-snvrib4k-comp.webp"
+  },
+  {
+   "from": "/images/site/2026-07-retaining-wall-0282.webp",
+   "file": "/images/site/2026-07-retaining-wall-0282.webp"
+  },
+  {
+   "from": "/images/site/2026-07-retaining-wall-0313.webp",
+   "file": "/images/site/2026-07-retaining-wall-0313.webp"
+  },
+  {
+   "from": "/images/site/2026-07-retaining-wall-stoneyard-stone-veneer-b.webp",
+   "file": "/images/site/2026-07-retaining-wall-stoneyard-stone-veneer-b.webp"
+  }
+ ],
+ "/pool-builders-south-connecticut/": [
+  {
+   "from": "/images/site/2024-11-alphahardscapes-image-1.webp",
+   "file": "/images/site/2024-11-alphahardscapes-image-1.webp"
+  },
+  {
+   "from": "/images/site/2024-11-alphahardscapes-image-2.webp",
+   "file": "/images/site/2024-11-alphahardscapes-image-2.webp"
+  },
+  {
+   "from": "/images/site/2024-11-alphahardscapes-image-6.webp",
+   "file": "/images/site/2024-11-alphahardscapes-image-6.webp"
+  },
+  {
+   "from": "/images/site/2025-09-1000004169-comp.webp",
+   "file": "/images/site/2025-09-1000004169-comp-crop.webp"
+  },
+  {
+   "from": "/images/site/2025-09-img-8957-comp.webp",
+   "file": "/images/site/2025-09-img-8957-comp.webp"
+  },
+  {
+   "from": "/images/site/2026-04-img-8957.webp",
+   "file": "/images/site/2026-04-img-8957.webp"
+  },
+  {
+   "from": "/images/site/2026-04-pool-installation.webp",
+   "file": "/images/site/2026-04-pool-installation.webp"
+  },
+  {
+   "from": "/images/site/2026-07-fence-1134.webp",
+   "file": "/images/site/2026-07-fence-1134.webp"
+  },
+  {
+   "from": "/images/site/2026-07-pool-1249.webp",
+   "file": "/images/site/2026-07-pool-1249.webp"
+  },
+  {
+   "from": "/images/site/2026-07-pool-9420.webp",
+   "file": "/images/site/2026-07-pool-9420.webp"
+  },
+  {
+   "from": "/images/site/ba/2025-06-pool-bna-after.webp",
+   "file": "/images/site/ba/2025-06-pool-bna-after.webp"
+  },
+  {
+   "from": "/images/site/ba/2025-06-pool-bna-before.webp",
+   "file": "/images/site/ba/2025-06-pool-bna-before.webp"
+  }
+ ],
+ "/deck-builders-connecticut/": [
+  {
+   "from": "/images/site/2025-05-grid-image-3.webp",
+   "file": "/images/site/2025-05-grid-image-3.webp"
+  }
+ ],
+ "/outdoor-kitchens-connecticut/": [
+  {
+   "from": "/images/site/2025-06-img-9324-1.webp",
+   "file": "/images/site/2025-06-img-9324-1.webp"
+  }
+ ],
+ "/outdoor-living-packages-connecticut/": [
+  {
+   "from": "/images/site/2025-06-outdoor-image.webp",
+   "file": "/images/site/2025-06-outdoor-image.webp"
+  },
+  {
+   "from": "/images/site/2026-07-patio-1804.webp",
+   "file": "/images/site/2026-07-patio-1804.webp"
+  }
+ ],
+ "/fire-features-connecticut/": [
+  {
+   "from": "/images/site/2024-11-alphahardscapes-image-5.webp",
+   "file": "/images/site/2024-11-alphahardscapes-image-5.webp"
+  },
+  {
+   "from": "/images/site/2024-12-alphahardscapes-image-9.webp",
+   "file": "/images/site/2024-12-alphahardscapes-image-9.webp"
+  },
+  {
+   "from": "/images/site/2025-06-img-1252.webp",
+   "file": "/images/site/2025-06-img-1252.webp"
+  },
+  {
+   "from": "/images/site/2025-06-img-4530.webp",
+   "file": "/images/site/2025-06-img-4530.webp"
+  },
+  {
+   "from": "/images/site/2025-06-img-9322.webp",
+   "file": "/images/site/2025-06-img-9322.webp"
+  },
+  {
+   "from": "/images/site/2025-06-img-9324-1.webp",
+   "file": "/images/site/2025-06-img-9324-1.webp"
+  },
+  {
+   "from": "/images/site/2025-09-img-4530-comp.webp",
+   "file": "/images/site/2025-09-img-4530-comp.webp"
+  },
+  {
+   "from": "/images/site/2026-07-fire-pit-2254.webp",
+   "file": "/images/site/2026-07-fire-pit-2254.webp"
+  },
+  {
+   "from": "/images/site/2026-07-fire-pit-2883.webp",
+   "file": "/images/site/2026-07-fire-pit-2883.webp"
+  },
+  {
+   "from": "/images/site/2026-07-patio-1804.webp",
+   "file": "/images/site/2026-07-patio-1804.webp"
+  },
+  {
+   "from": "/images/site/2026-07-patio-1805.webp",
+   "file": "/images/site/2026-07-patio-1805.webp"
+  },
+  {
+   "from": "/images/site/2026-07-patio-f61d3894-a49f-4e55-80f8.webp",
+   "file": "/images/site/2026-07-patio-f61d3894-a49f-4e55-80f8.webp"
+  },
+  {
+   "from": "/images/site/ba/2025-06-fireplace-bna-after.webp",
+   "file": "/images/site/ba/2025-06-fireplace-bna-after.webp"
+  },
+  {
+   "from": "/images/site/ba/2025-06-fireplace-bna-before.webp",
+   "file": "/images/site/ba/2025-06-fireplace-bna-before.webp"
+  }
+ ],
+ "/stone-steps-connecticut/": [
+  {
+   "from": "/images/site/2024-11-alphahardscapes-image-5.webp",
+   "file": "/images/site/2024-11-alphahardscapes-image-5.webp"
+  },
+  {
+   "from": "/images/site/2025-06-img-9322.webp",
+   "file": "/images/site/2025-06-img-9322.webp"
+  },
+  {
+   "from": "/images/site/2025-09-img-0681-comp.webp",
+   "file": "/images/site/2025-09-img-0681-comp.webp"
+  },
+  {
+   "from": "/images/site/2025-09-img-4953-comp.webp",
+   "file": "/images/site/2025-09-img-4953-comp.webp"
+  },
+  {
+   "from": "/images/site/2025-09-img-6032-comp.webp",
+   "file": "/images/site/2025-09-img-6032-comp.webp"
+  },
+  {
+   "from": "/images/site/2026-05-img-0680-1.webp",
+   "file": "/images/site/2026-05-img-0680-1.webp"
+  },
+  {
+   "from": "/images/site/2026-07-retaining-wall-0313.webp",
+   "file": "/images/site/2026-07-retaining-wall-0313.webp"
+  },
+  {
+   "from": "/images/site/2026-07-stairs-1823.webp",
+   "file": "/images/site/2026-07-stairs-1823.webp"
+  },
+  {
+   "from": "/images/site/2026-07-stairs-3183.webp",
+   "file": "/images/site/2026-07-stairs-3183.webp"
+  },
+  {
+   "from": "/images/site/2026-07-stairs-32f9e8a6-a5ed-4876-b553.webp",
+   "file": "/images/site/2026-07-stairs-32f9e8a6-a5ed-4876-b553.webp"
+  },
+  {
+   "from": "/images/site/2026-07-stairs-5525.webp",
+   "file": "/images/site/2026-07-stairs-5525.webp"
+  },
+  {
+   "from": "/images/site/ba/2025-06-steps-bna-after.webp",
+   "file": "/images/site/ba/2025-06-steps-bna-after.webp"
+  },
+  {
+   "from": "/images/site/ba/2025-06-steps-bna-before.webp",
+   "file": "/images/site/ba/2025-06-steps-bna-before.webp"
+  }
+ ],
+ "/thinstone-connecticut/": [
+  {
+   "from": "/images/site/2026-07-stairs-1898.webp",
+   "file": "/images/site/2026-07-stairs-1898.webp"
+  }
+ ],
+ "/chimney-installation-and-repair-connecticut/": [
+  {
+   "from": "/images/site/ba/2025-06-chimney-bna-after.webp",
+   "file": "/images/site/ba/2025-06-chimney-bna-after.webp"
+  }
+ ],
+ "/repairs-maintenance-connecticut/": [
+  {
+   "from": "/images/site/2025-02-alphahardscapes-image-9.webp",
+   "file": "/images/site/2025-02-alphahardscapes-image-9.webp"
+  }
+ ]
+}

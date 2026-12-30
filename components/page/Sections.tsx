@@ -259,7 +259,7 @@ export function Sections({ sections: input, settings, pick: givenPick, endsPage 
           const img = closingImg || pick(mainHeading(s));
           return (
             <section key={s._key} id={s.anchor} className="theme-dark relative isolate scroll-mt-24 overflow-hidden bg-basalt text-white">
-              {img && <Img image={img} fill loading="lazy" sizes="100vw" className="-z-20 object-cover" />}
+              {img && <Img image={img} fill loading="lazy" quality={65} sizes="100vw" className="-z-20 object-cover" />}
               <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(16_20_24/0.55),rgb(16_20_24/0.8))]" aria-hidden="true" />
               <div className="container-x flex min-h-[520px] flex-col items-center justify-center py-24 text-center sm:min-h-[620px]">
                 {heads.map((h) => (h.level < 5 ? <SplitWordsHeading key={h._key} a={h} /> : <Heading key={h._key} a={h} dark className="mb-5" />))}
