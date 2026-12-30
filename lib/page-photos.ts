@@ -70,6 +70,10 @@ export const PAGE_PHOTOS: Record<string, Record<string, PagePhoto>> = {
   "/repairs-maintenance-connecticut/": {
     "/images/site/2025-02-alphahardscapes-image-9.webp": { src: "/images/site/2026-07-walkway-2935.webp", width: 1920, height: 2560 },   // 2026-07-walkway-2935 (one of the site's own photos)
   },
+  // TTR-6228 (Sebastian, Dec 30; Ben added the file from his Files: the 8eaa8725 photo is shared with /walkway-patio-connecticut/: this page only)
+  "/about-us/": {
+    "/images/site/2025-06-8eaa8725-af47-49cf-acd6-b9a23e726713.webp": { src: "/images/site/2026-12-about-us-terraced-retaining-walls.webp", width: 1299, height: 787 },   // Terraced retaining walls and stairs.jpg
+  },
   // TTR-6131
   "/deck-builders-connecticut/": {
     "/images/site/2025-05-grid-image-3.webp": { src: "/images/site/2026-12-deck-cb98f85c.webp", width: 1600, height: 739 },
