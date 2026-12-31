@@ -223,7 +223,7 @@ function ReviewStrip({ s, rv, settings }: { s: Section; rv: ReviewsAtom; setting
   const btns = s.atoms.filter((a): a is ButtonAtom => a._type === "btn");
   const other = s.atoms.filter((a) => !heads.includes(a as HeadingAtom) && a !== rv && a._type !== "btn");
   return (
-    <section id={s.anchor} className="theme-light overflow-hidden bg-mist py-24 sm:py-36">
+    <section id={s.anchor} data-ttr-reviews className="theme-light overflow-hidden bg-mist py-24 sm:py-36">
       <div className="container-x mb-14 grid gap-8 lg:grid-cols-12 lg:items-end">
         <div className="lg:col-span-7"><div className="flex items-center gap-4"><GoogleG className="h-9 w-9 shrink-0" /><div><Heads heads={heads} className="h-lg text-ink" /></div></div></div>
         <div className="lg:col-span-5">{other.length > 0 && <div className="mb-6"><Extras atoms={other} settings={settings} /></div>}{btns.length > 0 && <Buttons items={btns} context={hText(heads)} />}</div>

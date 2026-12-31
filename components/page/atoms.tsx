@@ -157,25 +157,27 @@ export function GoogleG({ className = "h-5 w-5" }: { className?: string }) {
 
 export function Reviews({ a, dark }: { a: ReviewsAtom; dark?: boolean }) {
   return (
-    <Carousel label="Google reviews" slideClass="w-[86%] sm:w-[48%] lg:w-[31%]" dark={dark}>
-      {a.items.map((r) => (
-        <figure key={r._key} className="card flex h-full flex-col p-7">
-          <div className="flex items-center justify-between gap-4">
-            <figcaption className="flex items-center gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-paper font-display text-[1.2rem] text-ink ring-1 ring-line" aria-hidden="true">{(r.name || "G").trim().charAt(0).toUpperCase()}</span>
-              <span>
-                {r.name && <span className="block text-[14.5px] font-semibold leading-tight text-ink">{r.name}</span>}
-                {r.meta && <span className="block text-[12.5px] text-subtle">{r.meta}</span>}
-              </span>
-            </figcaption>
-            <span className="shrink-0" title="Review on Google"><GoogleG className="h-6 w-6" /><span className="sr-only">Google review</span></span>
-          </div>
-          <blockquote className="mt-5 text-[15px] leading-[1.8] text-muted">
-            <ClampText lines={6}><p className="whitespace-pre-line">{r.text}</p></ClampText>
-          </blockquote>
-        </figure>
-      ))}
-    </Carousel>
+    <div data-ttr-reviews>
+      <Carousel label="Google reviews" slideClass="w-[86%] sm:w-[48%] lg:w-[31%]" dark={dark}>
+        {a.items.map((r) => (
+          <figure key={r._key} className="card flex h-full flex-col p-7">
+            <div className="flex items-center justify-between gap-4">
+              <figcaption className="flex items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-paper font-display text-[1.2rem] text-ink ring-1 ring-line" aria-hidden="true">{(r.name || "G").trim().charAt(0).toUpperCase()}</span>
+                <span>
+                  {r.name && <span className="block text-[14.5px] font-semibold leading-tight text-ink">{r.name}</span>}
+                  {r.meta && <span className="block text-[12.5px] text-subtle">{r.meta}</span>}
+                </span>
+              </figcaption>
+              <span className="shrink-0" title="Review on Google"><GoogleG className="h-6 w-6" /><span className="sr-only">Google review</span></span>
+            </div>
+            <blockquote className="mt-5 text-[15px] leading-[1.8] text-muted">
+              <ClampText lines={6}><p className="whitespace-pre-line">{r.text}</p></ClampText>
+            </blockquote>
+          </figure>
+        ))}
+      </Carousel>
+    </div>
   );
 }
 

@@ -53,7 +53,7 @@ export const getPage = cache(async (path: string): Promise<Page | undefined> => 
   // A page the TTR OS content engine wrote (in a signed preview: its draft) comes first, in the new design
   const engine = await sanityFetch<ContentPageDoc | null>(q.CONTENT_PAGE_QUERY, { path: p });
   if (isRenderable(engine) && !retiredPages.includes(p)) {
-    const page = contentPageToPage(engine, fallbackSettings.headerCta, projectPhotosFor(engine.h1, [], 1)[0] || projectPhotosFor("Patios", [], 1)[0]);
+    const page = withClientReviews(contentPageToPage(engine, fallbackSettings.headerCta, projectPhotosFor(engine.h1, [], 1)[0] || projectPhotosFor("Patios", [], 1)[0]));
     return withoutEmail(robotsFor(page));
   }
   const [remote, addition] = await Promise.all([sanityFetch<Page | null>(q.PAGE_QUERY, { path: p }), sanityFetch<PageAdditionDoc | null>(q.PAGE_ADDITION_QUERY, { path: p })]);
@@ -64,6 +64,16 @@ export const getPage = cache(async (path: string): Promise<Page | undefined> => 
   const page = built && hasAddition(addition) ? applyAddition(built, addition) : built;
   return page && withoutEmail(robotsFor(page));
 });
+
+/** A TTR OS content page shows the client's real Google reviews, the ones the home page shows, right before its closing call to action (TTR-6238; the design gate's "proof" item). */
+export function withClientReviews(page: Page): Page {
+  const reviews = homeReviewsSection();
+  if (!reviews || page.sections.some((s) => s.atoms.some((a) => a._type === "reviews"))) return page;
+  const at = page.sections.findIndex((s) => s._key === "cta");
+  const section: Section = { ...reviews, _key: "own-reviews", anchor: undefined };
+  const sections = at < 0 ? [...page.sections, section] : [...page.sections.slice(0, at), section, ...page.sections.slice(at)];
+  return { ...page, sections };
+}
 
 /** Pages kept out of search whatever the CMS says (content/site.ts noindexPages). */
 function robotsFor<T extends { path: string; seo: { robots?: string } }>(p: T): T {
