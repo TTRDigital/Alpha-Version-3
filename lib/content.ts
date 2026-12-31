@@ -12,6 +12,7 @@ const htmlBlocks = htmlBlocksJson as Record<string, string[]>;
 import { applyAddition, contentPageToPage, hasAddition, isRenderable, type ContentPageDoc, type PageAdditionDoc } from "@/lib/content-page";
 import { projectPhotosFor } from "@/lib/photos";
 import type { PortableTextBlock } from "@portabletext/react";
+import { withFireDistances } from "@/content/fire-distances";
 
 /**
  * Content API used by every page. Each function asks Sanity first and falls back to the
@@ -109,7 +110,7 @@ function withoutEmail(page: Page): Page {
   const sections = page.sections.map((s) => {
     let lostLine = false;
     const atoms = s.atoms.flatMap((a): Atom[] => {
-      if (a._type === "rt") return [{ ...a, body: scrubText(a.body) }];
+      if (a._type === "rt") return [{ ...a, body: scrubText(withFireDistances(a.body)) }];
       if (a._type === "list") {
         const items = a.items.filter((it) => !EMAIL.test(plain(it.body)) && !EMAIL.test(it.href || ""));
         if (items.length !== a.items.length) lostLine = true;
