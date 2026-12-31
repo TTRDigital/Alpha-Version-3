@@ -10,6 +10,7 @@ import { restoreHtmlBlocks } from "@/lib/html-block";
 import htmlBlocksJson from "@/content/legacy/html-blocks.json";
 const htmlBlocks = htmlBlocksJson as Record<string, string[]>;
 import { applyAddition, contentPageToPage, hasAddition, isRenderable, type ContentPageDoc, type PageAdditionDoc } from "@/lib/content-page";
+import { withSaferAdvice } from "@/content/safer-advice";
 import { projectPhotosFor } from "@/lib/photos";
 import type { PortableTextBlock } from "@portabletext/react";
 
@@ -121,7 +122,7 @@ function withoutEmail(page: Page): Page {
     });
     const hasCta = atoms.some((a) => a._type === "btn" || a._type === "form");
     if (lostLine && !hasCta && cta.formKey) atoms.push({ _type: "btn", _key: `${s._key}-quote`, label: cta.label, formKey: cta.formKey });
-    return { ...s, atoms };
+    return { ...s, atoms: withSaferAdvice(page.path, atoms) }; // last, so that it sees the tables as they are shown
   });
   return { ...page, sections };
 }
