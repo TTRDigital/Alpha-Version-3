@@ -94,6 +94,16 @@ export const photoSwaps = defineType({
         defineField({ name: "text", title: "Words shown instead", type: "text", validation: (r) => r.max(4000) }),
       ], preview: { select: { title: "text", subtitle: "from" } } })],
     }),
+    // TTR-6281: words Kia approved for a page built in code (lib/page-overrides.ts): its main heading, and new sections in the site's own style
+    defineField({ name: "h1", title: "Main heading shown instead", type: "string", validation: (r) => r.max(300) }),
+    defineField({
+      name: "addedSections", title: "Added sections", type: "array",
+      of: [defineArrayMember({ type: "object", name: "addedSection", fields: [
+        defineField({ name: "heading", title: "Heading", type: "string", validation: (r) => r.max(300) }),
+        defineField({ name: "paragraphs", title: "Paragraphs", type: "array", of: [defineArrayMember({ type: "text" })] }),
+        defineField({ name: "after", title: "After the section with this heading (else after the last body text)", type: "string" }),
+      ], preview: { select: { title: "heading" } } })],
+    }),
     defineField({ name: "seededAt", title: "Seeded", type: "datetime", readOnly: true, hidden: true }),
   ],
   preview: { select: { title: "path" }, prepare: ({ title }) => ({ title: `Photo and word swaps: ${title}` }) },

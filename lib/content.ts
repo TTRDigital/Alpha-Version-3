@@ -5,6 +5,7 @@ import * as q from "@/lib/sanity/queries";
 import { fallbackPages, fallbackSettings, NOINDEX, noindexPages, retiredPages, withNamedExpert } from "@/content/site";
 import type { Atom, BeforeAfterAtom, FormDef, Img, Page, RichText, Section, SiteSettings } from "@/lib/types";
 import type { PhotoSwap } from "@/components/ui/PhotoSwaps";
+import type { PageOverrides } from "@/lib/page-overrides";
 import { quoteFields } from "@/lib/forms";
 import { restoreHtmlBlocks } from "@/lib/html-block";
 import htmlBlocksJson from "@/content/legacy/html-blocks.json";
@@ -168,4 +169,13 @@ export const getTextSwaps = cache(async (path: string): Promise<Record<string, s
   const out: Record<string, string> = {};
   for (const r of rows || []) if (typeof r?.from === "string" && typeof r.text === "string") out[r.from] = r.text;
   return out;
+});
+
+/** A page's overrides (TTR-6281; lib/page-overrides.ts): the approved main heading and added sections. None when Sanity has none or can't be reached, so
+ *  the page shows its built-in words as before. Drafts on a TTR OS preview (sanityFetch). */
+export const getPageOverrides = cache(async (path: string): Promise<PageOverrides> => {
+  // The before and after check only: overrides from a local file instead of Sanity. Never set on Vercel.
+  const fixture = process.env.PAGE_OVERRIDES_FIXTURE && !process.env.VERCEL_ENV ? await import("node:fs/promises").then((fs) => fs.readFile(process.env.PAGE_OVERRIDES_FIXTURE!, "utf8")).then((t) => JSON.parse(t) as Record<string, PageOverrides>).catch(() => null) : null;
+  const row = fixture ? fixture[normalizePath(path)] ?? null : await sanityFetch<PageOverrides | null>(q.PAGE_OVERRIDES_QUERY, { path: normalizePath(path) });
+  return row && typeof row === "object" ? { h1: typeof row.h1 === "string" ? row.h1 : null, addedSections: Array.isArray(row.addedSections) ? row.addedSections : [] } : {};
 });
