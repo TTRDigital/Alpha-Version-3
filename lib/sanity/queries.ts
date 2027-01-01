@@ -38,4 +38,6 @@ export const SETTINGS_QUERY = `*[_type == "siteSettings"][0]{
 /** A page's photo swaps (TTR-6111; components/ui/PhotoSwaps.tsx): the photoSwaps document with that address, photos only. */
 export const PHOTO_SWAPS_QUERY = `*[_type == "photoSwaps" && path == $path][0].swaps[defined(from) && defined(image.asset)]{_key, from, "image": image${IMG}}`;
 /** A page's text swaps (TTR-6111; lib/text-swaps.ts): the same document's changed body words. */
+/** A page's overrides (TTR-6281; lib/page-overrides.ts): the same document's approved main heading and added sections. */
+export const PAGE_OVERRIDES_QUERY = `*[_type == "photoSwaps" && path == $path][0]{h1, "addedSections": addedSections[defined(heading)]{_key, heading, paragraphs, after}}`;
 export const TEXT_SWAPS_QUERY = `*[_type == "photoSwaps" && path == $path][0].textSwaps[defined(from) && defined(text)]{_key, from, text}`;
